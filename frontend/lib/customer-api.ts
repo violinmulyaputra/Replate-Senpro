@@ -24,15 +24,22 @@ export type MarketplaceListing = {
   pickupStart: string
   pickupEnd: string
   pickupDirections: string | null
+  pickupInstructions?: string | null
 }
 
 export type CustomerOrder = {
   orderId: number
+  restaurantId?: number
   status: string
   totalAmount: number
+  restaurantNote?: string | null
   orderedAt: string
   pickupCode: string | null
   estimatedPickupAt: string | null
+  verifiedAt?: string | null
+  pickupStart?: string | null
+  pickupEnd?: string | null
+  restaurant?: { name: string; address: string; phone: string | null; latitude: number | null; longitude: number | null } | null
   restaurantName?: string
   items: Array<{ photoUrl?: string | null; menuName: string; quantity: number; unitPrice: number; subtotal: number }>
 }

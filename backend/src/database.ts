@@ -63,8 +63,8 @@ const marketplaceListingInclude = {
     include: {
       menu: {
         include: {
-          photos: { orderBy: { sortOrder: 'asc' as const } },
-          restaurant: true,
+          photos: { orderBy: { sortOrder: 'asc' as const }, select: { url: true } },
+          restaurant: { select: { restaurantId: true, name: true, address: true, latitude: true, longitude: true, logoUrl: true, pickupDirections: true, phone: true } },
         },
       },
     },
@@ -107,17 +107,28 @@ function marketplaceListing(record: Prisma.SurplusListingGetPayload<{ include: t
     pickupStart: listing.pickupStart.toISOString(),
     pickupEnd: listing.pickupEnd.toISOString(),
     pickupDirections: restaurant.pickupDirections,
+    pickupInstructions: listing.pickupInstructions,
   }
 }
 
 function customerOrder(record: Prisma.OrderGetPayload<{ include: typeof orderInclude }>): CustomerOrder {
   return {
     orderId: record.orderId,
+    restaurantId: record.restaurantId,
     status: record.status,
     totalAmount: record.totalAmount.toNumber(),
     orderedAt: record.orderedAt.toISOString(),
-    pickupCode: record.pickup?.pickupCode ?? null,
+    restaurantNote: record.restaurantNote,
+    // Pickup codes are single-use: only expose them while the pickup is still pending.
+    pickupCode: record.pickup?.status === 'Pending' && record.status === 'Pending' ? record.pickup.pickupCode : null,
     estimatedPickupAt: record.pickup?.estimatedPickupAt.toISOString() ?? null,
+    verifiedAt: record.pickup?.verifiedAt?.toISOString() ?? null,
+    pickupStart: record.items.length ? new Date(Math.max(...record.items.map(item => item.surplusListing.pickupStart.getTime()))).toISOString() : null,
+    pickupEnd: record.items.length ? new Date(Math.min(...record.items.map(item => item.surplusListing.pickupEnd.getTime()))).toISOString() : null,
+    restaurant: record.items[0] ? (() => {
+      const restaurant = record.items[0]!.surplusListing.productionRecord.menu.restaurant
+      return { name: restaurant.name, address: restaurant.address, phone: restaurant.phone, latitude: restaurant.latitude?.toNumber() ?? null, longitude: restaurant.longitude?.toNumber() ?? null }
+    })() : null,
     restaurantName: record.items[0]?.surplusListing.productionRecord.menu.restaurant.name ?? '',
     items: record.items.map((item) => ({
       photoUrl: item.surplusListing.productionRecord.menu.photos[0]?.url ?? null,
@@ -234,7 +245,7 @@ export function createDatabase(databaseUrl: string) {
             ...(filters.from ? { gte: new Date(`${filters.from}T00:00:00.000Z`) } : {}),
             ...(filters.to ? { lte: new Date(`${filters.to}T00:00:00.000Z`) } : {}),
           },
-        }, orderBy: [{ productionDate: 'desc' }, { productionRecordId: 'desc' }],
+        }, orderBy: [{ productionDate: 'desc' }, { productionRecordId: 'desc' }], ...(filters.limit !== undefined ? { take: filters.limit } : {}),
       })
       return records.map(productionRecord)
     },
@@ -259,9 +270,9 @@ export function createDatabase(databaseUrl: string) {
     },
   }
   const listings: ListingStore = {
-    async list(ownerId, restaurantId) {
+    async list(ownerId, restaurantId, limit) {
       if (!await prisma.restaurant.findFirst({ where: { restaurantId, ownerId }, select: { restaurantId: true } })) return null
-      const rows = await prisma.surplusListing.findMany({ where: { productionRecord: { menu: { restaurantId } } }, include: listingInclude, orderBy: { createdAt: 'desc' } })
+      const rows = await prisma.surplusListing.findMany({ where: { productionRecord: { menu: { restaurantId } } }, include: listingInclude, orderBy: { createdAt: 'desc' }, ...(limit !== undefined ? { take: limit } : {}) })
       return rows.map(listingRecord)
     },
     async get(ownerId, listingId) {
@@ -338,7 +349,7 @@ export function createDatabase(databaseUrl: string) {
         },
         include: marketplaceListingInclude,
         orderBy: { pickupStart: 'asc' },
-        take: 100,
+        take: filter.limit ?? 100,
       })
       return rows.map(marketplaceListing)
     },
@@ -353,21 +364,22 @@ export function createDatabase(databaseUrl: string) {
       })
       return row ? marketplaceListing(row) : null
     },
-    async createOrder(customerId, items, now) {
+    async createOrder(customerId, items, now, restaurantNote) {
       try {
         return await prisma.$transaction(async (tx) => {
           const rows = []
           let restaurantId: number | null = null
+          const listings = await tx.surplusListing.findMany({
+            where: {
+              surplusListingId: { in: items.map((item) => item.surplusListingId) }, status: 'Active',
+              pickupStart: { gt: now }, pickupEnd: { gt: now },
+              productionRecord: { menu: { isActive: true, restaurant: { isOpen: true } } },
+            },
+            include: marketplaceListingInclude,
+          })
           for (const item of items) {
-            const row = await tx.surplusListing.findFirst({
-              where: {
-                surplusListingId: item.surplusListingId, status: 'Active', availableQuantity: { gte: item.quantity },
-                pickupStart: { gt: now }, pickupEnd: { gt: now },
-                productionRecord: { menu: { isActive: true, restaurant: { isOpen: true } } },
-              },
-              include: marketplaceListingInclude,
-            })
-            if (!row) return null
+            const row = listings.find((listing) => listing.surplusListingId === item.surplusListingId)
+            if (!row || row.availableQuantity < item.quantity) return null
             const currentRestaurantId = row.productionRecord.menu.restaurantId
             if (restaurantId !== null && restaurantId !== currentRestaurantId) return null
             restaurantId = currentRestaurantId
@@ -401,6 +413,7 @@ export function createDatabase(databaseUrl: string) {
               restaurantId: restaurantId!,
               status: 'Pending',
               totalAmount,
+              restaurantNote: restaurantNote || null,
               items: { create: orderItems },
               pickup: { create: { pickupCode: createPickupCode(), estimatedPickupAt: pickupStart, status: 'Pending' } },
             },
@@ -413,16 +426,16 @@ export function createDatabase(databaseUrl: string) {
         throw error
       }
     },
-    async listOrders(customerId) {
-      const rows = await prisma.order.findMany({ where: { customerId }, include: orderInclude, orderBy: { orderedAt: 'desc' } })
+    async listOrders(customerId, limit) {
+      const rows = await prisma.order.findMany({ where: { customerId }, include: orderInclude, orderBy: { orderedAt: 'desc' }, ...(limit !== undefined ? { take: limit } : {}) })
       return rows.map(customerOrder)
     },
     async getOrder(customerId, orderId) {
       const row = await prisma.order.findFirst({ where: { orderId, customerId }, include: orderInclude })
       return row ? customerOrder(row) : null
     },
-    async listOwnerOrders(ownerId) {
-      const rows = await prisma.order.findMany({ where: { restaurant: { ownerId } }, include: ownerOrderInclude, orderBy: { orderedAt: 'desc' } })
+    async listOwnerOrders(ownerId, limit) {
+      const rows = await prisma.order.findMany({ where: { restaurant: { ownerId } }, include: ownerOrderInclude, orderBy: { orderedAt: 'desc' }, ...(limit !== undefined ? { take: limit } : {}) })
       return rows.map(ownerOrder)
     },
     async verifyPickup(ownerId, orderId, pickupCode, now) {
@@ -433,6 +446,7 @@ export function createDatabase(databaseUrl: string) {
         const storedCode = Buffer.from(order.pickup.pickupCode)
         const submittedCode = Buffer.from(pickupCode)
         if (storedCode.length !== submittedCode.length || !timingSafeEqual(storedCode, submittedCode)) return 'invalid-code'
+        if (order.status === 'Cancelled') return 'cancelled'
         if (order.pickup.verifiedAt || order.pickup.status !== 'Pending') return 'already-verified'
         if (order.status !== 'Pending') return 'invalid-status'
 

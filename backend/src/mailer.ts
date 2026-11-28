@@ -8,6 +8,17 @@ type SmtpConfig = {
   from: string
 }
 
+/**
+ * Local development fallback when SMTP is not configured: prints the reset link
+ * to the server log so the forgot/reset password flow can be exercised locally.
+ * Never used in production (see server.ts).
+ */
+export function createConsoleMailer(): (email: string, resetUrl: string) => Promise<void> {
+  return async (email: string, resetUrl: string) => {
+    console.warn(`[dev mailer] Password reset for ${email}: ${resetUrl}`)
+  }
+}
+
 export function createMailer(config: SmtpConfig) {
   const transport = nodemailer.createTransport({
     host: config.host,

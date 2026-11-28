@@ -1,61 +1,48 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { clearSession, readSession } from '../../../lib/session'
+import { ownerRestaurantKey, useOwnerRestaurant } from '../OwnerRestaurantProvider'
+import Icon from '../../ui/Icon'
+import Wordmark from '../../ui/Wordmark'
+import '../../ui/owner-shell.css'
 
-export default function MenuShell({
-  restaurant,
-  active = 'menu',
-  children,
-}: {
-  restaurant: string
-  active?: 'menu' | 'listing' | 'orders' | 'production'
-  children: ReactNode
+const links = [
+  ['dashboard', '/owner/', 'grid', 'Dashboard'],
+  ['menu', '/owner/menu/', 'utensils', 'Menu & Produksi'],
+  ['listing', '/owner/listings/', 'box', 'Listing Surplus'],
+  ['orders', '/owner/orders/', 'receipt', 'Pesanan'],
+  ['production', '/owner/production/', 'history', 'Histori Produksi'],
+  ['settings', '/owner/settings/', 'settings', 'Pengaturan'],
+] as const
+export default function MenuShell({ restaurant, location, active = 'menu', children }: {
+  restaurant?: string; location?: string; active?: typeof links[number][0]; children: ReactNode
 }) {
   const router = useRouter()
-  return (
-    <div className="menu-layout">
-      <aside className="menu-sidebar">
-        <div className="menu-brand">
-          <Image src="/listing/brand.svg" alt="" width={40} height={40} />
-          <strong>Replate</strong>
-        </div>
-        <div className="menu-store">
-          <span>{restaurant.slice(0, 2).toUpperCase() || 'RP'}</span>
-          <div>
-            <strong>{restaurant || 'Restoran Baru'}</strong>
-            <small>Restaurant Owner</small>
-          </div>
-        </div>
-        <nav aria-label="Navigasi owner">
-          <Link href="/owner/"><Image src="/listing/dashboard.svg" alt="" width={20} height={20} />Dashboard</Link>
-          <Link className={active === 'menu' ? 'active' : ''} href="/owner/menu/">
-            <Image src="/listing/menu.svg" alt="" width={20} height={20} />Menu & Produksi
-          </Link>
-          <Link className={active === 'listing' ? 'active' : ''} href="/owner/listings/">
-            <Image src="/listing/listing.svg" alt="" width={20} height={20} />Buat Listing
-          </Link>
-          <Link className={active === 'orders' ? 'active' : ''} href="/owner/orders/"><Image src="/listing/orders.svg" alt="" width={20} height={20} />Pesanan</Link>
-          <Link className={active === 'production' ? 'active' : ''} href="/owner/production/"><Image src="/listing/production.svg" alt="" width={20} height={20} />Histori Produksi</Link>
-          <span><Image src="/listing/ai.svg" alt="" width={20} height={20} />Insight AI</span>
-          <Link href="/owner/settings/"><Image src="/listing/settings.svg" alt="" width={20} height={20} />Pengaturan</Link>
-        </nav>
-        <div className="menu-bottom">
-          <button
-            type="button"
-            onClick={() => {
-              sessionStorage.removeItem('replate-session')
-              localStorage.removeItem('replate-session')
-              router.push('/login/')
-            }}
-          >
-            <Image src="/listing/logout.svg" alt="" width={18} height={18} />Keluar Akun
-          </button>
-        </div>
-      </aside>
-      <main className="menu-main">{children}</main>
-    </div>
-  )
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const { restaurant: profile, loading } = useOwnerRestaurant()
+  const name = profile?.name || restaurant || (loading ? 'Memuat restoran...' : 'Belum ada restoran')
+  const address = profile?.address || location
+  const section = links.find(([key]) => key === active)?.[3]
+  function close() { setOpen(false); toggle.current?.focus() }
+  return <div className="menu-layout owner-shell" onKeyDown={event => { if (event.key === 'Escape' && open) close() }}>
+    <header className="owner-shell__bar"><Link href="/owner/"><Wordmark/></Link>
+      <button type="button" ref={toggle} aria-expanded={open} aria-controls="owner-sidebar" onClick={() => setOpen(!open)}><Icon name="menu"/>Menu</button>
+    </header>
+    <aside className="owner-sidebar" id="owner-sidebar" data-open={open}>
+      <Link className="owner-sidebar__logo" href="/owner/"><Wordmark/></Link>
+      <nav aria-label="Navigasi pemilik restoran">{links.map(([key, href, icon, label]) => <div key={key}>
+        {key === 'settings' && <span className="owner-sidebar__locked" aria-disabled="true"><Icon name="chart"/><span>Insight AI<small>Segera hadir</small></span><Icon name="lock" size={16}/></span>}
+        <Link href={href} aria-current={active === key ? 'page' : undefined} onClick={() => setOpen(false)}><Icon name={icon}/>{label}{active === key && <Icon name="chevron-right" size={16}/>}</Link>
+      </div>)}</nav>
+      <button type="button" className="owner-sidebar__close" onClick={close}><Icon name="x"/>Tutup</button>
+      <div className="owner-sidebar__bottom"><div className="owner-sidebar__store"><small>Restoran dikelola</small><strong>{name}</strong><small>{address || (!profile && !restaurant && !loading ? 'Lengkapi profil di Pengaturan' : '')}</small></div>
+      <button type="button" onClick={() => { const session = readSession(); if (session) sessionStorage.removeItem(ownerRestaurantKey(session.userId)); clearSession(); router.push('/login/') }}><Icon name="logout"/>Keluar</button></div>
+    </aside>
+    <div className="owner-shell__context"><strong>{name}</strong><small>{section}</small></div>
+    <main className="menu-main">{children}</main>
+  </div>
 }

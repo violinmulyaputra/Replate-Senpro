@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import './ui/tokens.css'
+import './ui/ui.css'
 import './auth.css'
 
 export const metadata: Metadata = {

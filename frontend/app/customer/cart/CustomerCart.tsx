@@ -1,24 +1,35 @@
 'use client'
 
+import { wibTime as time } from '../../../lib/format'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { customerRequest, customerToken, readCart, saveCart, type CartLine, type CustomerOrder, type MarketplaceListing } from '../../../lib/customer-api'
 import { mediaUrl } from '../../../lib/menu-api'
+import { orderError } from '../../../lib/order-api'
 import CustomerNav from '../CustomerNav'
+import Icon from '../../ui/Icon'
+import Price from '../../ui/Price'
+import StateBlock from '../../ui/StateBlock'
+import { isMissingListing, isUnavailable } from '../listing/listing-availability'
 
-const currency = (amount: number) => `Rp ${Math.round(amount).toLocaleString('id-ID')}`
-const time = (value: string) => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(value))
+const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
 type CartItem = CartLine & { listing: MarketplaceListing }
 
 export default function CustomerCart() {
   const router = useRouter()
   const [token, setToken] = useState<string | null>(null)
   const [items, setItems] = useState<CartItem[]>([])
+  const [storedCount, setStoredCount] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [notices, setNotices] = useState<string[]>([])
+  const [note, setNote] = useState('')
   const [order, setOrder] = useState<CustomerOrder | null>(null)
 
   useEffect(() => {
@@ -27,61 +38,191 @@ export default function CustomerCart() {
       const value = customerToken()
       if (!value) { router.replace('/login/'); return }
       setToken(value)
-      const results = await Promise.allSettled(readCart().map(async (line) => ({ ...line, listing: await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${line.surplusListingId}`, value) })))
-      if (cancelled) return
-      const rows = results.flatMap((result) => result.status === 'fulfilled' ? [result.value] : [])
-      const restaurantId = rows[0]?.listing.restaurant.restaurantId
-      const valid = rows.filter((row) => row.listing.restaurant.restaurantId === restaurantId)
-      setItems(valid.map((row) => ({ ...row, quantity: Math.min(row.quantity, row.listing.availableQuantity) })).filter((row) => row.quantity > 0))
-      saveCart(valid.map((row) => ({ surplusListingId: row.surplusListingId, quantity: Math.min(row.quantity, row.listing.availableQuantity) })).filter((row) => row.quantity > 0))
-      if (results.some((result) => result.status === 'rejected')) setError('Beberapa listing sudah tidak tersedia dan dihapus dari keranjang.')
-      if (valid.length !== rows.length) setError('Keranjang hanya dapat berisi makanan dari satu restoran. Item restoran lain telah dihapus.')
-      setLoading(false)
+      const cart = readCart()
+      setStoredCount(cart.reduce((sum, item) => sum + item.quantity, 0))
+      try {
+        const rows = await Promise.all(cart.map(async line => {
+          try {
+            const listing = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${line.surplusListingId}`, value)
+            return isUnavailable(listing) ? null : { ...line, listing, quantity: Math.min(line.quantity, listing.availableQuantity) }
+          } catch (cause) {
+            if (isMissingListing(cause)) return null
+            throw cause
+          }
+        }))
+        if (cancelled) return
+        const available = rows.filter(row => row !== null)
+        const restaurantId = available[0]?.listing.restaurant.restaurantId
+        const valid = available.filter(row => row.listing.restaurant.restaurantId === restaurantId)
+        if (valid.length !== cart.length || valid.some((row, index) => row.quantity !== cart[index].quantity)) {
+          saveCart(valid.map(({ surplusListingId, quantity }) => ({ surplusListingId, quantity })))
+        }
+        const messages: string[] = []
+        if (available.length !== rows.length) messages.push('Beberapa listing sudah tidak tersedia dan dihapus dari keranjang.')
+        if (valid.length !== available.length) messages.push('Keranjang hanya dapat berisi makanan dari satu restoran. Item restoran lain telah dihapus.')
+        setNotices(messages)
+        setItems(valid)
+      } catch {
+        if (!cancelled) setLoadError(true)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
     })()
     return () => { cancelled = true }
-  }, [router])
+  }, [router, attempt])
 
-  const total = useMemo(() => items.reduce((sum, item) => sum + item.listing.rescuePrice * item.quantity, 0), [items])
+  const total = items.reduce((sum, item) => sum + item.listing.rescuePrice * item.quantity, 0)
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0)
+  const first = items[0]?.listing
+  const pickupStart = Math.max(...items.map(item => Date.parse(item.listing.pickupStart)))
+  const pickupEnd = Math.min(...items.map(item => Date.parse(item.listing.pickupEnd)))
+  const pickupWindow = first && pickupStart < pickupEnd ? `${time.format(pickupStart)}–${time.format(pickupEnd)} WIB` : ''
+
+  function updateCart(next: CartItem[]) {
+    try {
+      saveCart(next.map(({ surplusListingId, quantity }) => ({ surplusListingId, quantity })))
+      setItems(next)
+      setError('')
+    } catch {
+      setError('Keranjang belum dapat diperbarui. Coba lagi.')
+    }
+  }
 
   function update(lineId: number, quantity: number) {
-    const next = items.map((item) => item.surplusListingId === lineId ? { ...item, quantity: Math.max(0, Math.min(item.listing.availableQuantity, quantity)) } : item).filter((item) => item.quantity > 0)
-    setItems(next)
-    saveCart(next.map(({ surplusListingId, quantity: count }) => ({ surplusListingId, quantity: count })))
+    updateCart(items.map(item => item.surplusListingId === lineId
+      ? { ...item, quantity: Math.max(0, Math.min(item.listing.availableQuantity, quantity)) }
+      : item).filter(item => item.quantity > 0))
   }
 
   async function checkout() {
-    if (!token || !items.length) return
-    setBusy(true); setError('')
+    if (!token || !items.length || busy) return
+    setBusy(true)
+    setError('')
     try {
       const result = await customerRequest<CustomerOrder>('/api/customer/orders', token, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: items.map(({ surplusListingId, quantity }) => ({ surplusListingId, quantity })) }),
+        body: JSON.stringify({ restaurantNote: note, items: items.map(({ surplusListingId, quantity }) => ({ surplusListingId, quantity })) }),
       })
-      setOrder(result); setItems([]); saveCart([])
+      setOrder(result)
+      setItems([])
+      try {
+        saveCart([])
+      } catch {
+        setError('Reservasi berhasil, tetapi keranjang di perangkat ini belum dapat dikosongkan.')
+      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Pesanan belum dapat dibuat. Periksa lagi stok dan jendela pickup.')
-    } finally { setBusy(false) }
+      const message = orderError(cause)
+      setError(message === 'Listing is unavailable or has insufficient stock.' || message === 'Invalid order data.'
+        ? 'Pesanan belum dapat dibuat. Periksa lagi stok dan jendela pickup.'
+        : message)
+    } finally {
+      setBusy(false)
+    }
   }
 
-  return (
-    <main className="customer-app customer-cart-page">
-      <header className="customer-cart-topbar"><Link href="/customer/" aria-label="Kembali ke marketplace">←</Link><h1>{order ? 'Pesanan Berhasil' : 'Keranjang'}</h1><span /></header>
-      {loading ? <div className="customer-empty">Memuat keranjang…</div> : order ? (
-        <section className="checkout-success" aria-labelledby="order-success-heading"><span className="success-check">✓</span><small>Pesanan #{order.orderId}</small><h2 id="order-success-heading">Makananmu sudah dipesan!</h2><p>Tunjukkan kode ini ke restoran saat mengambil pesanan.</p><div className="pickup-code-card"><small>KODE PICKUP</small><strong>{order.pickupCode ?? '—'}</strong><span>Pickup sekitar {order.estimatedPickupAt ? time(order.estimatedPickupAt) : 'sesuai jadwal'}</span></div><div className="checkout-order-summary">{order.items.map((item, index) => <div key={`${item.menuName}-${index}`}><span>{item.quantity}× {item.menuName}</span><strong>{currency(item.subtotal)}</strong></div>)}<div className="checkout-total"><span>Total</span><strong>{currency(order.totalAmount)}</strong></div></div><Link className="customer-primary customer-browse-link" href={`/customer/order/?id=${order.orderId}`}>Lihat Status Pesanan</Link><Link className="customer-back" href="/customer/">Jelajahi makanan lain</Link></section>
-      ) : (
-        <>
-          <section className="customer-cart-content"><small className="customer-eyebrow">Pastikan jadwal pickup sesuai</small><h2>Pesananmu</h2>
-            {error && <p className="customer-alert" role="alert">{error}</p>}
-            {items.length === 0 ? <div className="customer-empty"><span aria-hidden="true">♧</span><h2>Keranjang masih kosong</h2><p>Pilih makanan surplus di sekitar dan bantu kurangi food waste.</p><Link href="/customer/">Cari makanan</Link></div> : (
-              <><div className="customer-cart-list">{items.map((item) => <article className="customer-cart-item" key={item.surplusListingId}><div className="customer-cart-photo"><Image src={item.listing.photos[0] ? mediaUrl(item.listing.photos[0]) : '/menu/veggie.jpg'} alt={item.listing.menuName} fill sizes="120px" unoptimized /></div><div className="customer-cart-item-content"><strong>{item.listing.restaurant.name}</strong><h3>{item.listing.menuName}</h3><small>{time(item.listing.pickupStart)}–{time(item.listing.pickupEnd)} WIB</small><div className="customer-cart-item-footer"><b>{currency(item.listing.rescuePrice)}</b><div className="quantity-stepper compact"><button type="button" aria-label={`Kurangi ${item.listing.menuName}`} onClick={() => update(item.surplusListingId, item.quantity - 1)}>−</button><span>{item.quantity}</span><button type="button" aria-label={`Tambah ${item.listing.menuName}`} disabled={item.quantity >= item.listing.availableQuantity} onClick={() => update(item.surplusListingId, item.quantity + 1)}>+</button></div></div></div></article>)}</div>
-                <section className="customer-cart-total"><div><span>Total ({cartCount} porsi)</span><strong>{currency(total)}</strong></div><small>Pickup dari {items[0]?.listing.restaurant.name}</small><button className="customer-primary" type="button" disabled={busy || !items.length} onClick={() => void checkout()}>{busy ? 'Memproses pesanan…' : 'Konfirmasi Pesanan'}</button><p>Dengan melanjutkan, stok akan dipesan dan kode pickup akan dibuat.</p></section>
-              </>
-            )}
-          </section>
-          <CustomerNav cartCount={cartCount} active="cart" />
-        </>
-      )}
-    </main>
-  )
+  return <main className="customer-app reservation-cart">
+    <CustomerNav cartCount={loading || loadError ? storedCount : cartCount} active="cart" />
+    <div className="cs-page">
+      {loading ? <StateBlock variant="loading" title="Memuat keranjang…" />
+        : loadError ? <StateBlock variant="error" title="Keranjang belum dapat dimuat."
+          text="Periksa koneksi internet, lalu coba lagi."
+          action={<button className="rp-btn rp-btn--primary" onClick={() => { setLoading(true); setLoadError(false); setAttempt(value => value + 1) }}>Muat ulang</button>} />
+        : order ? <ReservationSuccess order={order} warning={error} />
+        : <>
+          {(first || notices.length > 0) && <header className="cs-header">
+            <h1>Keranjang Belanja</h1>
+            <div className="cart-toolbar"><Link className="cs-back" href="/customer/">Kembali ke marketplace</Link>
+              {first && <button disabled={busy} onClick={() => { updateCart([]); setNote('') }}>Kosongkan</button>}
+            </div>
+          </header>}
+          {notices.map(notice => <div className="cart-banner" role="status" key={notice}><Icon name="alert-circle" />{notice}</div>)}
+          {error && <div className="cart-banner cart-banner--error" role="alert"><Icon name="alert-circle" />{error}</div>}
+          {!first ? <StateBlock variant="empty" title="Keranjang masih kosong" text="Pilih makanan surplus, lalu tambahkan ke keranjang."
+            action={<Link className="rp-btn rp-btn--primary" href="/customer/">Cari makanan</Link>} />
+            : <div className="cs-grid-2">
+              <div className="cart-main" aria-busy={busy}>
+                <section className="cs-card">
+                  <h2>{first.restaurant.name}</h2>
+                  <p>Keranjang hanya berisi makanan dari satu restoran.</p>
+                  {items.map(({ listing, quantity, surplusListingId }) => <article className="cart-line" key={surplusListingId}>
+                    <div className="cart-menu">
+                      <div className="cart-photo"><Image src={listing.photos[0] ? mediaUrl(listing.photos[0]) : '/menu/veggie.jpg'} alt="" fill sizes="104px" unoptimized /></div>
+                      <div><h3>{listing.menuName}</h3><p>{money.format(listing.rescuePrice)} / porsi</p></div>
+                    </div>
+                    <div className="cart-row">
+                      <div className="cart-quantity">
+                        <button disabled={busy || quantity <= 1} aria-label={`Kurangi ${listing.menuName}`} onClick={() => update(surplusListingId, quantity - 1)}><Icon name="minus" /></button>
+                        <output aria-label={`Jumlah porsi ${listing.menuName}`}>{quantity}</output>
+                        <button disabled={busy || quantity >= listing.availableQuantity} aria-label={`Tambah ${listing.menuName}`} onClick={() => update(surplusListingId, quantity + 1)}><Icon name="plus" /></button>
+                      </div>
+                      <button className="cart-remove" disabled={busy} aria-label={`Hapus ${listing.menuName}`} onClick={() => update(surplusListingId, 0)}>Hapus</button>
+                    </div>
+                    <div className="cart-row"><small>Subtotal item</small><Price amount={listing.rescuePrice * quantity} /></div>
+                  </article>)}
+                </section>
+                <section className="cs-card cart-location">
+                  <h2>Ambil di Tempat</h2>
+                  <h3>{first.restaurant.name}</h3>
+                  {first.restaurant.address && <p>{first.restaurant.address}</p>}
+                  {pickupWindow ? <p>Pesanan wajib diambil langsung di restoran pukul {pickupWindow} sebelum operasional tutup.</p>
+                    : <p>Jadwal pickup item tidak beririsan.</p>}
+                  <small>Ikuti jadwal pickup yang sama untuk semua item dalam pesanan.</small>
+                </section>
+                <div className="cart-note">
+                  <label htmlFor="restaurant-note">Catatan untuk restoran (opsional)</label>
+                  <textarea id="restaurant-note" value={note} maxLength={120} disabled={busy} aria-describedby="cart-note-count" onChange={event => setNote(event.target.value)} placeholder="Saus dipisah, bawa wadah sendiri…" />
+                  <small id="cart-note-count">{note.length}/120 karakter</small>
+                </div>
+              </div>
+              <aside className="cs-card cart-summary">
+                <h2>Ringkasan reservasi</h2>
+                <dl>
+                  <div className="cart-row"><dt>Subtotal</dt><dd><Price amount={total} /></dd></div>
+                  <div className="cart-row"><dt>Biaya layanan</dt><dd className="cart-free">GRATIS</dd></div>
+                  <div className="cart-total"><dt>Total pembayaran</dt><dd><Price amount={total} /></dd></div>
+                </dl>
+                <p>Informasi pembayaran QRIS belum tersedia. Pembayaran dilakukan di restoran.</p>
+                <button className="rp-btn rp-btn--primary rp-btn--block" disabled={busy} onClick={() => void checkout()}>{busy ? 'Memproses…' : 'Konfirmasi Reservasi'}</button>
+                <small>Dengan reservasi, kamu mengambil makanan sendiri sesuai jadwal pickup.</small>
+              </aside>
+            </div>}
+        </>}
+    </div>
+  </main>
+}
+
+function ReservationSuccess({ order, warning }: { order: CustomerOrder; warning: string }) {
+  const restaurant = order.restaurant?.name || order.restaurantName
+  const address = order.restaurant?.address
+  const count = order.items.reduce((sum, item) => sum + item.quantity, 0)
+  const code = order.status === 'Completed' || order.status === 'Cancelled' ? null : order.pickupCode
+  const pickup = order.pickupStart && order.pickupEnd
+    ? `${time.format(new Date(order.pickupStart))}–${time.format(new Date(order.pickupEnd))} WIB`
+    : order.estimatedPickupAt && `${time.format(new Date(order.estimatedPickupAt))} WIB`
+
+  return <div className="cart-success">
+    <header className="cs-header">
+      <h1>Pesanan Berhasil</h1>
+      <p className="cs-lead" role="status">Makananmu sudah dipesan!</p>
+    </header>
+    {warning && <div className="cart-banner cart-banner--error" role="alert"><Icon name="alert-circle" />{warning}</div>}
+    {code && <>
+      <section className="cs-card cs-card--dark">
+        <h2>Kode Pickup</h2>
+        <strong className="cart-code">{code.match(/.{1,4}/g)?.join(' ')}</strong>
+        <small>{code.length} karakter · Dibaca per 4 karakter</small>
+        {pickup && <p className="cart-pickup-time"><Icon name="clock" size={16} />{pickup}</p>}
+        <p>Ambil sendiri{restaurant ? ` di ${restaurant}` : ''}. Pembayaran dilakukan di restoran.</p>
+      </section>
+      <p>Tunjukkan kode pickup ini ke staf restoran saat mengambil makanan.</p>
+    </>}
+    <section className="cs-card">
+      <h2>Pesanan #{order.orderId} · {count} porsi</h2>
+      {restaurant && <p>{restaurant}{address && ` · ${address}`}</p>}
+      <Price amount={order.totalAmount} />
+      <small>Biaya layanan gratis. Pembayaran di restoran.</small>
+    </section>
+    <Link className="rp-btn rp-btn--primary rp-btn--block" href={`/customer/order/?id=${order.orderId}`}>Lihat Status Pesanan</Link>
+    <Link className="rp-btn rp-btn--secondary rp-btn--block" href="/customer/">Jelajahi makanan lain</Link>
+  </div>
 }
