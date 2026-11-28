@@ -1,0 +1,106 @@
+{
+  "config": {
+    "buffer_min_units": 1,
+    "buffer_ratio": 0.1,
+    "max_recommended_multiplier": 2.0,
+    "model_version_prefix": "baseline-median",
+    "recent_min_obs": 5,
+    "recent_window_days": 14,
+    "rounding": "ceil",
+    "same_weekday_lookback_weeks": 8,
+    "same_weekday_min_obs": 3,
+    "sold_out_buffer_ratio": 0.1
+  },
+  "generatedAt": "2026-11-22T19:00:00+00:00",
+  "modelVersion": "baseline-median-v0.1.0",
+  "recommendations": [
+    {
+      "generatedAt": "2026-11-22T19:00:00+00:00",
+      "insight": "Perkiraan permintaan 22 porsi berdasarkan median penjualan 7 hari Senin dalam 8 minggu terakhir. Rekomendasi produksi 27 porsi. Termasuk cadangan 20% (minimal 1 porsi). Pada 3 hari, stok habis terjual. Permintaan sebenarnya mungkin lebih tinggi.",
+      "menuId": 1,
+      "modelVersion": "baseline-median-v0.1.0",
+      "predictedDemand": 22.0,
+      "recommendedQuantity": 27,
+      "restaurantId": 1,
+      "targetDate": "2026-11-23"
+    },
+    {
+      "generatedAt": "2026-11-22T19:00:00+00:00",
+      "insight": "Perkiraan permintaan 23 porsi berdasarkan median penjualan 8 hari Senin dalam 8 minggu terakhir. Rekomendasi produksi 28 porsi. Termasuk cadangan 20% (minimal 1 porsi). Pada 1 hari, stok habis terjual. Permintaan sebenarnya mungkin lebih tinggi.",
+      "menuId": 2,
+      "modelVersion": "baseline-median-v0.1.0",
+      "predictedDemand": 23.0,
+      "recommendedQuantity": 28,
+      "restaurantId": 1,
+      "targetDate": "2026-11-23"
+    },
+    {
+      "generatedAt": "2026-11-22T19:00:00+00:00",
+      "insight": "Perkiraan permintaan 27.5 porsi berdasarkan median penjualan 8 hari Senin dalam 8 minggu terakhir. Rekomendasi produksi 33 porsi. Termasuk cadangan 20% (minimal 1 porsi). Pada 4 hari, stok habis terjual. Permintaan sebenarnya mungkin lebih tinggi.",
+      "menuId": 3,
+      "modelVersion": "baseline-median-v0.1.0",
+      "predictedDemand": 27.5,
+      "recommendedQuantity": 33,
+      "restaurantId": 1,
+      "targetDate": "2026-11-23"
+    },
+    {
+      "generatedAt": "2026-11-22T19:00:00+00:00",
+      "insight": "Perkiraan permintaan 25 porsi berdasarkan median penjualan 6 hari dalam 14 hari terakhir. Rekomendasi produksi 30 porsi. Termasuk cadangan 20% (minimal 1 porsi). Pada 3 hari, stok habis terjual. Permintaan sebenarnya mungkin lebih tinggi.",
+      "menuId": 5,
+      "modelVersion": "baseline-median-v0.1.0",
+      "predictedDemand": 25.0,
+      "recommendedQuantity": 30,
+      "restaurantId": 2,
+      "targetDate": "2026-11-23"
+    }
+  ],
+  "schemaVersion": "1",
+  "skipped": [
+    {
+      "code": "INSUFFICIENT_DATA",
+      "menuId": 6,
+      "reason": "Same weekday: 0/3; recent: 2/5 observations",
+      "restaurantId": 2
+    }
+  ],
+  "synthetic": true,
+  "targetDate": "2026-11-23",
+  "validationIssues": [
+    {
+      "code": "DUPLICATE_RECORD",
+      "menuId": 4,
+      "message": "Duplicate menu and production date",
+      "productionDate": "2026-08-03",
+      "productionRecordId": 317
+    },
+    {
+      "code": "DUPLICATE_RECORD",
+      "menuId": 4,
+      "message": "Duplicate menu and production date",
+      "productionDate": "2026-08-03",
+      "productionRecordId": 426
+    },
+    {
+      "code": "INCONSISTENT_TOTAL",
+      "menuId": 1,
+      "message": "Sold plus surplus must equal produced",
+      "productionDate": "2026-08-03",
+      "productionRecordId": 1
+    },
+    {
+      "code": "INCONSISTENT_TOTAL",
+      "menuId": 2,
+      "message": "Sold plus surplus must equal produced",
+      "productionDate": "2026-08-03",
+      "productionRecordId": 108
+    },
+    {
+      "code": "NEGATIVE_QUANTITY",
+      "menuId": 3,
+      "message": "Quantities must be non-negative",
+      "productionDate": "2026-08-03",
+      "productionRecordId": 212
+    }
+  ]
+}

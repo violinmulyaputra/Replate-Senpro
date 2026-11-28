@@ -1,0 +1,5398 @@
+{
+  "exportedAt": "2026-11-23T00:00:00Z",
+  "menus": [
+    {
+      "isActive": true,
+      "menuId": 1,
+      "name": "Nasi Ayam",
+      "normalPrice": 20000,
+      "restaurantId": 1
+    },
+    {
+      "isActive": true,
+      "menuId": 2,
+      "name": "Nasi Ikan",
+      "normalPrice": 22000,
+      "restaurantId": 1
+    },
+    {
+      "isActive": true,
+      "menuId": 3,
+      "name": "Sop Sayur",
+      "normalPrice": 24000,
+      "restaurantId": 1
+    },
+    {
+      "isActive": false,
+      "menuId": 4,
+      "name": "Mie Goreng",
+      "normalPrice": 26000,
+      "restaurantId": 2
+    },
+    {
+      "isActive": true,
+      "menuId": 5,
+      "name": "Nasi Tahu",
+      "normalPrice": 28000,
+      "restaurantId": 2
+    },
+    {
+      "isActive": true,
+      "menuId": 6,
+      "name": "Bubur Ayam",
+      "normalPrice": 30000,
+      "restaurantId": 2
+    }
+  ],
+  "notice": "SYNTHETIC DATA — generated for development/testing only; not real Replate data.",
+  "productionRecords": [
+    {
+      "menuId": 1,
+      "producedQuantity": 27,
+      "productionDate": "2026-08-03",
+      "productionRecordId": 1,
+      "recordedAt": "2026-08-03T15:00:00Z",
+      "soldQuantity": 0,
+      "surplusQuantity": 26
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 18,
+      "productionDate": "2026-08-04",
+      "productionRecordId": 2,
+      "recordedAt": "2026-08-04T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 28,
+      "productionDate": "2026-08-05",
+      "productionRecordId": 3,
+      "recordedAt": "2026-08-05T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 18,
+      "productionDate": "2026-08-06",
+      "productionRecordId": 4,
+      "recordedAt": "2026-08-06T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 39,
+      "productionDate": "2026-08-07",
+      "productionRecordId": 5,
+      "recordedAt": "2026-08-07T15:00:00Z",
+      "soldQuantity": 35,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 35,
+      "productionDate": "2026-08-08",
+      "productionRecordId": 6,
+      "recordedAt": "2026-08-08T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 19,
+      "productionDate": "2026-08-09",
+      "productionRecordId": 7,
+      "recordedAt": "2026-08-09T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 19,
+      "productionDate": "2026-08-10",
+      "productionRecordId": 8,
+      "recordedAt": "2026-08-10T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 24,
+      "productionDate": "2026-08-11",
+      "productionRecordId": 9,
+      "recordedAt": "2026-08-11T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 23,
+      "productionDate": "2026-08-12",
+      "productionRecordId": 10,
+      "recordedAt": "2026-08-12T15:00:00Z",
+      "soldQuantity": 15,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 21,
+      "productionDate": "2026-08-13",
+      "productionRecordId": 11,
+      "recordedAt": "2026-08-13T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 29,
+      "productionDate": "2026-08-14",
+      "productionRecordId": 12,
+      "recordedAt": "2026-08-14T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 37,
+      "productionDate": "2026-08-15",
+      "productionRecordId": 13,
+      "recordedAt": "2026-08-15T15:00:00Z",
+      "soldQuantity": 33,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 17,
+      "productionDate": "2026-08-16",
+      "productionRecordId": 14,
+      "recordedAt": "2026-08-16T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 24,
+      "productionDate": "2026-08-17",
+      "productionRecordId": 15,
+      "recordedAt": "2026-08-17T15:00:00Z",
+      "soldQuantity": 12,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 22,
+      "productionDate": "2026-08-18",
+      "productionRecordId": 16,
+      "recordedAt": "2026-08-18T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 22,
+      "productionDate": "2026-08-19",
+      "productionRecordId": 17,
+      "recordedAt": "2026-08-19T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-08-20",
+      "productionRecordId": 18,
+      "recordedAt": "2026-08-20T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 34,
+      "productionDate": "2026-08-21",
+      "productionRecordId": 19,
+      "recordedAt": "2026-08-21T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 41,
+      "productionDate": "2026-08-22",
+      "productionRecordId": 20,
+      "recordedAt": "2026-08-22T15:00:00Z",
+      "soldQuantity": 35,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 19,
+      "productionDate": "2026-08-23",
+      "productionRecordId": 21,
+      "recordedAt": "2026-08-23T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-08-24",
+      "productionRecordId": 22,
+      "recordedAt": "2026-08-24T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 25,
+      "productionDate": "2026-08-25",
+      "productionRecordId": 23,
+      "recordedAt": "2026-08-25T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 19,
+      "productionDate": "2026-08-26",
+      "productionRecordId": 24,
+      "recordedAt": "2026-08-26T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 31,
+      "productionDate": "2026-08-27",
+      "productionRecordId": 25,
+      "recordedAt": "2026-08-27T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 38,
+      "productionDate": "2026-08-28",
+      "productionRecordId": 26,
+      "recordedAt": "2026-08-28T15:00:00Z",
+      "soldQuantity": 33,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 45,
+      "productionDate": "2026-08-29",
+      "productionRecordId": 27,
+      "recordedAt": "2026-08-29T15:00:00Z",
+      "soldQuantity": 37,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 20,
+      "productionDate": "2026-08-30",
+      "productionRecordId": 28,
+      "recordedAt": "2026-08-30T15:00:00Z",
+      "soldQuantity": 0,
+      "surplusQuantity": 20
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 19,
+      "productionDate": "2026-09-01",
+      "productionRecordId": 29,
+      "recordedAt": "2026-09-01T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-02",
+      "productionRecordId": 30,
+      "recordedAt": "2026-09-02T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 21,
+      "productionDate": "2026-09-03",
+      "productionRecordId": 31,
+      "recordedAt": "2026-09-03T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 35,
+      "productionDate": "2026-09-04",
+      "productionRecordId": 32,
+      "recordedAt": "2026-09-04T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 29,
+      "productionDate": "2026-09-05",
+      "productionRecordId": 33,
+      "recordedAt": "2026-09-05T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-06",
+      "productionRecordId": 34,
+      "recordedAt": "2026-09-06T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-07",
+      "productionRecordId": 35,
+      "recordedAt": "2026-09-07T15:00:00Z",
+      "soldQuantity": 15,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 32,
+      "productionDate": "2026-09-08",
+      "productionRecordId": 36,
+      "recordedAt": "2026-09-08T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 15
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 23,
+      "productionDate": "2026-09-09",
+      "productionRecordId": 37,
+      "recordedAt": "2026-09-09T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-11",
+      "productionRecordId": 38,
+      "recordedAt": "2026-09-11T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 31,
+      "productionDate": "2026-09-12",
+      "productionRecordId": 39,
+      "recordedAt": "2026-09-12T15:00:00Z",
+      "soldQuantity": 31,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-13",
+      "productionRecordId": 40,
+      "recordedAt": "2026-09-13T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 23,
+      "productionDate": "2026-09-14",
+      "productionRecordId": 41,
+      "recordedAt": "2026-09-14T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 24,
+      "productionDate": "2026-09-15",
+      "productionRecordId": 42,
+      "recordedAt": "2026-09-15T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 37,
+      "productionDate": "2026-09-16",
+      "productionRecordId": 43,
+      "recordedAt": "2026-09-16T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 20
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-17",
+      "productionRecordId": 44,
+      "recordedAt": "2026-09-17T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 31,
+      "productionDate": "2026-09-18",
+      "productionRecordId": 45,
+      "recordedAt": "2026-09-18T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 42,
+      "productionDate": "2026-09-19",
+      "productionRecordId": 46,
+      "recordedAt": "2026-09-19T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 19,
+      "productionDate": "2026-09-20",
+      "productionRecordId": 47,
+      "recordedAt": "2026-09-20T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 19,
+      "productionDate": "2026-09-21",
+      "productionRecordId": 48,
+      "recordedAt": "2026-09-21T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 29,
+      "productionDate": "2026-09-22",
+      "productionRecordId": 49,
+      "recordedAt": "2026-09-22T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 24,
+      "productionDate": "2026-09-23",
+      "productionRecordId": 50,
+      "recordedAt": "2026-09-23T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 27,
+      "productionDate": "2026-09-24",
+      "productionRecordId": 51,
+      "recordedAt": "2026-09-24T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 51,
+      "productionDate": "2026-09-25",
+      "productionRecordId": 52,
+      "recordedAt": "2026-09-25T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 31
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 38,
+      "productionDate": "2026-09-26",
+      "productionRecordId": 53,
+      "recordedAt": "2026-09-26T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 17
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-28",
+      "productionRecordId": 54,
+      "recordedAt": "2026-09-28T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-29",
+      "productionRecordId": 55,
+      "recordedAt": "2026-09-29T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 27,
+      "productionDate": "2026-09-30",
+      "productionRecordId": 56,
+      "recordedAt": "2026-09-30T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-01",
+      "productionRecordId": 57,
+      "recordedAt": "2026-10-01T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 40,
+      "productionDate": "2026-10-02",
+      "productionRecordId": 58,
+      "recordedAt": "2026-10-02T15:00:00Z",
+      "soldQuantity": 31,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 41,
+      "productionDate": "2026-10-03",
+      "productionRecordId": 59,
+      "recordedAt": "2026-10-03T15:00:00Z",
+      "soldQuantity": 41,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-04",
+      "productionRecordId": 60,
+      "recordedAt": "2026-10-04T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 29,
+      "productionDate": "2026-10-05",
+      "productionRecordId": 61,
+      "recordedAt": "2026-10-05T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 20,
+      "productionDate": "2026-10-06",
+      "productionRecordId": 62,
+      "recordedAt": "2026-10-06T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 22,
+      "productionDate": "2026-10-07",
+      "productionRecordId": 63,
+      "recordedAt": "2026-10-07T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 23,
+      "productionDate": "2026-10-08",
+      "productionRecordId": 64,
+      "recordedAt": "2026-10-08T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-10-09",
+      "productionRecordId": 65,
+      "recordedAt": "2026-10-09T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 35,
+      "productionDate": "2026-10-10",
+      "productionRecordId": 66,
+      "recordedAt": "2026-10-10T15:00:00Z",
+      "soldQuantity": 35,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 28,
+      "productionDate": "2026-10-11",
+      "productionRecordId": 67,
+      "recordedAt": "2026-10-11T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-12",
+      "productionRecordId": 68,
+      "recordedAt": "2026-10-12T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-13",
+      "productionRecordId": 69,
+      "recordedAt": "2026-10-13T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 13
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-14",
+      "productionRecordId": 70,
+      "recordedAt": "2026-10-14T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 34,
+      "productionDate": "2026-10-15",
+      "productionRecordId": 71,
+      "recordedAt": "2026-10-15T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-17",
+      "productionRecordId": 72,
+      "recordedAt": "2026-10-17T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 15,
+      "productionDate": "2026-10-18",
+      "productionRecordId": 73,
+      "recordedAt": "2026-10-18T15:00:00Z",
+      "soldQuantity": 15,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-19",
+      "productionRecordId": 74,
+      "recordedAt": "2026-10-19T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 28,
+      "productionDate": "2026-10-20",
+      "productionRecordId": 75,
+      "recordedAt": "2026-10-20T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 25,
+      "productionDate": "2026-10-21",
+      "productionRecordId": 76,
+      "recordedAt": "2026-10-21T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-22",
+      "productionRecordId": 77,
+      "recordedAt": "2026-10-22T15:00:00Z",
+      "soldQuantity": 11,
+      "surplusQuantity": 20
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 35,
+      "productionDate": "2026-10-23",
+      "productionRecordId": 78,
+      "recordedAt": "2026-10-23T15:00:00Z",
+      "soldQuantity": 31,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 45,
+      "productionDate": "2026-10-24",
+      "productionRecordId": 79,
+      "recordedAt": "2026-10-24T15:00:00Z",
+      "soldQuantity": 41,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-25",
+      "productionRecordId": 80,
+      "recordedAt": "2026-10-25T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 25,
+      "productionDate": "2026-10-26",
+      "productionRecordId": 81,
+      "recordedAt": "2026-10-26T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 24,
+      "productionDate": "2026-10-27",
+      "productionRecordId": 82,
+      "recordedAt": "2026-10-27T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 29,
+      "productionDate": "2026-10-28",
+      "productionRecordId": 83,
+      "recordedAt": "2026-10-28T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 20,
+      "productionDate": "2026-10-29",
+      "productionRecordId": 84,
+      "recordedAt": "2026-10-29T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 41,
+      "productionDate": "2026-10-30",
+      "productionRecordId": 85,
+      "recordedAt": "2026-10-30T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 35,
+      "productionDate": "2026-10-31",
+      "productionRecordId": 86,
+      "recordedAt": "2026-10-31T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 19,
+      "productionDate": "2026-11-01",
+      "productionRecordId": 87,
+      "recordedAt": "2026-11-01T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-11-02",
+      "productionRecordId": 88,
+      "recordedAt": "2026-11-02T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-11-03",
+      "productionRecordId": 89,
+      "recordedAt": "2026-11-03T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 33,
+      "productionDate": "2026-11-04",
+      "productionRecordId": 90,
+      "recordedAt": "2026-11-04T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 28,
+      "productionDate": "2026-11-05",
+      "productionRecordId": 91,
+      "recordedAt": "2026-11-05T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 42,
+      "productionDate": "2026-11-06",
+      "productionRecordId": 92,
+      "recordedAt": "2026-11-06T15:00:00Z",
+      "soldQuantity": 37,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 45,
+      "productionDate": "2026-11-07",
+      "productionRecordId": 93,
+      "recordedAt": "2026-11-07T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 17
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 18,
+      "productionDate": "2026-11-08",
+      "productionRecordId": 94,
+      "recordedAt": "2026-11-08T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 32,
+      "productionDate": "2026-11-10",
+      "productionRecordId": 95,
+      "recordedAt": "2026-11-10T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 25,
+      "productionDate": "2026-11-11",
+      "productionRecordId": 96,
+      "recordedAt": "2026-11-11T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 20,
+      "productionDate": "2026-11-12",
+      "productionRecordId": 97,
+      "recordedAt": "2026-11-12T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 44,
+      "productionDate": "2026-11-13",
+      "productionRecordId": 98,
+      "recordedAt": "2026-11-13T15:00:00Z",
+      "soldQuantity": 40,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 47,
+      "productionDate": "2026-11-14",
+      "productionRecordId": 99,
+      "recordedAt": "2026-11-14T15:00:00Z",
+      "soldQuantity": 38,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 29,
+      "productionDate": "2026-11-15",
+      "productionRecordId": 100,
+      "recordedAt": "2026-11-15T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 20,
+      "productionDate": "2026-11-16",
+      "productionRecordId": 101,
+      "recordedAt": "2026-11-16T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 16,
+      "productionDate": "2026-11-17",
+      "productionRecordId": 102,
+      "recordedAt": "2026-11-17T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 29,
+      "productionDate": "2026-11-18",
+      "productionRecordId": 103,
+      "recordedAt": "2026-11-18T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 23,
+      "productionDate": "2026-11-19",
+      "productionRecordId": 104,
+      "recordedAt": "2026-11-19T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 43,
+      "productionDate": "2026-11-20",
+      "productionRecordId": 105,
+      "recordedAt": "2026-11-20T15:00:00Z",
+      "soldQuantity": 35,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 37,
+      "productionDate": "2026-11-21",
+      "productionRecordId": 106,
+      "recordedAt": "2026-11-21T15:00:00Z",
+      "soldQuantity": 37,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 1,
+      "producedQuantity": 26,
+      "productionDate": "2026-11-22",
+      "productionRecordId": 107,
+      "recordedAt": "2026-11-22T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 21,
+      "productionDate": "2026-08-03",
+      "productionRecordId": 108,
+      "recordedAt": "2026-08-03T15:00:00Z",
+      "soldQuantity": 0,
+      "surplusQuantity": 20
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 17,
+      "productionDate": "2026-08-05",
+      "productionRecordId": 109,
+      "recordedAt": "2026-08-05T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 27,
+      "productionDate": "2026-08-07",
+      "productionRecordId": 110,
+      "recordedAt": "2026-08-07T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 37,
+      "productionDate": "2026-08-08",
+      "productionRecordId": 111,
+      "recordedAt": "2026-08-08T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 25,
+      "productionDate": "2026-08-09",
+      "productionRecordId": 112,
+      "recordedAt": "2026-08-09T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 16,
+      "productionDate": "2026-08-10",
+      "productionRecordId": 113,
+      "recordedAt": "2026-08-10T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 31,
+      "productionDate": "2026-08-12",
+      "productionRecordId": 114,
+      "recordedAt": "2026-08-12T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 16,
+      "productionDate": "2026-08-13",
+      "productionRecordId": 115,
+      "recordedAt": "2026-08-13T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 38,
+      "productionDate": "2026-08-15",
+      "productionRecordId": 116,
+      "recordedAt": "2026-08-15T15:00:00Z",
+      "soldQuantity": 36,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 21,
+      "productionDate": "2026-08-16",
+      "productionRecordId": 117,
+      "recordedAt": "2026-08-16T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 26,
+      "productionDate": "2026-08-17",
+      "productionRecordId": 118,
+      "recordedAt": "2026-08-17T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 19,
+      "productionDate": "2026-08-18",
+      "productionRecordId": 119,
+      "recordedAt": "2026-08-18T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 23,
+      "productionDate": "2026-08-19",
+      "productionRecordId": 120,
+      "recordedAt": "2026-08-19T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 27,
+      "productionDate": "2026-08-20",
+      "productionRecordId": 121,
+      "recordedAt": "2026-08-20T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 46,
+      "productionDate": "2026-08-21",
+      "productionRecordId": 122,
+      "recordedAt": "2026-08-21T15:00:00Z",
+      "soldQuantity": 37,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 37,
+      "productionDate": "2026-08-22",
+      "productionRecordId": 123,
+      "recordedAt": "2026-08-22T15:00:00Z",
+      "soldQuantity": 37,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 33,
+      "productionDate": "2026-08-23",
+      "productionRecordId": 124,
+      "recordedAt": "2026-08-23T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 23,
+      "productionDate": "2026-08-25",
+      "productionRecordId": 125,
+      "recordedAt": "2026-08-25T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 23,
+      "productionDate": "2026-08-26",
+      "productionRecordId": 126,
+      "recordedAt": "2026-08-26T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 27,
+      "productionDate": "2026-08-27",
+      "productionRecordId": 127,
+      "recordedAt": "2026-08-27T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-08-28",
+      "productionRecordId": 128,
+      "recordedAt": "2026-08-28T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 38,
+      "productionDate": "2026-08-29",
+      "productionRecordId": 129,
+      "recordedAt": "2026-08-29T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 31,
+      "productionDate": "2026-08-30",
+      "productionRecordId": 130,
+      "recordedAt": "2026-08-30T15:00:00Z",
+      "soldQuantity": 0,
+      "surplusQuantity": 31
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 33,
+      "productionDate": "2026-08-31",
+      "productionRecordId": 131,
+      "recordedAt": "2026-08-31T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 15
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-09-01",
+      "productionRecordId": 132,
+      "recordedAt": "2026-09-01T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 20,
+      "productionDate": "2026-09-02",
+      "productionRecordId": 133,
+      "recordedAt": "2026-09-02T15:00:00Z",
+      "soldQuantity": 11,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-03",
+      "productionRecordId": 134,
+      "recordedAt": "2026-09-03T15:00:00Z",
+      "soldQuantity": 13,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 40,
+      "productionDate": "2026-09-04",
+      "productionRecordId": 135,
+      "recordedAt": "2026-09-04T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 40,
+      "productionDate": "2026-09-05",
+      "productionRecordId": 136,
+      "recordedAt": "2026-09-05T15:00:00Z",
+      "soldQuantity": 34,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 14,
+      "productionDate": "2026-09-06",
+      "productionRecordId": 137,
+      "recordedAt": "2026-09-06T15:00:00Z",
+      "soldQuantity": 14,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 27,
+      "productionDate": "2026-09-07",
+      "productionRecordId": 138,
+      "recordedAt": "2026-09-07T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 28,
+      "productionDate": "2026-09-09",
+      "productionRecordId": 139,
+      "recordedAt": "2026-09-09T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-11",
+      "productionRecordId": 140,
+      "recordedAt": "2026-09-11T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 42,
+      "productionDate": "2026-09-12",
+      "productionRecordId": 141,
+      "recordedAt": "2026-09-12T15:00:00Z",
+      "soldQuantity": 42,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 21,
+      "productionDate": "2026-09-13",
+      "productionRecordId": 142,
+      "recordedAt": "2026-09-13T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-09-14",
+      "productionRecordId": 143,
+      "recordedAt": "2026-09-14T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-09-15",
+      "productionRecordId": 144,
+      "recordedAt": "2026-09-15T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 35,
+      "productionDate": "2026-09-16",
+      "productionRecordId": 145,
+      "recordedAt": "2026-09-16T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 20,
+      "productionDate": "2026-09-17",
+      "productionRecordId": 146,
+      "recordedAt": "2026-09-17T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 32,
+      "productionDate": "2026-09-18",
+      "productionRecordId": 147,
+      "recordedAt": "2026-09-18T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 40,
+      "productionDate": "2026-09-19",
+      "productionRecordId": 148,
+      "recordedAt": "2026-09-19T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 18
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-20",
+      "productionRecordId": 149,
+      "recordedAt": "2026-09-20T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 33,
+      "productionDate": "2026-09-21",
+      "productionRecordId": 150,
+      "recordedAt": "2026-09-21T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-22",
+      "productionRecordId": 151,
+      "recordedAt": "2026-09-22T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 28,
+      "productionDate": "2026-09-23",
+      "productionRecordId": 152,
+      "recordedAt": "2026-09-23T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 33,
+      "productionDate": "2026-09-24",
+      "productionRecordId": 153,
+      "recordedAt": "2026-09-24T15:00:00Z",
+      "soldQuantity": 33,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 28,
+      "productionDate": "2026-09-25",
+      "productionRecordId": 154,
+      "recordedAt": "2026-09-25T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 38,
+      "productionDate": "2026-09-26",
+      "productionRecordId": 155,
+      "recordedAt": "2026-09-26T15:00:00Z",
+      "soldQuantity": 38,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 34,
+      "productionDate": "2026-09-27",
+      "productionRecordId": 156,
+      "recordedAt": "2026-09-27T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 34,
+      "productionDate": "2026-09-28",
+      "productionRecordId": 157,
+      "recordedAt": "2026-09-28T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-30",
+      "productionRecordId": 158,
+      "recordedAt": "2026-09-30T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-01",
+      "productionRecordId": 159,
+      "recordedAt": "2026-10-01T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 40,
+      "productionDate": "2026-10-02",
+      "productionRecordId": 160,
+      "recordedAt": "2026-10-02T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 34,
+      "productionDate": "2026-10-03",
+      "productionRecordId": 161,
+      "recordedAt": "2026-10-03T15:00:00Z",
+      "soldQuantity": 33,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 20,
+      "productionDate": "2026-10-04",
+      "productionRecordId": 162,
+      "recordedAt": "2026-10-04T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 28,
+      "productionDate": "2026-10-05",
+      "productionRecordId": 163,
+      "recordedAt": "2026-10-05T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-06",
+      "productionRecordId": 164,
+      "recordedAt": "2026-10-06T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 33,
+      "productionDate": "2026-10-07",
+      "productionRecordId": 165,
+      "recordedAt": "2026-10-07T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 17
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 25,
+      "productionDate": "2026-10-08",
+      "productionRecordId": 166,
+      "recordedAt": "2026-10-08T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 42,
+      "productionDate": "2026-10-09",
+      "productionRecordId": 167,
+      "recordedAt": "2026-10-09T15:00:00Z",
+      "soldQuantity": 38,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 36,
+      "productionDate": "2026-10-10",
+      "productionRecordId": 168,
+      "recordedAt": "2026-10-10T15:00:00Z",
+      "soldQuantity": 36,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-11",
+      "productionRecordId": 169,
+      "recordedAt": "2026-10-11T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-12",
+      "productionRecordId": 170,
+      "recordedAt": "2026-10-12T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-13",
+      "productionRecordId": 171,
+      "recordedAt": "2026-10-13T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 23,
+      "productionDate": "2026-10-14",
+      "productionRecordId": 172,
+      "recordedAt": "2026-10-14T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 26,
+      "productionDate": "2026-10-15",
+      "productionRecordId": 173,
+      "recordedAt": "2026-10-15T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 45,
+      "productionDate": "2026-10-16",
+      "productionRecordId": 174,
+      "recordedAt": "2026-10-16T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 16
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 39,
+      "productionDate": "2026-10-17",
+      "productionRecordId": 175,
+      "recordedAt": "2026-10-17T15:00:00Z",
+      "soldQuantity": 38,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 33,
+      "productionDate": "2026-10-18",
+      "productionRecordId": 176,
+      "recordedAt": "2026-10-18T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-19",
+      "productionRecordId": 177,
+      "recordedAt": "2026-10-19T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 25,
+      "productionDate": "2026-10-20",
+      "productionRecordId": 178,
+      "recordedAt": "2026-10-20T15:00:00Z",
+      "soldQuantity": 14,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 28,
+      "productionDate": "2026-10-21",
+      "productionRecordId": 179,
+      "recordedAt": "2026-10-21T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 21,
+      "productionDate": "2026-10-22",
+      "productionRecordId": 180,
+      "recordedAt": "2026-10-22T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 40,
+      "productionDate": "2026-10-23",
+      "productionRecordId": 181,
+      "recordedAt": "2026-10-23T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 15
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 35,
+      "productionDate": "2026-10-24",
+      "productionRecordId": 182,
+      "recordedAt": "2026-10-24T15:00:00Z",
+      "soldQuantity": 35,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-25",
+      "productionRecordId": 183,
+      "recordedAt": "2026-10-25T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-26",
+      "productionRecordId": 184,
+      "recordedAt": "2026-10-26T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 32,
+      "productionDate": "2026-10-27",
+      "productionRecordId": 185,
+      "recordedAt": "2026-10-27T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-28",
+      "productionRecordId": 186,
+      "recordedAt": "2026-10-28T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 32,
+      "productionDate": "2026-10-29",
+      "productionRecordId": 187,
+      "recordedAt": "2026-10-29T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 41,
+      "productionDate": "2026-10-30",
+      "productionRecordId": 188,
+      "recordedAt": "2026-10-30T15:00:00Z",
+      "soldQuantity": 36,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 35,
+      "productionDate": "2026-10-31",
+      "productionRecordId": 189,
+      "recordedAt": "2026-10-31T15:00:00Z",
+      "soldQuantity": 35,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 28,
+      "productionDate": "2026-11-01",
+      "productionRecordId": 190,
+      "recordedAt": "2026-11-01T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 18,
+      "productionDate": "2026-11-02",
+      "productionRecordId": 191,
+      "recordedAt": "2026-11-02T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 28,
+      "productionDate": "2026-11-03",
+      "productionRecordId": 192,
+      "recordedAt": "2026-11-03T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 26,
+      "productionDate": "2026-11-04",
+      "productionRecordId": 193,
+      "recordedAt": "2026-11-04T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 32,
+      "productionDate": "2026-11-05",
+      "productionRecordId": 194,
+      "recordedAt": "2026-11-05T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 42,
+      "productionDate": "2026-11-06",
+      "productionRecordId": 195,
+      "recordedAt": "2026-11-06T15:00:00Z",
+      "soldQuantity": 39,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 43,
+      "productionDate": "2026-11-07",
+      "productionRecordId": 196,
+      "recordedAt": "2026-11-07T15:00:00Z",
+      "soldQuantity": 43,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 36,
+      "productionDate": "2026-11-08",
+      "productionRecordId": 197,
+      "recordedAt": "2026-11-08T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 28,
+      "productionDate": "2026-11-09",
+      "productionRecordId": 198,
+      "recordedAt": "2026-11-09T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 23,
+      "productionDate": "2026-11-10",
+      "productionRecordId": 199,
+      "recordedAt": "2026-11-10T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 23,
+      "productionDate": "2026-11-11",
+      "productionRecordId": 200,
+      "recordedAt": "2026-11-11T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 43,
+      "productionDate": "2026-11-12",
+      "productionRecordId": 201,
+      "recordedAt": "2026-11-12T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 23
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 44,
+      "productionDate": "2026-11-13",
+      "productionRecordId": 202,
+      "recordedAt": "2026-11-13T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 17
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 45,
+      "productionDate": "2026-11-14",
+      "productionRecordId": 203,
+      "recordedAt": "2026-11-14T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 15
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 26,
+      "productionDate": "2026-11-15",
+      "productionRecordId": 204,
+      "recordedAt": "2026-11-15T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 31,
+      "productionDate": "2026-11-16",
+      "productionRecordId": 205,
+      "recordedAt": "2026-11-16T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 32,
+      "productionDate": "2026-11-17",
+      "productionRecordId": 206,
+      "recordedAt": "2026-11-17T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 33,
+      "productionDate": "2026-11-18",
+      "productionRecordId": 207,
+      "recordedAt": "2026-11-18T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 30,
+      "productionDate": "2026-11-19",
+      "productionRecordId": 208,
+      "recordedAt": "2026-11-19T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 37,
+      "productionDate": "2026-11-20",
+      "productionRecordId": 209,
+      "recordedAt": "2026-11-20T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 41,
+      "productionDate": "2026-11-21",
+      "productionRecordId": 210,
+      "recordedAt": "2026-11-21T15:00:00Z",
+      "soldQuantity": 41,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 2,
+      "producedQuantity": 19,
+      "productionDate": "2026-11-22",
+      "productionRecordId": 211,
+      "recordedAt": "2026-11-22T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 21,
+      "productionDate": "2026-08-03",
+      "productionRecordId": 212,
+      "recordedAt": "2026-08-03T15:00:00Z",
+      "soldQuantity": -1,
+      "surplusQuantity": 22
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 24,
+      "productionDate": "2026-08-04",
+      "productionRecordId": 213,
+      "recordedAt": "2026-08-04T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 22,
+      "productionDate": "2026-08-05",
+      "productionRecordId": 214,
+      "recordedAt": "2026-08-05T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-08-06",
+      "productionRecordId": 215,
+      "recordedAt": "2026-08-06T15:00:00Z",
+      "soldQuantity": 15,
+      "surplusQuantity": 15
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 26,
+      "productionDate": "2026-08-07",
+      "productionRecordId": 216,
+      "recordedAt": "2026-08-07T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 19,
+      "productionDate": "2026-08-08",
+      "productionRecordId": 217,
+      "recordedAt": "2026-08-08T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 20,
+      "productionDate": "2026-08-09",
+      "productionRecordId": 218,
+      "recordedAt": "2026-08-09T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 25,
+      "productionDate": "2026-08-10",
+      "productionRecordId": 219,
+      "recordedAt": "2026-08-10T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 21,
+      "productionDate": "2026-08-11",
+      "productionRecordId": 220,
+      "recordedAt": "2026-08-11T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 19,
+      "productionDate": "2026-08-12",
+      "productionRecordId": 221,
+      "recordedAt": "2026-08-12T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 25,
+      "productionDate": "2026-08-13",
+      "productionRecordId": 222,
+      "recordedAt": "2026-08-13T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 28,
+      "productionDate": "2026-08-14",
+      "productionRecordId": 223,
+      "recordedAt": "2026-08-14T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 24,
+      "productionDate": "2026-08-15",
+      "productionRecordId": 224,
+      "recordedAt": "2026-08-15T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 33,
+      "productionDate": "2026-08-16",
+      "productionRecordId": 225,
+      "recordedAt": "2026-08-16T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 14
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 22,
+      "productionDate": "2026-08-17",
+      "productionRecordId": 226,
+      "recordedAt": "2026-08-17T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 23,
+      "productionDate": "2026-08-19",
+      "productionRecordId": 227,
+      "recordedAt": "2026-08-19T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 17,
+      "productionDate": "2026-08-20",
+      "productionRecordId": 228,
+      "recordedAt": "2026-08-20T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-08-21",
+      "productionRecordId": 229,
+      "recordedAt": "2026-08-21T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 29,
+      "productionDate": "2026-08-22",
+      "productionRecordId": 230,
+      "recordedAt": "2026-08-22T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 22,
+      "productionDate": "2026-08-23",
+      "productionRecordId": 231,
+      "recordedAt": "2026-08-23T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 34,
+      "productionDate": "2026-08-24",
+      "productionRecordId": 232,
+      "recordedAt": "2026-08-24T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 13
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 31,
+      "productionDate": "2026-08-25",
+      "productionRecordId": 233,
+      "recordedAt": "2026-08-25T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 18,
+      "productionDate": "2026-08-26",
+      "productionRecordId": 234,
+      "recordedAt": "2026-08-26T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 28,
+      "productionDate": "2026-08-27",
+      "productionRecordId": 235,
+      "recordedAt": "2026-08-27T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 24,
+      "productionDate": "2026-08-28",
+      "productionRecordId": 236,
+      "recordedAt": "2026-08-28T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 26,
+      "productionDate": "2026-08-29",
+      "productionRecordId": 237,
+      "recordedAt": "2026-08-29T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 34,
+      "productionDate": "2026-08-30",
+      "productionRecordId": 238,
+      "recordedAt": "2026-08-30T15:00:00Z",
+      "soldQuantity": 0,
+      "surplusQuantity": 34
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 26,
+      "productionDate": "2026-08-31",
+      "productionRecordId": 239,
+      "recordedAt": "2026-08-31T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-09-02",
+      "productionRecordId": 240,
+      "recordedAt": "2026-09-02T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 28,
+      "productionDate": "2026-09-03",
+      "productionRecordId": 241,
+      "recordedAt": "2026-09-03T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 24,
+      "productionDate": "2026-09-04",
+      "productionRecordId": 242,
+      "recordedAt": "2026-09-04T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 31,
+      "productionDate": "2026-09-05",
+      "productionRecordId": 243,
+      "recordedAt": "2026-09-05T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 27,
+      "productionDate": "2026-09-06",
+      "productionRecordId": 244,
+      "recordedAt": "2026-09-06T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 14,
+      "productionDate": "2026-09-07",
+      "productionRecordId": 245,
+      "recordedAt": "2026-09-07T15:00:00Z",
+      "soldQuantity": 14,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-08",
+      "productionRecordId": 246,
+      "recordedAt": "2026-09-08T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 36,
+      "productionDate": "2026-09-09",
+      "productionRecordId": 247,
+      "recordedAt": "2026-09-09T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 15
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 24,
+      "productionDate": "2026-09-10",
+      "productionRecordId": 248,
+      "recordedAt": "2026-09-10T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-09-11",
+      "productionRecordId": 249,
+      "recordedAt": "2026-09-11T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 21,
+      "productionDate": "2026-09-12",
+      "productionRecordId": 250,
+      "recordedAt": "2026-09-12T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 40,
+      "productionDate": "2026-09-13",
+      "productionRecordId": 251,
+      "recordedAt": "2026-09-13T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 24
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 24,
+      "productionDate": "2026-09-14",
+      "productionRecordId": 252,
+      "recordedAt": "2026-09-14T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 23,
+      "productionDate": "2026-09-15",
+      "productionRecordId": 253,
+      "recordedAt": "2026-09-15T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-09-16",
+      "productionRecordId": 254,
+      "recordedAt": "2026-09-16T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 37,
+      "productionDate": "2026-09-17",
+      "productionRecordId": 255,
+      "recordedAt": "2026-09-17T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 19
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-18",
+      "productionRecordId": 256,
+      "recordedAt": "2026-09-18T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 29,
+      "productionDate": "2026-09-20",
+      "productionRecordId": 257,
+      "recordedAt": "2026-09-20T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 20,
+      "productionDate": "2026-09-21",
+      "productionRecordId": 258,
+      "recordedAt": "2026-09-21T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 29,
+      "productionDate": "2026-09-22",
+      "productionRecordId": 259,
+      "recordedAt": "2026-09-22T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-23",
+      "productionRecordId": 260,
+      "recordedAt": "2026-09-23T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 35,
+      "productionDate": "2026-09-24",
+      "productionRecordId": 261,
+      "recordedAt": "2026-09-24T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-25",
+      "productionRecordId": 262,
+      "recordedAt": "2026-09-25T15:00:00Z",
+      "soldQuantity": 14,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-09-26",
+      "productionRecordId": 263,
+      "recordedAt": "2026-09-26T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 39,
+      "productionDate": "2026-09-27",
+      "productionRecordId": 264,
+      "recordedAt": "2026-09-27T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 16
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-09-28",
+      "productionRecordId": 265,
+      "recordedAt": "2026-09-28T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-09-29",
+      "productionRecordId": 266,
+      "recordedAt": "2026-09-29T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 23,
+      "productionDate": "2026-09-30",
+      "productionRecordId": 267,
+      "recordedAt": "2026-09-30T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 26,
+      "productionDate": "2026-10-01",
+      "productionRecordId": 268,
+      "recordedAt": "2026-10-01T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 24,
+      "productionDate": "2026-10-02",
+      "productionRecordId": 269,
+      "recordedAt": "2026-10-02T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 29,
+      "productionDate": "2026-10-04",
+      "productionRecordId": 270,
+      "recordedAt": "2026-10-04T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 26,
+      "productionDate": "2026-10-05",
+      "productionRecordId": 271,
+      "recordedAt": "2026-10-05T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 35,
+      "productionDate": "2026-10-06",
+      "productionRecordId": 272,
+      "recordedAt": "2026-10-06T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-07",
+      "productionRecordId": 273,
+      "recordedAt": "2026-10-07T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 33,
+      "productionDate": "2026-10-08",
+      "productionRecordId": 274,
+      "recordedAt": "2026-10-08T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 29,
+      "productionDate": "2026-10-09",
+      "productionRecordId": 275,
+      "recordedAt": "2026-10-09T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 39,
+      "productionDate": "2026-10-10",
+      "productionRecordId": 276,
+      "recordedAt": "2026-10-10T15:00:00Z",
+      "soldQuantity": 34,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-11",
+      "productionRecordId": 277,
+      "recordedAt": "2026-10-11T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 33,
+      "productionDate": "2026-10-12",
+      "productionRecordId": 278,
+      "recordedAt": "2026-10-12T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 25,
+      "productionDate": "2026-10-13",
+      "productionRecordId": 279,
+      "recordedAt": "2026-10-13T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-10-15",
+      "productionRecordId": 280,
+      "recordedAt": "2026-10-15T15:00:00Z",
+      "soldQuantity": 31,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-16",
+      "productionRecordId": 281,
+      "recordedAt": "2026-10-16T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 29,
+      "productionDate": "2026-10-17",
+      "productionRecordId": 282,
+      "recordedAt": "2026-10-17T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 25,
+      "productionDate": "2026-10-18",
+      "productionRecordId": 283,
+      "recordedAt": "2026-10-18T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 35,
+      "productionDate": "2026-10-19",
+      "productionRecordId": 284,
+      "recordedAt": "2026-10-19T15:00:00Z",
+      "soldQuantity": 31,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 34,
+      "productionDate": "2026-10-20",
+      "productionRecordId": 285,
+      "recordedAt": "2026-10-20T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 20,
+      "productionDate": "2026-10-21",
+      "productionRecordId": 286,
+      "recordedAt": "2026-10-21T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 28,
+      "productionDate": "2026-10-22",
+      "productionRecordId": 287,
+      "recordedAt": "2026-10-22T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-10-23",
+      "productionRecordId": 288,
+      "recordedAt": "2026-10-23T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 26,
+      "productionDate": "2026-10-25",
+      "productionRecordId": 289,
+      "recordedAt": "2026-10-25T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-26",
+      "productionRecordId": 290,
+      "recordedAt": "2026-10-26T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 23,
+      "productionDate": "2026-10-27",
+      "productionRecordId": 291,
+      "recordedAt": "2026-10-27T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-28",
+      "productionRecordId": 292,
+      "recordedAt": "2026-10-28T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-10-29",
+      "productionRecordId": 293,
+      "recordedAt": "2026-10-29T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 24,
+      "productionDate": "2026-10-30",
+      "productionRecordId": 294,
+      "recordedAt": "2026-10-30T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 28,
+      "productionDate": "2026-10-31",
+      "productionRecordId": 295,
+      "recordedAt": "2026-10-31T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-11-01",
+      "productionRecordId": 296,
+      "recordedAt": "2026-11-01T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 22,
+      "productionDate": "2026-11-02",
+      "productionRecordId": 297,
+      "recordedAt": "2026-11-02T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 28,
+      "productionDate": "2026-11-03",
+      "productionRecordId": 298,
+      "recordedAt": "2026-11-03T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 20,
+      "productionDate": "2026-11-04",
+      "productionRecordId": 299,
+      "recordedAt": "2026-11-04T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-11-05",
+      "productionRecordId": 300,
+      "recordedAt": "2026-11-05T15:00:00Z",
+      "soldQuantity": 13,
+      "surplusQuantity": 17
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 18,
+      "productionDate": "2026-11-06",
+      "productionRecordId": 301,
+      "recordedAt": "2026-11-06T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-11-07",
+      "productionRecordId": 302,
+      "recordedAt": "2026-11-07T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 30,
+      "productionDate": "2026-11-08",
+      "productionRecordId": 303,
+      "recordedAt": "2026-11-08T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 18,
+      "productionDate": "2026-11-09",
+      "productionRecordId": 304,
+      "recordedAt": "2026-11-09T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 29,
+      "productionDate": "2026-11-10",
+      "productionRecordId": 305,
+      "recordedAt": "2026-11-10T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-11-11",
+      "productionRecordId": 306,
+      "recordedAt": "2026-11-11T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-11-12",
+      "productionRecordId": 307,
+      "recordedAt": "2026-11-12T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 39,
+      "productionDate": "2026-11-13",
+      "productionRecordId": 308,
+      "recordedAt": "2026-11-13T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 14
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 31,
+      "productionDate": "2026-11-14",
+      "productionRecordId": 309,
+      "recordedAt": "2026-11-14T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 22,
+      "productionDate": "2026-11-15",
+      "productionRecordId": 310,
+      "recordedAt": "2026-11-15T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 29,
+      "productionDate": "2026-11-16",
+      "productionRecordId": 311,
+      "recordedAt": "2026-11-16T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 36,
+      "productionDate": "2026-11-17",
+      "productionRecordId": 312,
+      "recordedAt": "2026-11-17T15:00:00Z",
+      "soldQuantity": 31,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 22,
+      "productionDate": "2026-11-18",
+      "productionRecordId": 313,
+      "recordedAt": "2026-11-18T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 28,
+      "productionDate": "2026-11-19",
+      "productionRecordId": 314,
+      "recordedAt": "2026-11-19T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 19,
+      "productionDate": "2026-11-21",
+      "productionRecordId": 315,
+      "recordedAt": "2026-11-21T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 3,
+      "producedQuantity": 32,
+      "productionDate": "2026-11-22",
+      "productionRecordId": 316,
+      "recordedAt": "2026-11-22T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 29,
+      "productionDate": "2026-08-03",
+      "productionRecordId": 317,
+      "recordedAt": "2026-08-03T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 29,
+      "productionDate": "2026-08-04",
+      "productionRecordId": 318,
+      "recordedAt": "2026-08-04T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 23,
+      "productionDate": "2026-08-05",
+      "productionRecordId": 319,
+      "recordedAt": "2026-08-05T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 26,
+      "productionDate": "2026-08-07",
+      "productionRecordId": 320,
+      "recordedAt": "2026-08-07T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 25,
+      "productionDate": "2026-08-08",
+      "productionRecordId": 321,
+      "recordedAt": "2026-08-08T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 19,
+      "productionDate": "2026-08-09",
+      "productionRecordId": 322,
+      "recordedAt": "2026-08-09T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 24,
+      "productionDate": "2026-08-10",
+      "productionRecordId": 323,
+      "recordedAt": "2026-08-10T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 30,
+      "productionDate": "2026-08-11",
+      "productionRecordId": 324,
+      "recordedAt": "2026-08-11T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 24,
+      "productionDate": "2026-08-12",
+      "productionRecordId": 325,
+      "recordedAt": "2026-08-12T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-08-13",
+      "productionRecordId": 326,
+      "recordedAt": "2026-08-13T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 21,
+      "productionDate": "2026-08-14",
+      "productionRecordId": 327,
+      "recordedAt": "2026-08-14T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 21,
+      "productionDate": "2026-08-15",
+      "productionRecordId": 328,
+      "recordedAt": "2026-08-15T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 22,
+      "productionDate": "2026-08-16",
+      "productionRecordId": 329,
+      "recordedAt": "2026-08-16T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-08-17",
+      "productionRecordId": 330,
+      "recordedAt": "2026-08-17T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 28,
+      "productionDate": "2026-08-18",
+      "productionRecordId": 331,
+      "recordedAt": "2026-08-18T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-08-19",
+      "productionRecordId": 332,
+      "recordedAt": "2026-08-19T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 33,
+      "productionDate": "2026-08-20",
+      "productionRecordId": 333,
+      "recordedAt": "2026-08-20T15:00:00Z",
+      "soldQuantity": 33,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-08-21",
+      "productionRecordId": 334,
+      "recordedAt": "2026-08-21T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 25,
+      "productionDate": "2026-08-22",
+      "productionRecordId": 335,
+      "recordedAt": "2026-08-22T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 29,
+      "productionDate": "2026-08-23",
+      "productionRecordId": 336,
+      "recordedAt": "2026-08-23T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 10
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 29,
+      "productionDate": "2026-08-24",
+      "productionRecordId": 337,
+      "recordedAt": "2026-08-24T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 28,
+      "productionDate": "2026-08-25",
+      "productionRecordId": 338,
+      "recordedAt": "2026-08-25T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 16,
+      "productionDate": "2026-08-26",
+      "productionRecordId": 339,
+      "recordedAt": "2026-08-26T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 23,
+      "productionDate": "2026-08-27",
+      "productionRecordId": 340,
+      "recordedAt": "2026-08-27T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 22,
+      "productionDate": "2026-08-28",
+      "productionRecordId": 341,
+      "recordedAt": "2026-08-28T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 28,
+      "productionDate": "2026-08-29",
+      "productionRecordId": 342,
+      "recordedAt": "2026-08-29T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-08-30",
+      "productionRecordId": 343,
+      "recordedAt": "2026-08-30T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 22,
+      "productionDate": "2026-08-31",
+      "productionRecordId": 344,
+      "recordedAt": "2026-08-31T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 31,
+      "productionDate": "2026-09-01",
+      "productionRecordId": 345,
+      "recordedAt": "2026-09-01T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 31,
+      "productionDate": "2026-09-03",
+      "productionRecordId": 346,
+      "recordedAt": "2026-09-03T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-04",
+      "productionRecordId": 347,
+      "recordedAt": "2026-09-04T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-09-05",
+      "productionRecordId": 348,
+      "recordedAt": "2026-09-05T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 37,
+      "productionDate": "2026-09-06",
+      "productionRecordId": 349,
+      "recordedAt": "2026-09-06T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 18,
+      "productionDate": "2026-09-08",
+      "productionRecordId": 350,
+      "recordedAt": "2026-09-08T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 20,
+      "productionDate": "2026-09-09",
+      "productionRecordId": 351,
+      "recordedAt": "2026-09-09T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 22,
+      "productionDate": "2026-09-10",
+      "productionRecordId": 352,
+      "recordedAt": "2026-09-10T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-11",
+      "productionRecordId": 353,
+      "recordedAt": "2026-09-11T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 29,
+      "productionDate": "2026-09-12",
+      "productionRecordId": 354,
+      "recordedAt": "2026-09-12T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 13,
+      "productionDate": "2026-09-13",
+      "productionRecordId": 355,
+      "recordedAt": "2026-09-13T15:00:00Z",
+      "soldQuantity": 13,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 33,
+      "productionDate": "2026-09-14",
+      "productionRecordId": 356,
+      "recordedAt": "2026-09-14T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 28,
+      "productionDate": "2026-09-16",
+      "productionRecordId": 357,
+      "recordedAt": "2026-09-16T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 20,
+      "productionDate": "2026-09-17",
+      "productionRecordId": 358,
+      "recordedAt": "2026-09-17T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-18",
+      "productionRecordId": 359,
+      "recordedAt": "2026-09-18T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 17,
+      "productionDate": "2026-09-19",
+      "productionRecordId": 360,
+      "recordedAt": "2026-09-19T15:00:00Z",
+      "soldQuantity": 17,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 24,
+      "productionDate": "2026-09-20",
+      "productionRecordId": 361,
+      "recordedAt": "2026-09-20T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-21",
+      "productionRecordId": 362,
+      "recordedAt": "2026-09-21T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 2
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 25,
+      "productionDate": "2026-09-22",
+      "productionRecordId": 363,
+      "recordedAt": "2026-09-22T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-09-23",
+      "productionRecordId": 364,
+      "recordedAt": "2026-09-23T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-09-25",
+      "productionRecordId": 365,
+      "recordedAt": "2026-09-25T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 19,
+      "productionDate": "2026-09-27",
+      "productionRecordId": 366,
+      "recordedAt": "2026-09-27T15:00:00Z",
+      "soldQuantity": 19,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 26,
+      "productionDate": "2026-09-29",
+      "productionRecordId": 367,
+      "recordedAt": "2026-09-29T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-09-30",
+      "productionRecordId": 368,
+      "recordedAt": "2026-09-30T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 22,
+      "productionDate": "2026-10-01",
+      "productionRecordId": 369,
+      "recordedAt": "2026-10-01T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 34,
+      "productionDate": "2026-10-02",
+      "productionRecordId": 370,
+      "recordedAt": "2026-10-02T15:00:00Z",
+      "soldQuantity": 34,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 28,
+      "productionDate": "2026-10-03",
+      "productionRecordId": 371,
+      "recordedAt": "2026-10-03T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 22,
+      "productionDate": "2026-10-04",
+      "productionRecordId": 372,
+      "recordedAt": "2026-10-04T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 23,
+      "productionDate": "2026-10-05",
+      "productionRecordId": 373,
+      "recordedAt": "2026-10-05T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-06",
+      "productionRecordId": 374,
+      "recordedAt": "2026-10-06T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 25,
+      "productionDate": "2026-10-07",
+      "productionRecordId": 375,
+      "recordedAt": "2026-10-07T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 22,
+      "productionDate": "2026-10-08",
+      "productionRecordId": 376,
+      "recordedAt": "2026-10-08T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-09",
+      "productionRecordId": 377,
+      "recordedAt": "2026-10-09T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-10",
+      "productionRecordId": 378,
+      "recordedAt": "2026-10-10T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-11",
+      "productionRecordId": 379,
+      "recordedAt": "2026-10-11T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 24,
+      "productionDate": "2026-10-12",
+      "productionRecordId": 380,
+      "recordedAt": "2026-10-12T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 23,
+      "productionDate": "2026-10-13",
+      "productionRecordId": 381,
+      "recordedAt": "2026-10-13T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-14",
+      "productionRecordId": 382,
+      "recordedAt": "2026-10-14T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 24,
+      "productionDate": "2026-10-15",
+      "productionRecordId": 383,
+      "recordedAt": "2026-10-15T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-16",
+      "productionRecordId": 384,
+      "recordedAt": "2026-10-16T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 23,
+      "productionDate": "2026-10-17",
+      "productionRecordId": 385,
+      "recordedAt": "2026-10-17T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-18",
+      "productionRecordId": 386,
+      "recordedAt": "2026-10-18T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 3
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-10-19",
+      "productionRecordId": 387,
+      "recordedAt": "2026-10-19T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-20",
+      "productionRecordId": 388,
+      "recordedAt": "2026-10-20T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-21",
+      "productionRecordId": 389,
+      "recordedAt": "2026-10-21T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 26,
+      "productionDate": "2026-10-22",
+      "productionRecordId": 390,
+      "recordedAt": "2026-10-22T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 25,
+      "productionDate": "2026-10-24",
+      "productionRecordId": 391,
+      "recordedAt": "2026-10-24T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-10-25",
+      "productionRecordId": 392,
+      "recordedAt": "2026-10-25T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 8
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 31,
+      "productionDate": "2026-10-26",
+      "productionRecordId": 393,
+      "recordedAt": "2026-10-26T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 26,
+      "productionDate": "2026-10-27",
+      "productionRecordId": 394,
+      "recordedAt": "2026-10-27T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-10-28",
+      "productionRecordId": 395,
+      "recordedAt": "2026-10-28T15:00:00Z",
+      "soldQuantity": 25,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 34,
+      "productionDate": "2026-10-29",
+      "productionRecordId": 396,
+      "recordedAt": "2026-10-29T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 13
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-10-30",
+      "productionRecordId": 397,
+      "recordedAt": "2026-10-30T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 30,
+      "productionDate": "2026-10-31",
+      "productionRecordId": 398,
+      "recordedAt": "2026-10-31T15:00:00Z",
+      "soldQuantity": 18,
+      "surplusQuantity": 12
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 33,
+      "productionDate": "2026-11-01",
+      "productionRecordId": 399,
+      "recordedAt": "2026-11-01T15:00:00Z",
+      "soldQuantity": 33,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-11-02",
+      "productionRecordId": 400,
+      "recordedAt": "2026-11-02T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 34,
+      "productionDate": "2026-11-03",
+      "productionRecordId": 401,
+      "recordedAt": "2026-11-03T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 7
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-11-04",
+      "productionRecordId": 402,
+      "recordedAt": "2026-11-04T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-11-05",
+      "productionRecordId": 403,
+      "recordedAt": "2026-11-05T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 21,
+      "productionDate": "2026-11-08",
+      "productionRecordId": 404,
+      "recordedAt": "2026-11-08T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 41,
+      "productionDate": "2026-11-09",
+      "productionRecordId": 405,
+      "recordedAt": "2026-11-09T15:00:00Z",
+      "soldQuantity": 22,
+      "surplusQuantity": 19
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 21,
+      "productionDate": "2026-11-11",
+      "productionRecordId": 406,
+      "recordedAt": "2026-11-11T15:00:00Z",
+      "soldQuantity": 21,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-11-12",
+      "productionRecordId": 407,
+      "recordedAt": "2026-11-12T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 34,
+      "productionDate": "2026-11-13",
+      "productionRecordId": 408,
+      "recordedAt": "2026-11-13T15:00:00Z",
+      "soldQuantity": 33,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 34,
+      "productionDate": "2026-11-14",
+      "productionRecordId": 409,
+      "recordedAt": "2026-11-14T15:00:00Z",
+      "soldQuantity": 34,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 27,
+      "productionDate": "2026-11-15",
+      "productionRecordId": 410,
+      "recordedAt": "2026-11-15T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 28,
+      "productionDate": "2026-11-16",
+      "productionRecordId": 411,
+      "recordedAt": "2026-11-16T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 32,
+      "productionDate": "2026-11-17",
+      "productionRecordId": 412,
+      "recordedAt": "2026-11-17T15:00:00Z",
+      "soldQuantity": 31,
+      "surplusQuantity": 1
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 33,
+      "productionDate": "2026-11-18",
+      "productionRecordId": 413,
+      "recordedAt": "2026-11-18T15:00:00Z",
+      "soldQuantity": 24,
+      "surplusQuantity": 9
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 26,
+      "productionDate": "2026-11-19",
+      "productionRecordId": 414,
+      "recordedAt": "2026-11-19T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 30,
+      "productionDate": "2026-11-20",
+      "productionRecordId": 415,
+      "recordedAt": "2026-11-20T15:00:00Z",
+      "soldQuantity": 30,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 36,
+      "productionDate": "2026-11-21",
+      "productionRecordId": 416,
+      "recordedAt": "2026-11-21T15:00:00Z",
+      "soldQuantity": 32,
+      "surplusQuantity": 4
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 37,
+      "productionDate": "2026-11-22",
+      "productionRecordId": 417,
+      "recordedAt": "2026-11-22T15:00:00Z",
+      "soldQuantity": 16,
+      "surplusQuantity": 21
+    },
+    {
+      "menuId": 5,
+      "producedQuantity": 20,
+      "productionDate": "2026-11-17",
+      "productionRecordId": 418,
+      "recordedAt": "2026-11-17T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 5,
+      "producedQuantity": 34,
+      "productionDate": "2026-11-18",
+      "productionRecordId": 419,
+      "recordedAt": "2026-11-18T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 5,
+      "producedQuantity": 31,
+      "productionDate": "2026-11-19",
+      "productionRecordId": 420,
+      "recordedAt": "2026-11-19T15:00:00Z",
+      "soldQuantity": 20,
+      "surplusQuantity": 11
+    },
+    {
+      "menuId": 5,
+      "producedQuantity": 23,
+      "productionDate": "2026-11-20",
+      "productionRecordId": 421,
+      "recordedAt": "2026-11-20T15:00:00Z",
+      "soldQuantity": 23,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 5,
+      "producedQuantity": 27,
+      "productionDate": "2026-11-21",
+      "productionRecordId": 422,
+      "recordedAt": "2026-11-21T15:00:00Z",
+      "soldQuantity": 27,
+      "surplusQuantity": 0
+    },
+    {
+      "menuId": 5,
+      "producedQuantity": 33,
+      "productionDate": "2026-11-22",
+      "productionRecordId": 423,
+      "recordedAt": "2026-11-22T15:00:00Z",
+      "soldQuantity": 28,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 6,
+      "producedQuantity": 31,
+      "productionDate": "2026-11-21",
+      "productionRecordId": 424,
+      "recordedAt": "2026-11-21T15:00:00Z",
+      "soldQuantity": 26,
+      "surplusQuantity": 5
+    },
+    {
+      "menuId": 6,
+      "producedQuantity": 35,
+      "productionDate": "2026-11-22",
+      "productionRecordId": 425,
+      "recordedAt": "2026-11-22T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 6
+    },
+    {
+      "menuId": 4,
+      "producedQuantity": 29,
+      "productionDate": "2026-08-03",
+      "productionRecordId": 426,
+      "recordedAt": "2026-08-03T15:00:00Z",
+      "soldQuantity": 29,
+      "surplusQuantity": 0
+    }
+  ],
+  "schemaVersion": "1",
+  "surplusListings": [
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-08-08T14:00:00Z",
+      "pickupStart": "2026-08-08T10:00:00Z",
+      "productionRecordId": 6,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 1
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-08-10T14:00:00Z",
+      "pickupStart": "2026-08-10T10:00:00Z",
+      "productionRecordId": 8,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 2
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-08-11T14:00:00Z",
+      "pickupStart": "2026-08-11T10:00:00Z",
+      "productionRecordId": 9,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 3
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-08-14T14:00:00Z",
+      "pickupStart": "2026-08-14T10:00:00Z",
+      "productionRecordId": 12,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 4
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-08-15T14:00:00Z",
+      "pickupStart": "2026-08-15T10:00:00Z",
+      "productionRecordId": 13,
+      "rescuePrice": 10000,
+      "status": "SoldOut",
+      "surplusListingId": 5
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-08-21T14:00:00Z",
+      "pickupStart": "2026-08-21T10:00:00Z",
+      "productionRecordId": 19,
+      "rescuePrice": 10000,
+      "status": "SoldOut",
+      "surplusListingId": 6
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-08-24T14:00:00Z",
+      "pickupStart": "2026-08-24T10:00:00Z",
+      "productionRecordId": 22,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 7
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-08-27T14:00:00Z",
+      "pickupStart": "2026-08-27T10:00:00Z",
+      "productionRecordId": 25,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 8
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-08-28T14:00:00Z",
+      "pickupStart": "2026-08-28T10:00:00Z",
+      "productionRecordId": 26,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 9
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-08-29T14:00:00Z",
+      "pickupStart": "2026-08-29T10:00:00Z",
+      "productionRecordId": 27,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 10
+    },
+    {
+      "availableQuantity": 7,
+      "initialQuantity": 20,
+      "pickupEnd": "2026-08-30T14:00:00Z",
+      "pickupStart": "2026-08-30T10:00:00Z",
+      "productionRecordId": 28,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 11
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-09-03T14:00:00Z",
+      "pickupStart": "2026-09-03T10:00:00Z",
+      "productionRecordId": 31,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 12
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-09-09T14:00:00Z",
+      "pickupStart": "2026-09-09T10:00:00Z",
+      "productionRecordId": 37,
+      "rescuePrice": 10000,
+      "status": "SoldOut",
+      "surplusListingId": 13
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-09-15T14:00:00Z",
+      "pickupStart": "2026-09-15T10:00:00Z",
+      "productionRecordId": 42,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 14
+    },
+    {
+      "availableQuantity": 10,
+      "initialQuantity": 20,
+      "pickupEnd": "2026-09-16T14:00:00Z",
+      "pickupStart": "2026-09-16T10:00:00Z",
+      "productionRecordId": 43,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 15
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-09-17T14:00:00Z",
+      "pickupStart": "2026-09-17T10:00:00Z",
+      "productionRecordId": 44,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 16
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-09-22T14:00:00Z",
+      "pickupStart": "2026-09-22T10:00:00Z",
+      "productionRecordId": 49,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 17
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-09-23T14:00:00Z",
+      "pickupStart": "2026-09-23T10:00:00Z",
+      "productionRecordId": 50,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 18
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-09-24T14:00:00Z",
+      "pickupStart": "2026-09-24T10:00:00Z",
+      "productionRecordId": 51,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 19
+    },
+    {
+      "availableQuantity": 11,
+      "initialQuantity": 31,
+      "pickupEnd": "2026-09-25T14:00:00Z",
+      "pickupStart": "2026-09-25T10:00:00Z",
+      "productionRecordId": 52,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 20
+    },
+    {
+      "availableQuantity": 8,
+      "initialQuantity": 17,
+      "pickupEnd": "2026-09-26T14:00:00Z",
+      "pickupStart": "2026-09-26T10:00:00Z",
+      "productionRecordId": 53,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 21
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-09-30T14:00:00Z",
+      "pickupStart": "2026-09-30T10:00:00Z",
+      "productionRecordId": 56,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 22
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-10-01T14:00:00Z",
+      "pickupStart": "2026-10-01T10:00:00Z",
+      "productionRecordId": 57,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 23
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-10-02T14:00:00Z",
+      "pickupStart": "2026-10-02T10:00:00Z",
+      "productionRecordId": 58,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 24
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-10-04T14:00:00Z",
+      "pickupStart": "2026-10-04T10:00:00Z",
+      "productionRecordId": 60,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 25
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-10-11T14:00:00Z",
+      "pickupStart": "2026-10-11T10:00:00Z",
+      "productionRecordId": 67,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 26
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-10-12T14:00:00Z",
+      "pickupStart": "2026-10-12T10:00:00Z",
+      "productionRecordId": 68,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 27
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 13,
+      "pickupEnd": "2026-10-13T14:00:00Z",
+      "pickupStart": "2026-10-13T10:00:00Z",
+      "productionRecordId": 69,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 28
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 2,
+      "pickupEnd": "2026-10-14T14:00:00Z",
+      "pickupStart": "2026-10-14T10:00:00Z",
+      "productionRecordId": 70,
+      "rescuePrice": 10000,
+      "status": "SoldOut",
+      "surplusListingId": 29
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-10-20T14:00:00Z",
+      "pickupStart": "2026-10-20T10:00:00Z",
+      "productionRecordId": 75,
+      "rescuePrice": 10000,
+      "status": "SoldOut",
+      "surplusListingId": 30
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-10-24T14:00:00Z",
+      "pickupStart": "2026-10-24T10:00:00Z",
+      "productionRecordId": 79,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 31
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 12,
+      "pickupEnd": "2026-10-30T14:00:00Z",
+      "pickupStart": "2026-10-30T10:00:00Z",
+      "productionRecordId": 85,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 32
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-11-02T14:00:00Z",
+      "pickupStart": "2026-11-02T10:00:00Z",
+      "productionRecordId": 88,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 33
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-11-04T14:00:00Z",
+      "pickupStart": "2026-11-04T10:00:00Z",
+      "productionRecordId": 90,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 34
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 17,
+      "pickupEnd": "2026-11-07T14:00:00Z",
+      "pickupStart": "2026-11-07T10:00:00Z",
+      "productionRecordId": 93,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 35
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-11-13T14:00:00Z",
+      "pickupStart": "2026-11-13T10:00:00Z",
+      "productionRecordId": 98,
+      "rescuePrice": 10000,
+      "status": "SoldOut",
+      "surplusListingId": 36
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-11-14T14:00:00Z",
+      "pickupStart": "2026-11-14T10:00:00Z",
+      "productionRecordId": 99,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 37
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 12,
+      "pickupEnd": "2026-11-15T14:00:00Z",
+      "pickupStart": "2026-11-15T10:00:00Z",
+      "productionRecordId": 100,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 38
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-11-22T14:00:00Z",
+      "pickupStart": "2026-11-22T10:00:00Z",
+      "productionRecordId": 107,
+      "rescuePrice": 10000,
+      "status": "Expired",
+      "surplusListingId": 39
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 20,
+      "pickupEnd": "2026-08-03T14:00:00Z",
+      "pickupStart": "2026-08-03T10:00:00Z",
+      "productionRecordId": 108,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 40
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-08-12T14:00:00Z",
+      "pickupStart": "2026-08-12T10:00:00Z",
+      "productionRecordId": 114,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 41
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-08-19T14:00:00Z",
+      "pickupStart": "2026-08-19T10:00:00Z",
+      "productionRecordId": 120,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 42
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-08-21T14:00:00Z",
+      "pickupStart": "2026-08-21T10:00:00Z",
+      "productionRecordId": 122,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 43
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-08-23T14:00:00Z",
+      "pickupStart": "2026-08-23T10:00:00Z",
+      "productionRecordId": 124,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 44
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-08-27T14:00:00Z",
+      "pickupStart": "2026-08-27T10:00:00Z",
+      "productionRecordId": 127,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 45
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-08-29T14:00:00Z",
+      "pickupStart": "2026-08-29T10:00:00Z",
+      "productionRecordId": 129,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 46
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-09-02T14:00:00Z",
+      "pickupStart": "2026-09-02T10:00:00Z",
+      "productionRecordId": 133,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 47
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 12,
+      "pickupEnd": "2026-09-03T14:00:00Z",
+      "pickupStart": "2026-09-03T10:00:00Z",
+      "productionRecordId": 134,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 48
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-09-04T14:00:00Z",
+      "pickupStart": "2026-09-04T10:00:00Z",
+      "productionRecordId": 135,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 49
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-09-09T14:00:00Z",
+      "pickupStart": "2026-09-09T10:00:00Z",
+      "productionRecordId": 139,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 50
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-09-11T14:00:00Z",
+      "pickupStart": "2026-09-11T10:00:00Z",
+      "productionRecordId": 140,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 51
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-09-13T14:00:00Z",
+      "pickupStart": "2026-09-13T10:00:00Z",
+      "productionRecordId": 142,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 52
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-09-15T14:00:00Z",
+      "pickupStart": "2026-09-15T10:00:00Z",
+      "productionRecordId": 144,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 53
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-09-16T14:00:00Z",
+      "pickupStart": "2026-09-16T10:00:00Z",
+      "productionRecordId": 145,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 54
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-09-17T14:00:00Z",
+      "pickupStart": "2026-09-17T10:00:00Z",
+      "productionRecordId": 146,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 55
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-09-21T14:00:00Z",
+      "pickupStart": "2026-09-21T10:00:00Z",
+      "productionRecordId": 150,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 56
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-09-23T14:00:00Z",
+      "pickupStart": "2026-09-23T10:00:00Z",
+      "productionRecordId": 152,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 57
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-09-27T14:00:00Z",
+      "pickupStart": "2026-09-27T10:00:00Z",
+      "productionRecordId": 156,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 58
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-09-30T14:00:00Z",
+      "pickupStart": "2026-09-30T10:00:00Z",
+      "productionRecordId": 158,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 59
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-10-02T14:00:00Z",
+      "pickupStart": "2026-10-02T10:00:00Z",
+      "productionRecordId": 160,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 60
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-10-03T14:00:00Z",
+      "pickupStart": "2026-10-03T10:00:00Z",
+      "productionRecordId": 161,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 61
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-10-05T14:00:00Z",
+      "pickupStart": "2026-10-05T10:00:00Z",
+      "productionRecordId": 163,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 62
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 2,
+      "pickupEnd": "2026-10-06T14:00:00Z",
+      "pickupStart": "2026-10-06T10:00:00Z",
+      "productionRecordId": 164,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 63
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 17,
+      "pickupEnd": "2026-10-07T14:00:00Z",
+      "pickupStart": "2026-10-07T10:00:00Z",
+      "productionRecordId": 165,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 64
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-10-09T14:00:00Z",
+      "pickupStart": "2026-10-09T10:00:00Z",
+      "productionRecordId": 167,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 65
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-10-12T14:00:00Z",
+      "pickupStart": "2026-10-12T10:00:00Z",
+      "productionRecordId": 170,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 66
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-10-15T14:00:00Z",
+      "pickupStart": "2026-10-15T10:00:00Z",
+      "productionRecordId": 173,
+      "rescuePrice": 11000,
+      "status": "SoldOut",
+      "surplusListingId": 67
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-10-17T14:00:00Z",
+      "pickupStart": "2026-10-17T10:00:00Z",
+      "productionRecordId": 175,
+      "rescuePrice": 11000,
+      "status": "SoldOut",
+      "surplusListingId": 68
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-10-18T14:00:00Z",
+      "pickupStart": "2026-10-18T10:00:00Z",
+      "productionRecordId": 176,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 69
+    },
+    {
+      "availableQuantity": 6,
+      "initialQuantity": 15,
+      "pickupEnd": "2026-10-23T14:00:00Z",
+      "pickupStart": "2026-10-23T10:00:00Z",
+      "productionRecordId": 181,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 70
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-10-26T14:00:00Z",
+      "pickupStart": "2026-10-26T10:00:00Z",
+      "productionRecordId": 184,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 71
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-10-30T14:00:00Z",
+      "pickupStart": "2026-10-30T10:00:00Z",
+      "productionRecordId": 188,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 72
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-11-01T14:00:00Z",
+      "pickupStart": "2026-11-01T10:00:00Z",
+      "productionRecordId": 190,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 73
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-11-06T14:00:00Z",
+      "pickupStart": "2026-11-06T10:00:00Z",
+      "productionRecordId": 195,
+      "rescuePrice": 11000,
+      "status": "SoldOut",
+      "surplusListingId": 74
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-11-09T14:00:00Z",
+      "pickupStart": "2026-11-09T10:00:00Z",
+      "productionRecordId": 198,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 75
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-11-11T14:00:00Z",
+      "pickupStart": "2026-11-11T10:00:00Z",
+      "productionRecordId": 200,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 76
+    },
+    {
+      "availableQuantity": 8,
+      "initialQuantity": 17,
+      "pickupEnd": "2026-11-13T14:00:00Z",
+      "pickupStart": "2026-11-13T10:00:00Z",
+      "productionRecordId": 202,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 77
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 15,
+      "pickupEnd": "2026-11-14T14:00:00Z",
+      "pickupStart": "2026-11-14T10:00:00Z",
+      "productionRecordId": 203,
+      "rescuePrice": 11000,
+      "status": "Expired",
+      "surplusListingId": 78
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-11-20T14:00:00Z",
+      "pickupStart": "2026-11-20T10:00:00Z",
+      "productionRecordId": 209,
+      "rescuePrice": 11000,
+      "status": "SoldOut",
+      "surplusListingId": 79
+    },
+    {
+      "availableQuantity": 7,
+      "initialQuantity": 21,
+      "pickupEnd": "2026-08-03T14:00:00Z",
+      "pickupStart": "2026-08-03T10:00:00Z",
+      "productionRecordId": 212,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 80
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-08-15T14:00:00Z",
+      "pickupStart": "2026-08-15T10:00:00Z",
+      "productionRecordId": 224,
+      "rescuePrice": 12000,
+      "status": "SoldOut",
+      "surplusListingId": 81
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 14,
+      "pickupEnd": "2026-08-16T14:00:00Z",
+      "pickupStart": "2026-08-16T10:00:00Z",
+      "productionRecordId": 225,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 82
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-08-17T14:00:00Z",
+      "pickupStart": "2026-08-17T10:00:00Z",
+      "productionRecordId": 226,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 83
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-08-21T14:00:00Z",
+      "pickupStart": "2026-08-21T10:00:00Z",
+      "productionRecordId": 229,
+      "rescuePrice": 12000,
+      "status": "SoldOut",
+      "surplusListingId": 84
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-08-27T14:00:00Z",
+      "pickupStart": "2026-08-27T10:00:00Z",
+      "productionRecordId": 235,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 85
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-08-29T14:00:00Z",
+      "pickupStart": "2026-08-29T10:00:00Z",
+      "productionRecordId": 237,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 86
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-09-03T14:00:00Z",
+      "pickupStart": "2026-09-03T10:00:00Z",
+      "productionRecordId": 241,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 87
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-09-06T14:00:00Z",
+      "pickupStart": "2026-09-06T10:00:00Z",
+      "productionRecordId": 244,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 88
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 2,
+      "pickupEnd": "2026-09-08T14:00:00Z",
+      "pickupStart": "2026-09-08T10:00:00Z",
+      "productionRecordId": 246,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 89
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 15,
+      "pickupEnd": "2026-09-09T14:00:00Z",
+      "pickupStart": "2026-09-09T10:00:00Z",
+      "productionRecordId": 247,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 90
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-09-11T14:00:00Z",
+      "pickupStart": "2026-09-11T10:00:00Z",
+      "productionRecordId": 249,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 91
+    },
+    {
+      "availableQuantity": 7,
+      "initialQuantity": 19,
+      "pickupEnd": "2026-09-17T14:00:00Z",
+      "pickupStart": "2026-09-17T10:00:00Z",
+      "productionRecordId": 255,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 92
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-09-23T14:00:00Z",
+      "pickupStart": "2026-09-23T10:00:00Z",
+      "productionRecordId": 260,
+      "rescuePrice": 12000,
+      "status": "SoldOut",
+      "surplusListingId": 93
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-09-24T14:00:00Z",
+      "pickupStart": "2026-09-24T10:00:00Z",
+      "productionRecordId": 261,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 94
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-09-25T14:00:00Z",
+      "pickupStart": "2026-09-25T10:00:00Z",
+      "productionRecordId": 262,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 95
+    },
+    {
+      "availableQuantity": 9,
+      "initialQuantity": 16,
+      "pickupEnd": "2026-09-27T14:00:00Z",
+      "pickupStart": "2026-09-27T10:00:00Z",
+      "productionRecordId": 264,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 96
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-09-29T14:00:00Z",
+      "pickupStart": "2026-09-29T10:00:00Z",
+      "productionRecordId": 266,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 97
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-10-08T14:00:00Z",
+      "pickupStart": "2026-10-08T10:00:00Z",
+      "productionRecordId": 274,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 98
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-10-09T14:00:00Z",
+      "pickupStart": "2026-10-09T10:00:00Z",
+      "productionRecordId": 275,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 99
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-10-12T14:00:00Z",
+      "pickupStart": "2026-10-12T10:00:00Z",
+      "productionRecordId": 278,
+      "rescuePrice": 12000,
+      "status": "SoldOut",
+      "surplusListingId": 100
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-10-15T14:00:00Z",
+      "pickupStart": "2026-10-15T10:00:00Z",
+      "productionRecordId": 280,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 101
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-10-16T14:00:00Z",
+      "pickupStart": "2026-10-16T10:00:00Z",
+      "productionRecordId": 281,
+      "rescuePrice": 12000,
+      "status": "SoldOut",
+      "surplusListingId": 102
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-10-17T14:00:00Z",
+      "pickupStart": "2026-10-17T10:00:00Z",
+      "productionRecordId": 282,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 103
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-10-18T14:00:00Z",
+      "pickupStart": "2026-10-18T10:00:00Z",
+      "productionRecordId": 283,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 104
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-10-19T14:00:00Z",
+      "pickupStart": "2026-10-19T10:00:00Z",
+      "productionRecordId": 284,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 105
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-10-23T14:00:00Z",
+      "pickupStart": "2026-10-23T10:00:00Z",
+      "productionRecordId": 288,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 106
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-10-25T14:00:00Z",
+      "pickupStart": "2026-10-25T10:00:00Z",
+      "productionRecordId": 289,
+      "rescuePrice": 12000,
+      "status": "SoldOut",
+      "surplusListingId": 107
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-10-27T14:00:00Z",
+      "pickupStart": "2026-10-27T10:00:00Z",
+      "productionRecordId": 291,
+      "rescuePrice": 12000,
+      "status": "SoldOut",
+      "surplusListingId": 108
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-10-28T14:00:00Z",
+      "pickupStart": "2026-10-28T10:00:00Z",
+      "productionRecordId": 292,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 109
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 10,
+      "pickupEnd": "2026-10-29T14:00:00Z",
+      "pickupStart": "2026-10-29T10:00:00Z",
+      "productionRecordId": 293,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 110
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-11-01T14:00:00Z",
+      "pickupStart": "2026-11-01T10:00:00Z",
+      "productionRecordId": 296,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 111
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-11-02T14:00:00Z",
+      "pickupStart": "2026-11-02T10:00:00Z",
+      "productionRecordId": 297,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 112
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-11-07T14:00:00Z",
+      "pickupStart": "2026-11-07T10:00:00Z",
+      "productionRecordId": 302,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 113
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-11-10T14:00:00Z",
+      "pickupStart": "2026-11-10T10:00:00Z",
+      "productionRecordId": 305,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 114
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-11-17T14:00:00Z",
+      "pickupStart": "2026-11-17T10:00:00Z",
+      "productionRecordId": 312,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 115
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-11-19T14:00:00Z",
+      "pickupStart": "2026-11-19T10:00:00Z",
+      "productionRecordId": 314,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 116
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-11-22T14:00:00Z",
+      "pickupStart": "2026-11-22T10:00:00Z",
+      "productionRecordId": 316,
+      "rescuePrice": 12000,
+      "status": "Expired",
+      "surplusListingId": 117
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-08-12T14:00:00Z",
+      "pickupStart": "2026-08-12T10:00:00Z",
+      "productionRecordId": 325,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 118
+    },
+    {
+      "availableQuantity": 4,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-08-13T14:00:00Z",
+      "pickupStart": "2026-08-13T10:00:00Z",
+      "productionRecordId": 326,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 119
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-08-18T14:00:00Z",
+      "pickupStart": "2026-08-18T10:00:00Z",
+      "productionRecordId": 331,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 120
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-08-21T14:00:00Z",
+      "pickupStart": "2026-08-21T10:00:00Z",
+      "productionRecordId": 334,
+      "rescuePrice": 13000,
+      "status": "SoldOut",
+      "surplusListingId": 121
+    },
+    {
+      "availableQuantity": 5,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-08-25T14:00:00Z",
+      "pickupStart": "2026-08-25T10:00:00Z",
+      "productionRecordId": 338,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 122
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-08-27T14:00:00Z",
+      "pickupStart": "2026-08-27T10:00:00Z",
+      "productionRecordId": 340,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 123
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 2,
+      "pickupEnd": "2026-08-29T14:00:00Z",
+      "pickupStart": "2026-08-29T10:00:00Z",
+      "productionRecordId": 342,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 124
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-08-31T14:00:00Z",
+      "pickupStart": "2026-08-31T10:00:00Z",
+      "productionRecordId": 344,
+      "rescuePrice": 13000,
+      "status": "SoldOut",
+      "surplusListingId": 125
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-09-01T14:00:00Z",
+      "pickupStart": "2026-09-01T10:00:00Z",
+      "productionRecordId": 345,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 126
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 12,
+      "pickupEnd": "2026-09-03T14:00:00Z",
+      "pickupStart": "2026-09-03T10:00:00Z",
+      "productionRecordId": 346,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 127
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 12,
+      "pickupEnd": "2026-09-06T14:00:00Z",
+      "pickupStart": "2026-09-06T10:00:00Z",
+      "productionRecordId": 349,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 128
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-09-10T14:00:00Z",
+      "pickupStart": "2026-09-10T10:00:00Z",
+      "productionRecordId": 352,
+      "rescuePrice": 13000,
+      "status": "SoldOut",
+      "surplusListingId": 129
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-09-14T14:00:00Z",
+      "pickupStart": "2026-09-14T10:00:00Z",
+      "productionRecordId": 356,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 130
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-09-20T14:00:00Z",
+      "pickupStart": "2026-09-20T10:00:00Z",
+      "productionRecordId": 361,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 131
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 2,
+      "pickupEnd": "2026-09-21T14:00:00Z",
+      "pickupStart": "2026-09-21T10:00:00Z",
+      "productionRecordId": 362,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 132
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 12,
+      "pickupEnd": "2026-09-25T14:00:00Z",
+      "pickupStart": "2026-09-25T10:00:00Z",
+      "productionRecordId": 365,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 133
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-10-06T14:00:00Z",
+      "pickupStart": "2026-10-06T10:00:00Z",
+      "productionRecordId": 374,
+      "rescuePrice": 13000,
+      "status": "SoldOut",
+      "surplusListingId": 134
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-10-10T14:00:00Z",
+      "pickupStart": "2026-10-10T10:00:00Z",
+      "productionRecordId": 378,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 135
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-10-11T14:00:00Z",
+      "pickupStart": "2026-10-11T10:00:00Z",
+      "productionRecordId": 379,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 136
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-10-16T14:00:00Z",
+      "pickupStart": "2026-10-16T10:00:00Z",
+      "productionRecordId": 384,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 137
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 3,
+      "pickupEnd": "2026-10-18T14:00:00Z",
+      "pickupStart": "2026-10-18T10:00:00Z",
+      "productionRecordId": 386,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 138
+    },
+    {
+      "availableQuantity": 1,
+      "initialQuantity": 7,
+      "pickupEnd": "2026-10-19T14:00:00Z",
+      "pickupStart": "2026-10-19T10:00:00Z",
+      "productionRecordId": 387,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 139
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 8,
+      "pickupEnd": "2026-10-25T14:00:00Z",
+      "pickupStart": "2026-10-25T10:00:00Z",
+      "productionRecordId": 392,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 140
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 1,
+      "pickupEnd": "2026-10-27T14:00:00Z",
+      "pickupStart": "2026-10-27T10:00:00Z",
+      "productionRecordId": 394,
+      "rescuePrice": 13000,
+      "status": "SoldOut",
+      "surplusListingId": 141
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 7,
+      "pickupEnd": "2026-10-30T14:00:00Z",
+      "pickupStart": "2026-10-30T10:00:00Z",
+      "productionRecordId": 397,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 142
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-11-04T14:00:00Z",
+      "pickupStart": "2026-11-04T10:00:00Z",
+      "productionRecordId": 402,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 143
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-11-05T14:00:00Z",
+      "pickupStart": "2026-11-05T10:00:00Z",
+      "productionRecordId": 403,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 144
+    },
+    {
+      "availableQuantity": 6,
+      "initialQuantity": 19,
+      "pickupEnd": "2026-11-09T14:00:00Z",
+      "pickupStart": "2026-11-09T10:00:00Z",
+      "productionRecordId": 405,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 145
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 9,
+      "pickupEnd": "2026-11-18T14:00:00Z",
+      "pickupStart": "2026-11-18T10:00:00Z",
+      "productionRecordId": 413,
+      "rescuePrice": 13000,
+      "status": "Expired",
+      "surplusListingId": 146
+    },
+    {
+      "availableQuantity": 0,
+      "initialQuantity": 4,
+      "pickupEnd": "2026-11-21T14:00:00Z",
+      "pickupStart": "2026-11-21T10:00:00Z",
+      "productionRecordId": 416,
+      "rescuePrice": 13000,
+      "status": "SoldOut",
+      "surplusListingId": 147
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-11-18T14:00:00Z",
+      "pickupStart": "2026-11-18T10:00:00Z",
+      "productionRecordId": 419,
+      "rescuePrice": 14000,
+      "status": "Expired",
+      "surplusListingId": 148
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 11,
+      "pickupEnd": "2026-11-19T14:00:00Z",
+      "pickupStart": "2026-11-19T10:00:00Z",
+      "productionRecordId": 420,
+      "rescuePrice": 14000,
+      "status": "Expired",
+      "surplusListingId": 149
+    },
+    {
+      "availableQuantity": 2,
+      "initialQuantity": 5,
+      "pickupEnd": "2026-11-21T14:00:00Z",
+      "pickupStart": "2026-11-21T10:00:00Z",
+      "productionRecordId": 424,
+      "rescuePrice": 15000,
+      "status": "Expired",
+      "surplusListingId": 150
+    },
+    {
+      "availableQuantity": 3,
+      "initialQuantity": 6,
+      "pickupEnd": "2026-11-22T14:00:00Z",
+      "pickupStart": "2026-11-22T10:00:00Z",
+      "productionRecordId": 425,
+      "rescuePrice": 15000,
+      "status": "Expired",
+      "surplusListingId": 151
+    }
+  ],
+  "synthetic": true
+}
