@@ -1,0 +1,49 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- <repo>\ai-service\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <repo>\ai-service
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 38 items
+
+tests/test_evaluation.py::test_predictions_use_only_past_observations PASSED [  2%]
+tests/test_evaluation.py::test_metrics_censoring_missing_dates_and_coverage PASSED [  5%]
+tests/test_evaluation.py::test_empty_window_and_zero_actual PASSED       [  7%]
+tests/test_evaluation.py::test_selection_thresholds[30-9.5-1.0-keep baseline] PASSED [ 10%]
+tests/test_evaluation.py::test_selection_thresholds[29-1.0-1.0-keep baseline] PASSED [ 13%]
+tests/test_evaluation.py::test_selection_thresholds[30-1.0-0.79-keep baseline] PASSED [ 15%]
+tests/test_evaluation.py::test_selection_thresholds[30-9.0-0.8-recommend sklearn_ridge] PASSED [ 18%]
+tests/test_evaluation.py::test_evaluate_cli_on_synthetic_fixture PASSED  [ 21%]
+tests/test_insight.py::test_insight_reports_buffer_as_whole_percent_without_cap PASSED [ 23%]
+tests/test_insight.py::test_insight_mentions_cap_when_applied PASSED     [ 26%]
+tests/test_pipeline.py::test_contract[menus] PASSED                      [ 28%]
+tests/test_pipeline.py::test_contract[productionRecords] PASSED          [ 31%]
+tests/test_pipeline.py::test_validation_quarantines_every_issue PASSED   [ 34%]
+tests/test_pipeline.py::test_preprocessing_and_calendar PASSED           [ 36%]
+tests/test_pipeline.py::test_baseline_same_weekday_zero_and_leakage PASSED [ 39%]
+tests/test_pipeline.py::test_baseline_recent_and_insufficient PASSED     [ 42%]
+tests/test_pipeline.py::test_quantity[32-0-40-options0-36] PASSED        [ 44%]
+tests/test_pipeline.py::test_quantity[2-0-12-options1-3] PASSED          [ 47%]
+tests/test_pipeline.py::test_quantity[0-0-12-options2-0] PASSED          [ 50%]
+tests/test_pipeline.py::test_quantity[10-1-12-options3-12] PASSED        [ 52%]
+tests/test_pipeline.py::test_quantity[20-0-8-options4-11] PASSED         [ 55%]
+tests/test_pipeline.py::test_quantity[32-0-40-options5-35] PASSED        [ 57%]
+tests/test_pipeline.py::test_quantity[10-0-None-options6-11] PASSED      [ 60%]
+tests/test_pipeline.py::test_quantity[None-0-12-options7-None] PASSED    [ 63%]
+tests/test_pipeline.py::test_config_errors[options0] PASSED              [ 65%]
+tests/test_pipeline.py::test_config_errors[options1] PASSED              [ 68%]
+tests/test_pipeline.py::test_config_errors[options2] PASSED              [ 71%]
+tests/test_pipeline.py::test_config_errors[options3] PASSED              [ 73%]
+tests/test_pipeline.py::test_config_errors[options4] PASSED              [ 76%]
+tests/test_pipeline.py::test_config_errors[options5] PASSED              [ 78%]
+tests/test_pipeline.py::test_config_errors[options6] PASSED              [ 81%]
+tests/test_pipeline.py::test_config_json PASSED                          [ 84%]
+tests/test_pipeline.py::test_recommendations_isolation_determinism_and_skips PASSED [ 86%]
+tests/test_pipeline.py::test_profile_sparse_history PASSED               [ 89%]
+tests/test_pipeline.py::test_synthetic PASSED                            [ 92%]
+tests/test_pipeline.py::test_cli PASSED                                  [ 94%]
+tests/test_sklearn_model.py::test_requires_at_least_21_rows_with_complete_lags PASSED [ 97%]
+tests/test_sklearn_model.py::test_deterministic_and_clips_negative_forecast PASSED [100%]
+
+- generated xml file: <repo>\docs\evidence\ai-production-recommendation\pytest-junit.xml -
+============================= 38 passed in 6.13s ==============================
