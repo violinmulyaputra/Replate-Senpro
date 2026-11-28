@@ -180,3 +180,22 @@ describe('Replate API', () => {
     expect((await request(app).get(path).set('Authorization', `Bearer ${token}`)).status).toBe(expectedStatus)
   })
 })
+
+it.each([
+  ['/api/customer/orders', 'checkoutRateLimit'],
+  ['/api/owner/orders/1/verify-pickup', 'pickupRateLimit'],
+  ['/api/owner/media', 'uploadRateLimit'],
+  ['/api/owner/menu-media', 'uploadRateLimit'],
+])('limits requests to %s', async (path, option) => {
+  const app = createApp({
+    users: { findByEmail: async () => null, create: async () => { throw new Error('unused') } },
+    jwt: jwtConfig,
+    frontendUrl: 'http://localhost:3000',
+    [option]: 2,
+  })
+  expect((await request(app).post(path)).status).not.toBe(429)
+  expect((await request(app).post(path)).status).not.toBe(429)
+  const response = await request(app).post(path)
+  expect(response.status).toBe(429)
+  expect(response.body).toEqual({ status: 429, title: 'Too many requests.' })
+})

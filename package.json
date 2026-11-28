@@ -10,5 +10,10 @@
     "build": "pnpm --filter ./backend build && pnpm --filter ./frontend build",
     "lint": "pnpm --filter ./backend lint && pnpm --filter ./frontend lint",
     "test": "pnpm --filter ./backend test && pnpm --filter ./frontend test"
+  },
+  "pnpm": {
+    "overrides": {
+      "express-rate-limit>ip-address": "10.7.4"
+    }
   }
 }
