@@ -54,6 +54,10 @@ cp backend/.env.example backend/.env
 pnpm dev
 ```
 
+Untuk mencatat tautan reset password saat pengembangan tanpa SMTP, atur `DEV_RESET_LINK_LOG=true` di `backend/.env`. Jangan aktifkan di production.
+
+Saat backend berjalan di belakang reverse proxy (misalnya Azure App Service), atur `TRUST_PROXY=1` agar rate limit membaca IP klien yang sebenarnya.
+
 Frontend berjalan di `http://localhost:3000` dan backend di `http://localhost:5000`. Isi `DATABASE_URL` dan ganti `JWT_SECRET` di `backend/.env` sebelum menjalankan backend.
 
 Perintah workspace:

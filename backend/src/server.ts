@@ -1,14 +1,11 @@
 import { createApp } from './app.js'
 import { loadConfig } from './config.js'
 import { createDatabase } from './database.js'
-import { createConsoleMailer, createMailer } from './mailer.js'
+import { selectPasswordResetSender } from './mailer.js'
 import path from 'node:path'
 
 const config = loadConfig()
-const isProduction = process.env.NODE_ENV === 'production'
-const sendPasswordReset = config.smtp
-  ? createMailer(config.smtp)
-  : isProduction ? undefined : createConsoleMailer()
+const sendPasswordReset = selectPasswordResetSender(config)
 const { prisma, users, passwordResets, restaurants, menus, listings, marketplace } = createDatabase(config.databaseUrl)
 const app = createApp({
   users,
@@ -22,6 +19,7 @@ const app = createApp({
   ...(sendPasswordReset ? { sendPasswordReset } : {}),
   jwt: config.jwt,
   frontendUrl: config.frontendUrl,
+  trustProxy: config.trustProxy,
 })
 const server = app.listen(config.port, () => {
   console.log(`Replate API listening on port ${config.port}`)

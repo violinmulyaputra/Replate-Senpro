@@ -50,7 +50,12 @@ type Dependencies = {
   uploadDir?: string
   jwt: JwtConfig
   frontendUrl: string
+  checkoutRateLimit?: number
+  pickupRateLimit?: number
+  uploadRateLimit?: number
   authRateLimit?: number
+  /** Number of reverse-proxy hops to trust for client IPs (rate limiting). 0 = none. */
+  trustProxy?: number
   menus?: MenuStore
   menuUploadDir?: string
   listings?: ListingStore
@@ -97,13 +102,14 @@ function authResponse(user: User, jwtConfig: JwtConfig) {
   }
 }
 
-export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, menus, menuUploadDir, listings, marketplace }: Dependencies) {
+export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, checkoutRateLimit = 30, pickupRateLimit = 10, uploadRateLimit = 30, trustProxy = 0, menus, menuUploadDir, listings, marketplace }: Dependencies) {
   if (Buffer.byteLength(jwtConfig.secret, 'utf8') < 32) throw new Error('JWT_SECRET must contain at least 32 bytes.')
   if (!jwtConfig.issuer || !jwtConfig.audience || jwtConfig.expiresMinutes < 1 || jwtConfig.expiresMinutes > 1440) {
     throw new Error('JWT issuer, audience, or expiry configuration is invalid.')
   }
 
   const app = express()
+  if (trustProxy > 0) app.set('trust proxy', trustProxy)
   app.use(helmet())
   app.use(cors({ origin: frontendUrl }))
   app.use(express.json({ limit: '16kb' }))
@@ -116,6 +122,18 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
     standardHeaders: 'draft-8',
     legacyHeaders: false,
   })
+
+  const limiter = (limit: number) => rateLimit({
+    windowMs: 60_000,
+    limit,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_request, response) => response.status(429).json(problem(429, 'Too many requests.')),
+  })
+  app.post('/api/customer/orders', limiter(checkoutRateLimit))
+  app.post('/api/owner/orders/:orderId/verify-pickup', limiter(pickupRateLimit))
+  const uploadLimiter = limiter(uploadRateLimit)
+  app.post(['/api/owner/media', '/api/owner/menu-media'], uploadLimiter)
 
   app.post('/api/auth/register', authLimiter, async (request, response, next) => {
     try {
