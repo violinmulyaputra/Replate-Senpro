@@ -1,10 +1,14 @@
 import { createApp } from './app.js'
 import { loadConfig } from './config.js'
 import { createDatabase } from './database.js'
-import { createMailer } from './mailer.js'
+import { createConsoleMailer, createMailer } from './mailer.js'
 import path from 'node:path'
 
 const config = loadConfig()
+const isProduction = process.env.NODE_ENV === 'production'
+const sendPasswordReset = config.smtp
+  ? createMailer(config.smtp)
+  : isProduction ? undefined : createConsoleMailer()
 const { prisma, users, passwordResets, restaurants, menus, listings, marketplace } = createDatabase(config.databaseUrl)
 const app = createApp({
   users,
@@ -15,7 +19,7 @@ const app = createApp({
   menuUploadDir: path.resolve(config.menuUploadDir),
   listings,
   marketplace,
-  ...(config.smtp ? { sendPasswordReset: createMailer(config.smtp) } : {}),
+  ...(sendPasswordReset ? { sendPasswordReset } : {}),
   jwt: config.jwt,
   frontendUrl: config.frontendUrl,
 })

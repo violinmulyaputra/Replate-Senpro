@@ -1,88 +1,154 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
-import { ownerRequest, ownerToken, type Menu, type Production, type Restaurant } from '../../../lib/menu-api'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { ownerRequest, ownerToken, type Menu, type Production } from '../../../lib/menu-api'
+import Field from '../../ui/Field'
+import Select from '../../ui/Select'
+import Icon from '../../ui/Icon'
+import StateBlock from '../../ui/StateBlock'
 import MenuShell from '../menu/MenuShell'
+import OwnerNoRestaurant from '../OwnerNoRestaurant'
+import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
+
+
+const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' })
+const number = (value: number) => value.toLocaleString('id-ID')
+const rangeError = 'Tanggal awal tidak boleh melewati tanggal akhir.'
+const menuUrl = '/owner/menu/'
+const subscribeNoop = () => () => {}
+const serverToken = () => null
 
 export default function ProductionHistory() {
-  const [token, setToken] = useState<string | null>(null)
-  const [restaurants, setRestaurants] = useState<Restaurant[]>([])
-  const [restaurantId, setRestaurantId] = useState('')
-  const [menus, setMenus] = useState<Menu[]>([])
-  const [records, setRecords] = useState<Production[]>([])
+  const { restaurant, status, refresh } = useOwnerRestaurant()
+  const restaurantError = status === 'error'
+  // Read the session after hydration: the server snapshot is null, so the first client render matches the static HTML.
+  const token = useSyncExternalStore(subscribeNoop, ownerToken, serverToken)
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false)
+  const signedOut = hydrated && !token
+  const profile = status === 'ready' ? { restaurants: restaurant ? [restaurant] : [] } : undefined
   const [menuId, setMenuId] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [refresh, setRefresh] = useState(0)
+  const [historyRetry, setHistoryRetry] = useState(0)
+  const [result, setResult] = useState<{ key: string; menus: Menu[]; records: Production[]; error?: boolean }>()
+
+  const restaurantId = restaurant?.restaurantId
+  const invalid = Boolean(from && to && from > to)
+  const params = new URLSearchParams()
+  if (menuId) params.set('menuId', menuId)
+  if (from) params.set('from', from)
+  if (to) params.set('to', to)
+  const query = params.toString()
+  const key = `${restaurantId}:${query}:${historyRetry}`
 
   useEffect(() => {
-    let alive = true
-    const value = ownerToken()
+    if (status !== 'ready' || !token || !restaurantId || invalid) return
+    const controller = new AbortController()
+    const { signal } = controller
+    const base = `/api/owner/restaurants/${restaurantId}`
     async function load() {
-      setToken(value)
-      setLoading(true)
-      setError('')
-      if (!value) { setLoading(false); return }
       try {
-        const items = await ownerRequest<Restaurant[]>('/api/owner/restaurants', value)
-        if (!alive) return
-        setRestaurants(items)
-        setRestaurantId((current) => current || String(items[0]?.restaurantId ?? ''))
-        if (!items.length) setLoading(false)
-      } catch (cause) {
-        if (alive) { setError(cause instanceof Error ? cause.message : 'Gagal memuat restoran.'); setLoading(false) }
+        const [menus, records] = await Promise.all([
+          ownerRequest<Menu[]>(`${base}/menus`, token!, { signal }),
+          ownerRequest<Production[]>(`${base}/production/history?${query}`, token!, { signal }),
+        ])
+        if (!signal.aborted) setResult({ key, menus, records })
+      } catch {
+        if (!signal.aborted) setResult({ key, menus: [], records: [], error: true })
       }
     }
     void load()
-    return () => { alive = false }
-  }, [refresh])
+    return () => controller.abort()
+  }, [token, restaurantId, invalid, query, key, status])
 
-  useEffect(() => {
-    if (!token || !restaurantId) return
-    let alive = true
-    async function load() {
-      setLoading(true)
-      setError('')
-      if (from && to && from > to) { setError('Tanggal awal tidak boleh melewati tanggal akhir.'); setLoading(false); return }
-      try {
-        const params = new URLSearchParams()
-        if (menuId) params.set('menuId', menuId)
-        if (from) params.set('from', from)
-        if (to) params.set('to', to)
-        const [items, history] = await Promise.all([
-          ownerRequest<Menu[]>(`/api/owner/restaurants/${restaurantId}/menus`, token!),
-          ownerRequest<Production[]>(`/api/owner/restaurants/${restaurantId}/production/history?${params}`, token!),
-        ])
-        if (alive) { setMenus(items); setRecords(history) }
-      } catch (cause) {
-        if (alive) setError(cause instanceof Error ? cause.message : 'Gagal memuat histori.')
-      } finally { if (alive) setLoading(false) }
-    }
-    void load()
-    return () => { alive = false }
-  }, [token, restaurantId, menuId, from, to, refresh])
+  const current = result?.key === key ? result : undefined
+  const menus = result?.key.startsWith(`${restaurantId}:`) ? result.menus : []
+  const records = current?.records ?? []
+  const error = restaurantError || current?.error
+  const loading = !signedOut && !error && (!profile || Boolean(restaurant && !invalid && !current))
+  const noRestaurant = Boolean(profile && !restaurant)
+  const filtered = Boolean(query)
+  const showFilters = Boolean(restaurant && !error && (invalid || filtered || result?.records.length || (profile && profile.restaurants.length > 1)))
+  const totals = records.reduce((sum, row) => ({
+    produced: sum.produced + row.producedQuantity,
+    sold: sum.sold + row.soldQuantity,
+    surplus: sum.surplus + row.surplusQuantity,
+  }), { produced: 0, sold: 0, surplus: 0 })
 
-  const restaurant = restaurants.find((item) => String(item.restaurantId) === restaurantId)
-  const totals = records.reduce((sum, row) => ({ produced: sum.produced + row.producedQuantity, sold: sum.sold + row.soldQuantity, surplus: sum.surplus + row.surplusQuantity }), { produced: 0, sold: 0, surplus: 0 })
-  const number = (value: number) => value.toLocaleString('id-ID')
+  const quantities = (row: typeof totals, showUnit = false) => (
+    <dl className="production-quantities">
+      {([['Diproduksi', row.produced], ['Terjual reguler', row.sold], ['Surplus', row.surplus]] as const).map(([label, value]) => (
+        <div key={label}><dt>{label}</dt><dd>{number(value)}{showUnit && <small>porsi</small>}</dd></div>
+      ))}
+    </dl>
+  )
 
-  return <MenuShell restaurant={restaurant?.name ?? ''} active="production">
-    <header className="menu-header"><div><small>Operasional Restoran</small><h1>Histori Produksi</h1><p>Tinjau produksi, penjualan reguler, dan surplus per menu dan tanggal.</p></div><Link className="menu-primary" href="/owner/menu/">Catat Produksi</Link></header>
-    {!token && !loading ? <div className="menu-panel"><h2>Masuk sebagai pemilik restoran</h2><Link href="/login/">Masuk</Link></div> : <>
-      <div className="production-filters">
-        <label htmlFor="production-restaurant">Restoran<select id="production-restaurant" value={restaurantId} onChange={(event) => { setRestaurantId(event.target.value); setMenuId(''); setMenus([]) }}>{restaurants.map((item) => <option key={item.restaurantId} value={item.restaurantId}>{item.name}</option>)}</select></label>
-        <label htmlFor="production-menu">Menu<select id="production-menu" value={menuId} onChange={(event) => setMenuId(event.target.value)}><option value="">Semua menu</option>{menus.map((menu) => <option key={menu.menuId} value={menu.menuId}>{menu.name}</option>)}</select></label>
-        <label htmlFor="production-from">Dari tanggal<input id="production-from" type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} /></label>
-        <label htmlFor="production-to">Sampai tanggal<input id="production-to" type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} /></label>
-        <button className="menu-secondary" type="button" onClick={() => { setMenuId(''); setFrom(''); setTo('') }}>Reset Filter</button>
+  return (
+    <MenuShell restaurant={restaurant?.name ?? ''} location={restaurant?.address} active="production">
+      <div className="op-page production-history">
+        <header className="op-header"><div>
+          <h1>{noRestaurant ? 'Buat profil restoran terlebih dahulu' : 'Histori Produksi'}</h1>
+          {noRestaurant ? <p className="op-lead">Siapkan profil restoran, lalu kelola menu dan produksi.</p>
+            : showFilters && <p className="op-lead">Arsip catatan produksi, diurutkan dari tanggal terbaru.</p>}
+        </div></header>
+
+        {signedOut && <section className="op-card op-empty">
+          <h2>Masuk sebagai pemilik restoran</h2><Link className="rp-btn rp-btn--primary" href="/login/">Masuk</Link>
+        </section>}
+        {noRestaurant && <OwnerNoRestaurant />}
+
+        {showFilters && <section className="op-card production-filters" aria-labelledby="production-filters-title">
+          <h2 id="production-filters-title">Filter catatan</h2>
+          <Select label="Menu" value={menuId} onChange={setMenuId} options={[{ value: '', label: 'Semua menu' }, ...menus.map(menu => ({ value: String(menu.menuId), label: menu.name }))]} />
+          <div className="production-dates">
+            <Field label="Dari tanggal" type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
+            <Field label="Sampai tanggal" type="date" value={to} min={from || undefined} error={invalid ? rangeError : undefined} onChange={(event) => setTo(event.target.value)} />
+          </div>
+          <button className="rp-btn rp-btn--secondary rp-btn--block" type="button" onClick={() => { setMenuId(''); setFrom(''); setTo('') }}>
+            Reset Filter
+          </button>
+        </section>}
+
+        {loading && <StateBlock variant="loading" title="Memuat catatan produksi..." />}
+        {error && <>
+          <StateBlock variant="error" title="Histori produksi belum dapat dimuat." />
+          <button className="rp-btn rp-btn--primary" type="button" onClick={() => {
+            if (restaurantError) {
+              void refresh()
+            } else setHistoryRetry((value) => value + 1)
+          }}>Coba Lagi</button>
+        </>}
+        {invalid && !error && <>
+          <StateBlock variant="error" title={rangeError} />
+          <p className="production-note">Perbaiki rentang tanggal untuk menampilkan ringkasan dan catatan.</p>
+        </>}
+        {current && !current.error && !invalid && (records.length ? (
+          <>
+            <section className="op-card op-card--tint production-totals" aria-label="Ringkasan produksi">
+              {quantities(totals, true)}
+            </section>
+            <p className="production-note">Total dari {number(records.length)} catatan produksi sesuai filter.</p>
+            <section className="op-card production-records" aria-labelledby="production-records-title">
+              <h2 id="production-records-title">Daftar catatan</h2>
+              <ul>{records.map((row) => <li key={row.productionRecordId}>
+                <time dateTime={row.productionDate}>{dateFormat.format(new Date(row.productionDate))}</time>
+                <h3>{menus.find((menu) => menu.menuId === row.menuId)?.name ?? `Menu #${row.menuId}`}</h3>
+                {quantities({ produced: row.producedQuantity, sold: row.soldQuantity, surplus: row.surplusQuantity })}
+              </li>)}</ul>
+            </section>
+          </>
+        ) : (
+          <section className="op-card op-empty" aria-labelledby="production-empty-title">
+            <span className="op-empty__icon"><Icon name="receipt" /></span>
+            <h2 id="production-empty-title">Belum ada catatan produksi</h2>
+            <p>Ubah filter atau catat produksi melalui halaman Menu &amp; Produksi.</p>
+            <Link className="rp-btn rp-btn--primary rp-btn--block" href={menuUrl}>Catat Produksi</Link>
+          </section>
+        ))}
+        {((current && !current.error && records.length > 0) || invalid) && !error &&
+          <Link className="rp-btn rp-btn--primary rp-btn--block" href={menuUrl}>Catat Produksi</Link>}
       </div>
-      {loading ? <p className="menu-notice" role="status">Memuat histori produksi...</p> : error ? <div className="menu-notice error" role="alert"><p>{error}</p><button type="button" onClick={() => setRefresh((value) => value + 1)}>Coba Lagi</button></div> : !restaurant ? <div className="menu-panel"><h2>Buat profil restoran terlebih dahulu</h2><Link href="/owner/settings/">Buat Profil Restoran</Link></div> : <>
-        <div className="menu-stats"><div><small>CATATAN PRODUKSI</small><strong>{number(records.length)}</strong></div><div><small>DIPRODUKSI</small><strong>{number(totals.produced)} Porsi</strong></div><div><small>TERJUAL REGULER</small><strong>{number(totals.sold)} Porsi</strong></div><div><small>SURPLUS</small><strong>{number(totals.surplus)} Porsi</strong></div></div>
-        {!records.length ? <div className="menu-panel" role="status"><h2>Belum ada catatan produksi</h2><p>Ubah filter atau catat produksi melalui halaman Menu & Produksi.</p><Link href="/owner/menu/">Catat Produksi</Link></div> : <div className="production-table"><table><caption>Catatan produksi sesuai filter, tanggal terbaru terlebih dahulu.</caption><thead><tr><th scope="col">Tanggal</th><th scope="col">Menu</th><th scope="col">Diproduksi</th><th scope="col">Terjual Reguler</th><th scope="col">Surplus</th></tr></thead><tbody>{records.map((row) => <tr key={row.productionRecordId}><td>{new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(row.productionDate))}</td><td>{menus.find((menu) => menu.menuId === row.menuId)?.name ?? `Menu #${row.menuId}`}</td><td>{number(row.producedQuantity)}</td><td>{number(row.soldQuantity)}</td><td>{number(row.surplusQuantity)}</td></tr>)}</tbody></table></div>}
-      </>}
-    </>}
-  </MenuShell>
+    </MenuShell>
+  )
 }

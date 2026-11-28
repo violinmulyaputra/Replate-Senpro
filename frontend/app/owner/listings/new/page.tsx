@@ -1,3 +1,5 @@
+export const metadata = { title: 'Tambah Surplus · Replate', description: 'Tambah Surplus di Replate.' }
+
 import ListingForm from '../ListingForm'
 import '../listing.css'
 

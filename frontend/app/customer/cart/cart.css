@@ -1,0 +1,64 @@
+.reservation-cart .cs-page { gap: 28px; }
+.reservation-cart .cs-grid-2 { grid-template-columns: minmax(0, 1fr) minmax(280px, 29%); }
+.reservation-cart :is(h2, h3, p, dl, dd) { margin: 0; }
+.reservation-cart h2 { font-size: 20px; }
+.reservation-cart h3 { font-size: 18px; }
+.reservation-cart :is(p, small) { line-height: 1.55; }
+.reservation-cart :is(.cart-main, .cart-summary, .cart-success) { display: grid; gap: 24px; }
+.reservation-cart .cs-card { display: grid; gap: 16px; }
+.cart-main > .cs-card > p, .cart-menu p, .cart-row small, .cart-summary :is(dt, p, small), .cart-note small, .cart-success .cs-card:not(.cs-card--dark) :is(p, small) { color: var(--rp-muted); }
+.cart-toolbar, .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cart-toolbar button, .cart-remove { border: 0; background: transparent; min-height: 44px; padding: 0 8px; color: inherit; font: 700 14px var(--rp-font); }
+.cart-banner { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 14px 20px; border: 1px solid var(--rp-border); border-radius: 20px; background: var(--rp-primary-100); font-size: 14px; font-weight: 700; }
+.cart-banner svg { flex: none; }
+.cart-banner--error { border-width: 2px; background: white; }
+.cart-line { display: grid; gap: 14px; padding: 12px 0 24px; border-bottom: 1px solid var(--rp-primary-100); }
+.cart-line:last-child { border-bottom: 0; padding-bottom: 0; }
+.cart-menu { display: flex; align-items: center; gap: 16px; }
+.cart-menu h3 { overflow-wrap: anywhere; margin-bottom: 6px; }
+.cart-photo { position: relative; width: 104px; aspect-ratio: 1; flex: none; overflow: hidden; border-radius: 20px; background: var(--rp-primary-100); }
+.cart-photo img { object-fit: cover; }
+.cart-quantity { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.cart-quantity button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--rp-ink); color: white; }
+.cart-quantity button:disabled { background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.cart-quantity output { min-width: 28px; text-align: center; }
+.cart-location { background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.cart-location h3 { color: var(--rp-ink); }
+.cart-note { display: grid; gap: 8px; font-size: 14px; }
+.cart-note label { font-weight: 700; }
+.cart-note textarea { min-height: 128px; resize: vertical; padding: 16px; border: 1px solid var(--rp-border); border-radius: 16px; background: white; color: inherit; font: inherit; }
+.cart-note small { text-align: right; }
+.cart-summary dl { display: grid; gap: 16px; }
+.cart-summary .cart-row .rp-price strong { font-size: 18px; }
+.cart-summary .cart-free { color: var(--rp-primary-700); font-weight: 700; }
+.cart-total dt { margin-bottom: 8px; color: var(--rp-ink); font-weight: 700; }
+.cart-total .rp-price strong, .cart-success .rp-price strong { font-size: 30px; }
+.reservation-cart .cart-summary { gap: 20px; }
+.cart-summary h2 { font-size: 22px; }
+.cart-success { width: min(100%, 760px); }
+.cart-success .cs-lead { color: var(--rp-primary-700); font-size: 20px; font-weight: 700; }
+.cart-success .cs-card--dark h2 { font-size: 16px; }
+.cart-success .cs-card--dark p { color: white; }
+.cart-code { font-family: monospace; font-size: clamp(20px, 4vw, 32px); letter-spacing: .06em; overflow-wrap: anywhere; }
+.cart-pickup-time { display: flex; gap: 8px; align-items: center; }
+.reservation-cart .rp-state { padding: 28px; }
+.reservation-cart .rp-skeleton i {
+  min-height: 56px;
+  border: 0;
+  background: linear-gradient(var(--rp-primary-100) 0 0) left center / 56px 56px no-repeat,
+    linear-gradient(var(--rp-primary-100) 0 0) 68px 12px / calc(100% - 68px) 10px no-repeat,
+    linear-gradient(var(--rp-primary-100) 0 0) 68px 32px / min(120px, 32%) 8px no-repeat;
+}
+.reservation-cart .rp-state--error { text-align: center; border: 2px solid var(--rp-border); }
+.reservation-cart .rp-state--error strong { flex-direction: column; }
+.reservation-cart .rp-state--error .rp-state__action > * { width: 100%; }
+.reservation-cart :is(.rp-price, output) { font-variant-numeric: tabular-nums; }
+.reservation-cart :is(.rp-state--empty, .rp-state--error) strong { font-size: 20px; }
+.reservation-cart :is(.rp-state--empty, .rp-state--error) strong svg { width: 56px; height: 56px; padding: 16px; border-radius: 20px; background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.reservation-cart .rp-state--error strong svg { width: 24px; height: 24px; padding: 0; background: transparent; color: inherit; border-radius: 0; }
+.reservation-cart :is(.rp-state--empty, .rp-state--error) p { color: var(--rp-muted); margin: 12px 0; }
+@media (max-width: 760px) {
+  .reservation-cart .cs-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .reservation-cart .cs-page { width: calc(100% - 48px); padding-top: 24px; }
+  .cart-photo { width: 88px; }
+}

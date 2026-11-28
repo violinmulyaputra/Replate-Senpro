@@ -1,0 +1,67 @@
+/* Use .rp-btn with --primary, --secondary or --accent (.rp-btn--block for full width).
+   Default imports: Field(label,hint?,error?,native input props), PasswordField(same),
+   RoleChoice(value,onChange,options), Accordion(question,children,open?),
+   StateBlock(variant,title,text?,action?,icon?), StatusBadge(status), Price(amount,original?),
+   PickupCode(code,children?), Icon(name,size?). See each component's typed props. */
+.rp-btn, .rp-badge { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:var(--rp-pill); font-weight:700; }
+.rp-btn { min-height:48px; padding:10px 24px; border:1px solid var(--rp-border); background:var(--rp-ink); color:white; text-decoration:none; }
+.rp-btn--secondary { background:white; color:var(--rp-ink); }
+.rp-btn--accent { background:var(--rp-accent); color:var(--rp-ink); }
+.rp-btn:hover, .rp-btn:active { background:var(--rp-primary-700); color:white; }
+.rp-btn--secondary:hover, .rp-btn--secondary:active { background:var(--rp-primary-100); color:var(--rp-ink); }
+.rp-btn:active { border-color:var(--rp-primary-700); box-shadow:inset 0 0 0 1px currentColor; }
+.rp-btn:disabled, .rp-input:disabled { background:var(--rp-primary-100); color:var(--rp-primary-700); cursor:not-allowed; opacity:1; }
+.rp-btn:disabled { border-color:transparent; box-shadow:none; }
+.rp-btn--block { width:100%; }
+.rp-field { display:grid; gap:8px; min-width:0; }
+.rp-field__label, .rp-role legend { font-weight:700; font-size:14px; }
+.rp-field__control { position:relative; display:flex; align-items:center; }
+.rp-input { width:100%; min-width:0; height:52px; padding:0 16px; border:1px solid var(--rp-border); border-radius:var(--rp-radius); color:var(--rp-ink); background:white; }
+.rp-input[aria-invalid=true] { border-width:2px; }
+.rp-input:focus { outline:2px solid var(--rp-primary-700); outline-offset:2px; }
+.rp-input:has(+ svg) { padding-right:48px; }
+.rp-field__control > svg, .rp-password-toggle { position:absolute; right:14px; }
+.rp-field__control > svg { pointer-events:none; }
+.rp-field__hint, .rp-role small { color:var(--rp-muted); }
+.rp-field__error, .rp-password-toggle { display:inline-flex; align-items:center; gap:6px; }
+.rp-password-toggle { min-height:44px; border:0; background:transparent; font-size:13px; color:var(--rp-ink); }
+.rp-input:has(+ .rp-password-toggle) { padding-right:132px; }
+.rp-role { border:0; margin:0; padding:0; min-width:0; }
+.rp-role legend { padding:0; margin-bottom:8px; }
+.rp-role > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.rp-role label { display:flex; align-items:center; gap:10px; border:1px solid var(--rp-border); border-radius:var(--rp-radius); padding:14px; background:white; cursor:pointer; }
+.rp-role label:has(:checked) { background:var(--rp-primary-100); border-color:var(--rp-primary-700); box-shadow:inset 0 0 0 1px var(--rp-primary-700); color:var(--rp-primary-700); }
+.rp-role small { display:block; }
+.rp-role input { margin-left:auto; accent-color:var(--rp-primary-700); }
+@media(max-width:600px) { .rp-role > div { grid-template-columns:1fr; } }
+.rp-state, .rp-accordion, .rp-pickup { background:white; border-radius:var(--rp-panel-radius); padding:20px; }
+.rp-state strong, .rp-state__action { display:flex; align-items:center; gap:8px; }
+.rp-state__action { justify-content:flex-end; flex-wrap:wrap; margin-top:12px; }
+.rp-state p { margin:8px 0; }
+.rp-state--success { background:var(--rp-primary-100); color:var(--rp-primary-700); }
+.rp-state--error { border:1px solid var(--rp-border); }
+.rp-state--empty { text-align:center; }
+.rp-state--empty strong { flex-direction:column; }
+.rp-state--empty .rp-state__action > * { width:100%; }
+.rp-skeleton { display:grid; gap:16px; margin-top:16px; }
+.rp-skeleton i { min-height:48px; border-left:48px solid var(--rp-primary-100); border-radius:8px; background:linear-gradient(var(--rp-primary-100),var(--rp-primary-100)) 12px 10px / 95% 8px no-repeat,linear-gradient(var(--rp-primary-100),var(--rp-primary-100)) 12px 28px / 25% 8px no-repeat; }
+.rp-badge, .rp-price b { padding:7px 14px; font-size:13px; }
+.rp-badge--pending, .rp-price b { background:var(--rp-accent); color:var(--rp-ink); }
+.rp-badge--completed { background:var(--rp-primary-100); color:var(--rp-primary-700); }
+.rp-badge--cancelled, .rp-badge--closed, .rp-pickup { background:var(--rp-ink); color:white; }
+.rp-badge--active { background:var(--rp-primary-700); color:white; }
+.rp-badge--draft { border:1px solid; background:white; }
+.rp-price { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.rp-price strong, .rp-pickup strong { font-size:24px; }
+.rp-price b { border-radius:var(--rp-pill); }
+.rp-price del { width:100%; color:var(--rp-muted); }
+.rp-pickup strong { display:block; letter-spacing:.08em; overflow-wrap:anywhere; }
+.rp-pickup p:first-child { margin-top:0; }
+.rp-accordion { padding:0; }
+.rp-accordion summary { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:56px; padding:16px 24px; font-weight:700; cursor:pointer; list-style:none; }
+.rp-accordion svg { flex:none; }
+.rp-accordion summary::-webkit-details-marker,.rp-accordion:not([open]) svg:last-child,.rp-accordion[open] svg:first-of-type { display:none; }
+.rp-accordion > div { padding:0 24px 20px; color:var(--rp-muted); }
+/* Crop the wordmark from the square brand lockup. */
+.rp-wordmark { display:inline-block; position:relative; overflow:hidden; width:116px; height:32px; flex:none; }
+.rp-wordmark img { position:absolute; width:150px; height:150px; max-width:none; top:-91px; left:-17px; }

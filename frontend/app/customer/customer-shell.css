@@ -1,0 +1,23 @@
+/* Shared customer page shell (batch 3). Used by every /customer route.
+   .customer-app      root wrapper (CustomerNav relies on it for the top spacer)
+   .cs-page           centered content column aligned with the customer nav (max 1312px)
+   .cs-header         page title block: .cs-back link, h1, .cs-lead
+   .cs-card           white surface card; .cs-card--dark for ink panels
+   .cs-grid-2         two-column main/aside layout on desktop, stacked on mobile */
+.customer-app { min-height: 100vh; background: var(--rp-background); color: var(--rp-ink); font-family: var(--rp-font); padding-bottom: 48px; }
+.cs-page { width: min(1312px, calc(100% - 48px)); margin: 0 auto; padding-top: 32px; display: grid; gap: 32px; }
+.cs-header { display: grid; gap: 8px; }
+.cs-header h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+.cs-lead { margin: 0; color: var(--rp-muted); font-size: 15px; }
+.cs-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--rp-primary-700); font-weight: 700; font-size: 14px; text-decoration: none; }
+.cs-back:hover { text-decoration: underline; }
+.cs-card { background: var(--rp-surface); border-radius: var(--rp-panel-radius); padding: 24px; }
+.cs-card--dark { background: var(--rp-ink); color: white; }
+.cs-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 32px; align-items: start; }
+
+@media (max-width: 760px) {
+  .customer-app { padding-bottom: 120px; }
+  .cs-page { width: calc(100% - 32px); padding-top: 16px; gap: 24px; }
+  .cs-card { padding: 20px; }
+  .cs-grid-2 { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}

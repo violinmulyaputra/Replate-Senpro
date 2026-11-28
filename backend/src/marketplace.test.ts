@@ -21,6 +21,7 @@ it('lists public listings and scopes checkout and order history to the customer'
     allergens: [], dietTags: ['Vegetarian'], allergenNote: null,
     restaurant: { restaurantId: 1, name: 'Dapur Pagi', address: 'Jl. Pagi', latitude: null, longitude: null, logoUrl: null },
     availableQuantity: 3, pickupStart: '2026-09-26T10:00:00.000Z', pickupEnd: '2026-09-26T12:00:00.000Z', pickupDirections: null,
+    pickupInstructions: 'Bawa tas sendiri',
   }
   const order: CustomerOrder = {
     orderId: 7, status: 'Pending', totalAmount: 30000, orderedAt: '2026-09-25T10:00:00.000Z',
@@ -32,13 +33,14 @@ it('lists public listings and scopes checkout and order history to the customer'
   const store: MarketplaceStore = {
     listListings: async (filter) => filter.category && filter.category !== listing.category ? [] : [listing],
     getListing: async (listingId) => listingId === listing.surplusListingId ? listing : null,
-    createOrder: async (customerId, items) => customerId === 1 && items.every((item) => [3, 4].includes(item.surplusListingId) && item.quantity <= 3)
-      ? { ...order, totalAmount: items.reduce((sum, item) => sum + item.quantity * listing.rescuePrice, 0), items: items.map((item) => ({ ...order.items[0]!, quantity: item.quantity, subtotal: item.quantity * listing.rescuePrice })) }
+    createOrder: async (customerId, items, _now, restaurantNote) => customerId === 1 && items.every((item) => [3, 4].includes(item.surplusListingId) && item.quantity <= 3)
+      ? { ...order, restaurantNote: restaurantNote ?? null, totalAmount: items.reduce((sum, item) => sum + item.quantity * listing.rescuePrice, 0), items: items.map((item) => ({ ...order.items[0]!, quantity: item.quantity, subtotal: item.quantity * listing.rescuePrice })) }
       : null,
     listOrders: async (customerId) => customerId === 1 ? [order] : [],
     getOrder: async (customerId, orderId) => customerId === 1 && orderId === 7 ? order : null,
     listOwnerOrders: async (ownerId) => ownerId === 10 ? [ownerOrder] : [],
     verifyPickup: async (ownerId, orderId, pickupCode) => {
+      if (ownerId === 10 && orderId === 8) return 'cancelled'
       if (ownerId !== 10 || orderId !== 7) return 'not-found'
       if (pickupCode !== order.pickupCode) return 'invalid-code'
       if (verified) return 'already-verified'
@@ -51,9 +53,14 @@ it('lists public listings and scopes checkout and order history to the customer'
   }
   const app = createApp({ users, jwt: config, frontendUrl: 'http://localhost:3000', marketplace: store })
 
+  const notedOrder = await request(app).post('/api/customer/orders').set('Authorization', auth(1, 'Customer')).send({ items: [{ surplusListingId: 3, quantity: 1 }], restaurantNote: '  Bawa wadah sendiri  ' })
+  expect(notedOrder.status).toBe(201)
+  expect(notedOrder.body.restaurantNote).toBe('Bawa wadah sendiri')
+  expect((await request(app).post('/api/customer/orders').set('Authorization', auth(1, 'Customer')).send({ items: [{ surplusListingId: 3, quantity: 1 }], restaurantNote: 'x'.repeat(121) })).status).toBe(400)
+
   const list = await request(app).get('/api/marketplace/listings?q=veggie&category=Lunch')
   expect(list.status).toBe(200)
-  expect(list.body[0]).toMatchObject({ menuName: 'Veggie Bowl', discountPercent: 50 })
+  expect(list.body[0]).toMatchObject({ menuName: 'Veggie Bowl', discountPercent: 50, pickupInstructions: 'Bawa tas sendiri' })
   expect((await request(app).get('/api/marketplace/listings/999')).status).toBe(404)
   expect((await request(app).post('/api/customer/orders').send({ surplusListingId: 3, quantity: 1 })).status).toBe(401)
   expect((await request(app).post('/api/customer/orders').set('Authorization', auth(2, 'RestaurantOwner')).send({ surplusListingId: 3, quantity: 1 })).status).toBe(403)
@@ -82,4 +89,7 @@ it('lists public listings and scopes checkout and order history to the customer'
   expect(verifiedResponse.status).toBe(200)
   expect(verifiedResponse.body).toMatchObject({ status: 'Completed', pickupStatus: 'Verified', verifiedAt: expect.any(String) })
   expect((await request(app).post(verifyUrl).set('Authorization', auth(10, 'RestaurantOwner')).send({ pickupCode: order.pickupCode })).status).toBe(409)
+  const cancelled = await request(app).post('/api/owner/orders/8/verify-pickup').set('Authorization', auth(10, 'RestaurantOwner')).send({ pickupCode: order.pickupCode })
+  expect(cancelled.status).toBe(409)
+  expect(cancelled.body.title).toBe('Order was cancelled.')
 })

@@ -129,6 +129,7 @@ model SurplusListing {
   orderItems        OrderItem[]
 
   @@index([productionRecordId], map: "IX_SurplusListings_ProductionRecordId")
+  @@index([status, pickupStart], map: "IX_SurplusListings_Status_PickupStart")
   @@map("SurplusListings")
 }
 
@@ -164,6 +165,7 @@ model Order {
   restaurantId Int         @map("RestaurantId")
   status       String      @db.NVarChar(30) @map("Status")
   totalAmount  Decimal     @db.Decimal(18, 2) @map("TotalAmount")
+  restaurantNote String? @db.NVarChar(120) @map("RestaurantNote")
   orderedAt    DateTime    @default(now()) @db.DateTimeOffset @map("OrderedAt")
   customer     User        @relation("CustomerOrders", fields: [customerId], references: [userId], onDelete: NoAction, onUpdate: NoAction)
   restaurant   Restaurant  @relation(fields: [restaurantId], references: [restaurantId], onDelete: NoAction, onUpdate: NoAction)

@@ -1,0 +1,9 @@
+.rp-select { position:relative; min-width:0; }
+.rp-select__sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.rp-select > button { display:flex; align-items:center; gap:10px; width:100%; min-height:50px; padding:0 16px; border:1px solid var(--rp-ink); border-radius:16px; background:white; color:var(--rp-ink); font:inherit; text-align:left; }
+.rp-select > button span:nth-last-child(2) { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rp-select > button:focus-visible { outline:3px solid var(--rp-primary-500); outline-offset:2px; }
+.rp-select__outside { position:fixed; inset:0; z-index:9; }
+.rp-select__list { position:absolute; z-index:10; top:calc(100% + 4px); left:0; right:0; max-height:240px; overflow:auto; background:white; border:1px solid var(--rp-ink); border-radius:16px; padding:4px; }
+.rp-select__list [role=option] { min-height:44px; display:flex; align-items:center; padding:8px 12px; border-radius:12px; cursor:pointer; overflow-wrap:anywhere; }
+.rp-select__list .is-active, .rp-select__list [role=option]:hover { background:var(--rp-primary-100); }

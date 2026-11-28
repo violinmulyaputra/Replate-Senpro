@@ -1,10 +1,10 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { clearSession, readSession, type Session } from '../lib/session'
+import OwnerDashboard from './owner/dashboard/OwnerDashboard'
 
 export default function RoleHome({ role }: { role: Session['role'] }) {
   const router = useRouter()
@@ -17,6 +17,8 @@ export default function RoleHome({ role }: { role: Session['role'] }) {
       router.replace(current.role === 'Customer' ? '/customer/' : '/owner/')
     else queueMicrotask(() => setSession(current))
   }, [role, router])
+
+  if (role === 'RestaurantOwner') return <OwnerDashboard session={session} />
 
   return (
     <main className="auth-page">
@@ -33,23 +35,7 @@ export default function RoleHome({ role }: { role: Session['role'] }) {
         <h1>{session ? `Halo, ${session.name}` : 'Memuat...'}</h1>
         {session && (
           <>
-            <p>
-              {role === 'Customer'
-                ? 'Akun customer Anda sudah aktif.'
-                : 'Siapkan profil restoran, lalu kelola menu dan produksi.'}
-            </p>
-            {role === 'RestaurantOwner' && (
-              <nav
-                className="auth-owner-links"
-                aria-label="Akses pemilik restoran"
-              >
-                <Link href="/owner/settings/">
-                  Buat / Atur Profil Restoran →
-                </Link>
-                <Link href="/owner/menu/">Menu & Produksi →</Link>
-                <Link href="/owner/orders/">Pesanan & Pickup →</Link>
-              </nav>
-            )}
+            <p>Akun customer Anda sudah aktif.</p>
             <button
               className="auth-submit"
               onClick={() => {

@@ -1,4 +1,10 @@
+export const metadata = { title: 'Detail Pesanan · Replate', description: 'Detail Pesanan di Replate.' }
+
 import Orders from '../orders/Orders'
-import '../marketplace.css'
+import '../customer-shell.css'
 import '../orders/orders.css'
-export default function Page() { return <Orders detail /> }
+import './order-status.css'
+
+export default function Page() {
+  return <Orders detail />
+}

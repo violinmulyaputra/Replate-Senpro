@@ -1,5 +1,6 @@
 import express, { type RequestHandler } from 'express'
 import { z } from 'zod'
+import { parseLimit } from './pagination.js'
 
 const listingInput = z.object({
   productionRecordId: z.number().int().positive(),
@@ -26,7 +27,7 @@ export type ListingRecord = Omit<ListingInput, 'status'> & {
   createdAt: Date
 }
 export type ListingStore = {
-  list(ownerId: number, restaurantId: number): Promise<ListingRecord[] | null>
+  list(ownerId: number, restaurantId: number, limit?: number): Promise<ListingRecord[] | null>
   get(ownerId: number, listingId: number): Promise<ListingRecord | null>
   create(ownerId: number, restaurantId: number, input: ListingInput): Promise<ListingRecord | null | 'invalid'>
   update(ownerId: number, listingId: number, input: ListingChanges): Promise<ListingRecord | null | 'invalid'>
@@ -47,7 +48,9 @@ export function addListingRoutes(app: express.Express, store: ListingStore, owne
     try {
       const restaurantId = id(request.params.restaurantId as string)
       if (!restaurantId) return response.status(400).json({ title: 'Invalid restaurant ID.' })
-      const listings = await store.list(response.locals.ownerId as number, restaurantId)
+      const limit = parseLimit(request.query.limit)
+      if (limit === null) return response.status(400).json({ title: 'Invalid limit.' })
+      const listings = await store.list(response.locals.ownerId as number, restaurantId, limit)
       return listings ? response.json(listings) : response.status(404).json({ title: 'Restaurant not found.' })
     } catch (error) { next(error) }
   })
