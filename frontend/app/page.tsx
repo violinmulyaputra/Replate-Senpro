@@ -1,110 +1,343 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import Accordion from './ui/Accordion'
-import Icon from './ui/Icon'
-import Wordmark from './ui/Wordmark'
+import { Manrope } from 'next/font/google'
+import Icon, { type IconName } from './ui/Icon'
+import LandingFaq from './ui/LandingFaq'
+import LandingHeader from './ui/LandingHeader'
+import LandingOffers from './ui/LandingOffers'
+import LandingScroll from './ui/LandingScroll'
+import LandingLogo from './ui/LandingLogo'
 import './landing.css'
+import './landing-live.css'
 
 export const metadata: Metadata = {
   title: 'Beranda · Replate',
-  description: 'Temukan makanan surplus layak konsumsi dengan harga lebih terjangkau. Bersama Replate, pembeli dan restoran memberi setiap porsi kesempatan kedua.',
+  description:
+    'Temukan makanan surplus layak konsumsi dengan harga lebih terjangkau. Bersama Replate, pembeli dan restoran memberi setiap porsi kesempatan kedua.',
 }
 
-const buyerSteps = [
-  ['search', 'Pilih makanan', 'Lihat harga, porsi yang tersedia, dan jadwal pickup yang cocok.'],
-  ['receipt', 'Pesan dan lihat status', 'Buat pesanan, lalu pantau statusnya dari menu Pesanan.'],
-  ['store', 'Ambil dengan kode pickup', 'Datang sesuai jadwal, tunjukkan kode pickup, dan bawa tas sendiri.'],
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
+
+interface Category {
+  title: [string, string]
+  note: string
+  photo: string
+  alt: string
+  tone: 'deep' | 'soft' | 'warm'
+}
+
+interface Benefit {
+  icon: IconName
+  title: string
+  body: string
+}
+
+
+const categories: Category[] = [
+  {
+    title: ['Roti &', 'pastry'],
+    note: 'Roti, croissant, dan kue kering',
+    photo: '/landing/pastry.jpg',
+    alt: 'Croissant di atas meja bakery',
+    tone: 'deep',
+  },
+  {
+    title: ['Makanan', 'berat'],
+    note: 'Nasi, mi, dan lauk siap santap',
+    photo: '/landing/rice-bowl.jpg',
+    alt: 'Semangkuk nasi dengan sayuran',
+    tone: 'soft',
+  },
+  {
+    title: ['Camilan', 'manis'],
+    note: 'Kue dan dessert',
+    photo: '/landing/cake.jpg',
+    alt: 'Sepotong kue cokelat dengan stroberi',
+    tone: 'warm',
+  },
+]
+
+const benefits: Benefit[] = [
+  { icon: 'wallet', title: 'Harga lebih hemat', body: 'Harga surplus ditentukan restoran' },
+  { icon: 'utensils', title: 'Masih layak konsumsi', body: 'Belum terjual, bukan sisa piring' },
+  { icon: 'bag', title: 'Ambil di restoran', body: 'Datang sesuai jam pickup' },
+  { icon: 'leaf', title: 'Kurangi food waste', body: 'Porsi berlebih tidak dibuang' },
+]
+
+const steps = [
+  ['Pilih', 'Cek harga, sisa porsi, dan jam pickup'],
+  ['Pesan', 'Pantau status pesanan dari menu Pesanan'],
+  ['Ambil', 'Tunjukkan kode pickup di restoran'],
 ] as const
-const restaurantSteps = [
-  ['Kelola menu dan produksi', 'Lengkapi menu dan catat produksi harian restoran.'],
-  ['Tentukan listing surplus', 'Atur harga, jumlah porsi, dan jendela waktu pickup.'],
-  ['Pantau dan verifikasi pickup', 'Lihat pesanan masuk dan cocokkan kode saat pelanggan datang.'],
-]
-const journey = [
-  ['Masih enak di dapur', 'Dimasak untuk dinikmati.'],
-  ['Ada porsi berlebih', 'Belum terjual, masih layak konsumsi.'],
-  ['Ketemu pemilik baru', 'Dipesan dan diambil di restoran.'],
-  ['Habis dinikmati', 'Makanan baik sampai ke meja makan.'],
-]
+
 const faq = [
+  ['Perlu akun untuk melihat makanan?', 'Tidak. Akun baru dibutuhkan saat kamu memesan.'],
   ['Apa itu makanan surplus?', 'Makanan berlebih yang belum terjual dan masih layak konsumsi.'],
-  ['Apakah pesanan bisa diantar?', 'Belum. Pesanan diambil sendiri di restoran sesuai jendela waktu pickup.'],
-  ['Bagaimana cara mengambil pesanan?', 'Datang sesuai jadwal pickup dan tunjukkan kode pickup dari menu Pesanan untuk diverifikasi restoran.'],
-  ['Bagaimana restoran mulai menjual surplus?', 'Daftar sebagai Pemilik Resto, lengkapi restoran dan menu, catat produksi, lalu buat listing surplus.'],
-]
-
-function Brand() {
-  return <Link href="/" aria-label="Replate — beranda"><Wordmark /></Link>
-}
-
-function SectionLinks() {
-  return <><a href="#cara-kerja">Cara kerja</a><a href="#untuk-restoran">Untuk restoran</a><a href="#tanya-jawab">Tanya jawab</a></>
-}
-
-function AccountLinks() {
-  return <div className="landing-accounts">
-    <Link className="rp-btn rp-btn--secondary" href="/login/">Masuk</Link>
-    <Link className="rp-btn rp-btn--primary" href="/register/">Daftar</Link>
-  </div>
-}
-
-const journeyPhotos = [
-  ['/customer-design/market-imgVeggieBowlSunriseCafe.jpg', 'Semangkuk sayuran segar dari dapur restoran'],
-  ['/customer-design/market-imgSourdoughCroissantBox.jpg', 'Kotak croissant surplus yang masih layak'],
-  ['/customer-design/market-imgNasiAyamPanggang.jpg', 'Nasi ayam panggang siap diambil'],
-  ['/customer-design/market-imgMatchaLatteBottle.jpg', 'Matcha latte botol siap dinikmati'],
+  ['Apakah pesanan bisa diantar?', 'Belum. Pesanan diambil sendiri di restoran sesuai jam pickup.'],
+  ['Bagaimana cara membayar?', 'Di restoran, saat mengambil pesanan dengan kode pickup.'],
+  [
+    'Bagaimana restoran mulai menjual surplus?',
+    'Daftar sebagai Pemilik Resto, lengkapi menu, catat produksi, lalu buat listing surplus.',
+  ],
 ] as const
 
-export default function Home() {
-  return <div className="landing" id="atas">
-    <a className="landing-skip" href="#konten">Langsung ke konten</a>
-    <header className="landing-header">
-      <Brand /><nav aria-label="Navigasi utama"><SectionLinks /></nav><AccountLinks />
-    </header>
-    <main id="konten">
-      <section className="landing-panel landing-hero">
-        <div className="landing-copy">
-          <h1>Makanan baik,<br />lebih sedikit<br />terbuang</h1>
-          <p>Makanan surplus yang masih layak dinikmati, dengan harga lebih bersahabat. Temukan porsimu atau tawarkan surplus dari restoranmu.</p>
-          <div className="landing-actions">
-            <Link className="rp-btn rp-btn--accent" href="/customer/">Jelajahi makanan</Link>
-            <Link className="rp-btn rp-btn--secondary" href="/register/">Daftar sebagai mitra</Link>
+function Hero(): React.JSX.Element {
+  return (
+    <section className="lp-wrap hero-wrap" aria-labelledby="hero-title">
+      <div className="hero">
+        <div className="hero-copy">
+          <h1 id="hero-title">
+            <span className="hero-line">
+              <span data-hero-line>Makanan restoran,</span>
+            </span>
+            <span className="hero-line">
+              <span data-hero-line>harga lebih hemat</span>
+            </span>
+          </h1>
+          <p className="hero-lead" data-hero-item>
+            Pesan porsi berlebih yang masih layak dari restoran terdekat. Ambil sendiri sesuai jam
+            pickup.
+          </p>
+          <Link className="lp-btn lp-btn--green" href="/customer/" data-hero-item>
+            Lihat makanan tersedia
+          </Link>
+          <small className="hero-note-text" data-hero-item>
+            Pickup di restoran, tanpa antar
+          </small>
+        </div>
+        <div className="hero-photo" data-hero-photo>
+          <Image
+            src="/landing/hero.jpg"
+            alt="Kotak berisi croissant, roti, dan salad sayuran"
+            width={768}
+            height={1376}
+            sizes="(max-width: 900px) 100vw, 40vw"
+            unoptimized
+            preload
+          />
+        </div>
+        <div className="hero-card" data-hero-card>
+          <span className="hero-card-icon">
+            <Icon name="bag" size={22} />
+          </span>
+          <div>
+            <strong>Ambil dengan kode pickup</strong>
+            <p>Tunjukkan kodenya di restoran saat mengambil pesanan</p>
           </div>
-          <small>Ambil sendiri di restoran. Tanpa layanan antar.</small>
         </div>
-        <Image className="landing-photo" src="/menu/veggie.jpg" width={430} height={430} alt="Semangkuk sayuran dan alpukat" unoptimized preload />
-      </section>
-      <section className="landing-buyers" id="cara-kerja">
-        <h2>Pilih. Pesan. Ambil sendiri.</h2>
-        <p>Untuk kamu yang ingin menikmati makanan baik dengan harga lebih bersahabat.</p>
-        <div className="landing-steps">{buyerSteps.map(([icon, title, body]) =>
-          <article key={title}><Icon name={icon} size={28} /><h3>{title}</h3><p>{body}</p></article>
-        )}</div>
-      </section>
-      <section className="landing-panel landing-restaurant" id="untuk-restoran">
-        <Image className="landing-photo" src="/restaurant/cover.jpg" width={440} height={460} alt="Suasana restoran mitra" unoptimized />
-        <div className="landing-copy">
-          <h2>Porsi berlebih,<br />bukan akhir cerita.</h2>
-          <p>Untuk pemilik restoran yang ingin mengelola surplus dengan lebih teratur.</p>
-          {restaurantSteps.map(([title, body]) => <div key={title}><h3>{title}</h3><p>{body}</p></div>)}
-          <Link className="rp-btn rp-btn--accent" href="/register/">Daftar sebagai mitra</Link>
+      </div>
+    </section>
+  )
+}
+
+function Categories(): React.JSX.Element {
+  return (
+    <section className="lp-wrap categories" aria-labelledby="kategori-title">
+      <div className="section-head">
+        <h2 id="kategori-title">Cari sesuai selera</h2>
+        <p>Roti, makanan berat, atau camilan manis</p>
+      </div>
+      <div className="category-grid" data-reveal-group>
+        {categories.map((item) => (
+          <Link
+            key={item.photo}
+            href="/customer/"
+            className={`category-tile category-tile--${item.tone}`}
+          >
+            <span className="category-copy">
+              <strong>
+                {item.title[0]}
+                <br />
+                {item.title[1]}
+              </strong>
+              <span>{item.note}</span>
+            </span>
+            <Image
+              className="category-photo"
+              src={item.photo}
+              alt={item.alt}
+              width={520}
+              height={520}
+              unoptimized
+              data-category-photo
+            />
+            <span className="category-arrow" aria-hidden="true">
+              <Icon name="arrow-up-right" size={18} />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Benefits(): React.JSX.Element {
+  return (
+    <section className="lp-wrap benefits" aria-label="Keunggulan Replate">
+      <ul data-reveal-group>
+        {benefits.map((item) => (
+          <li key={item.title}>
+            <span className="benefit-icon">
+              <Icon name={item.icon} size={28} />
+            </span>
+            <div>
+              <strong>{item.title}</strong>
+              <p>{item.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function HowItWorks(): React.JSX.Element {
+  return (
+    <section className="lp-wrap how" id="cara-kerja" aria-labelledby="cara-kerja-title">
+      <div className="how-intro" data-reveal>
+        <h2 id="cara-kerja-title">
+          Tiga langkah,
+          <br />
+          lalu ambil sendiri
+        </h2>
+        <p>Tanpa antar. Bayar di restoran saat mengambil pesanan.</p>
+      </div>
+      <ol className="how-steps" data-reveal-group>
+        {steps.map(([title, body], index) => (
+          <li key={title}>
+            <span>0{index + 1}</span>
+            <strong>{title}</strong>
+            <p>{body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function Offers(): React.JSX.Element {
+  return (
+    <section
+      className="lp-wrap offers"
+      id="pilihan-makanan"
+      aria-labelledby="pilihan-makanan-title"
+    >
+      <div className="offers-head" data-reveal>
+        <div>
+          <h2 id="pilihan-makanan-title">
+            Tersedia sekarang,
+            <br />
+            sebelum habis
+          </h2>
+          <p>Listing aktif dari restoran mitra. Lihat tanpa akun.</p>
         </div>
-      </section>
-      <section className="landing-journey">
-        <h2>Perjalanan setiap porsi</h2>
-        <div className="landing-journey-photos">{journeyPhotos.map(([src, alt]) => <Image key={src} className="landing-photo" src={src} width={300} height={224} alt={alt} unoptimized />)}</div>
-        <ol>{journey.map(([title, body], i) => <li key={title}><span aria-hidden="true">{i + 1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
-      </section>
-      <section className="landing-faq" id="tanya-jawab">
-        <h2>Yang perlu kamu tahu</h2>
-        {faq.map(([question, answer], i) => <Accordion key={question} question={question} open={i === 0}>{answer}</Accordion>)}
-      </section>
-      <section className="landing-closing"><h2>Ada porsi untukmu.<br />Ada peluang untuk restoranmu.</h2><AccountLinks /></section>
-    </main>
+        <Link className="offers-all" href="/customer/">
+          Lihat semua
+          <Icon name="arrow-right" size={16} />
+        </Link>
+      </div>
+      <LandingOffers />
+      <p className="offers-info" data-reveal>
+        <Icon name="info" size={20} />
+        Surplus adalah makanan berlebih yang belum terjual, bukan sisa makanan pelanggan.
+      </p>
+    </section>
+  )
+}
+
+function RestaurantBanner(): React.JSX.Element {
+  return (
+    <section className="lp-wrap partner-wrap" id="untuk-restoran" aria-labelledby="mitra-title">
+      <div className="partner" data-reveal>
+        <div className="partner-copy">
+          <p className="eyebrow">Untuk restoran &amp; kafe</p>
+          <h2 id="mitra-title">
+            Surplus jadi pemasukan,
+            <br />
+            bukan sampah
+          </h2>
+          <ul className="partner-points">
+            <li>Catat produksi harian</li>
+            <li>Terbitkan listing dengan harga dan jam pickup</li>
+            <li>Verifikasi pesanan lewat kode</li>
+          </ul>
+          <Link className="lp-btn lp-btn--accent" href="/register/">
+            Daftar sebagai mitra
+          </Link>
+        </div>
+        <div className="partner-photo">
+          <Image
+            src="/landing/kitchen.jpg"
+            alt="Juru masak menata hidangan di dapur restoran"
+            width={1080}
+            height={1620}
+            sizes="(max-width: 900px) 100vw, 40vw"
+            unoptimized
+            data-parallax
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Faq(): React.JSX.Element {
+  return (
+    <section className="lp-wrap faq" id="tanya-jawab" aria-labelledby="faq-title">
+      <div className="how-intro" data-reveal>
+        <h2 id="faq-title">Pertanyaan umum</h2>
+        <p>Jawaban singkat sebelum mulai</p>
+      </div>
+      <LandingFaq items={faq} />
+    </section>
+  )
+}
+
+function Footer(): React.JSX.Element {
+  return (
     <footer className="landing-footer">
-      <nav aria-label="Navigasi footer"><Brand /><SectionLinks /><a href="#atas">Kembali ke atas</a></nav>
-      <small>Replate • Makanan baik, lebih sedikit terbuang.</small>
+      <div className="lp-wrap footer-inner">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <LandingLogo height={40} />
+            <p>Makanan baik, lebih sedikit terbuang</p>
+          </div>
+          <nav aria-label="Navigasi footer">
+            <a href="#pilihan-makanan">Pilihan makanan</a>
+            <a href="#cara-kerja">Cara kerja</a>
+            <a href="#untuk-restoran">Untuk restoran</a>
+            <a href="#tanya-jawab">FAQ</a>
+            <Link href="/login/">Masuk</Link>
+          </nav>
+        </div>
+        <div className="footer-bottom">
+          <small>© 2026 Replate</small>
+          <small>Pickup di restoran. Tanpa layanan antar.</small>
+        </div>
+      </div>
     </footer>
-  </div>
+  )
+}
+
+export default function Home(): React.JSX.Element {
+  return (
+    <div className={`landing ${manrope.variable}`} id="atas">
+      <a className="landing-skip" href="#konten">
+        Langsung ke konten
+      </a>
+      <LandingHeader />
+      <main id="konten">
+        <Hero />
+        <Categories />
+        <Benefits />
+        <HowItWorks />
+        <Offers />
+        <RestaurantBanner />
+        <Faq />
+      </main>
+      <Footer />
+      <LandingScroll />
+    </div>
+  )
 }
