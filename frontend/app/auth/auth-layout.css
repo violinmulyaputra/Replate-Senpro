@@ -1,0 +1,385 @@
+/* Halaman auth (masuk, daftar, lupa dan reset kata sandi), setema landing dan /customer:
+   krem, hijau Replate, Manrope, radius kontrol 12, kartu 16, panel 24. */
+.auth-layout {
+  --auth-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--rp-background);
+  color: var(--rp-ink);
+  font-family: var(--font-manrope), var(--rp-font);
+}
+.auth-layout :is(h1, h2, p) {
+  margin: 0;
+}
+.auth-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px clamp(20px, 4vw, 64px) 48px;
+}
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.auth-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 10px;
+}
+.auth-back {
+  gap: 4px;
+  padding: 0 12px 0 8px;
+  color: var(--rp-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.16s var(--auth-ease);
+}
+.auth-back svg {
+  scale: -1 1;
+}
+.auth-back:hover {
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.auth-content {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  padding-top: 40px;
+}
+
+/* Form */
+.auth-card {
+  display: grid;
+  gap: 24px;
+  width: min(100%, 464px);
+}
+.auth-register .auth-card {
+  gap: 20px;
+}
+.auth-card header {
+  display: grid;
+  gap: 8px;
+}
+.auth-card h1 {
+  color: var(--rp-primary-700);
+  font-size: clamp(30px, 2.6vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.auth-card header p {
+  color: var(--rp-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.auth-card .rp-field__label,
+.auth-card .rp-role legend {
+  font-size: 14px;
+  font-weight: 500;
+}
+.auth-card .rp-role legend {
+  margin-bottom: 8px;
+}
+/* Pilihan peran: satu kontrol segmen. Wadah krem tanpa garis, opsi terpilih jadi permukaan putih.
+   Radio aslinya disembunyikan secara visual tapi tetap bisa dipakai keyboard dan screen reader. */
+.auth-card .rp-role > div {
+  position: relative;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #efe9df;
+}
+/* Kotak putih penanda pilihan: satu elemen yang bergeser ke opsi terpilih, bukan dua kotak yang muncul-hilang. */
+.auth-card .rp-role > div::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  height: calc(100% - 8px);
+  border-radius: 10px;
+  background: var(--rp-surface);
+  box-shadow: 0 1px 2px rgba(32, 37, 34, 0.08);
+  opacity: 0;
+  transition:
+    translate 0.32s var(--auth-ease),
+    opacity 0.16s var(--auth-ease);
+}
+.auth-card .rp-role > div:has(:checked)::before {
+  opacity: 1;
+}
+.auth-card .rp-role > div:has(label:nth-child(2) :checked)::before {
+  translate: calc(100% + 4px) 0;
+}
+.auth-card .rp-role label {
+  position: relative;
+  z-index: 1;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rp-muted);
+  font-size: 14px;
+  transition: color 0.2s var(--auth-ease);
+}
+.auth-card .rp-role label:hover {
+  color: var(--rp-ink);
+}
+.auth-card .rp-role label:has(:checked) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--rp-primary-700);
+}
+.auth-card .rp-role input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.auth-card .rp-role strong {
+  color: var(--rp-ink);
+  font-weight: 600;
+}
+.auth-card .rp-role label:has(:checked) strong {
+  color: var(--rp-primary-700);
+}
+.auth-card .rp-role small {
+  margin-top: 2px;
+  color: inherit;
+  font-size: 13px;
+  line-height: 18px;
+}
+.auth-card .rp-role label:has(:focus-visible) {
+  outline: 2px solid var(--rp-primary-700);
+  outline-offset: 2px;
+}
+.auth-card .rp-role:disabled,
+.auth-card[aria-busy='true'] .auth-options {
+  opacity: 0.65;
+}
+/* Input: satu garis tipis. Saat fokus garisnya jadi hijau 2px dengan halo hijau lembut, tanpa outline terpisah. */
+.auth-card .rp-input {
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(32, 37, 34, 0.16);
+  font: inherit;
+  font-size: 15px;
+  transition: box-shadow 0.16s var(--auth-ease);
+}
+.auth-card .rp-input:hover:not(:disabled):not(:focus) {
+  box-shadow: inset 0 0 0 1px rgba(32, 37, 34, 0.28);
+}
+.auth-card .rp-input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.auth-card .rp-input:focus {
+  outline: 0;
+  box-shadow:
+    inset 0 0 0 2px var(--rp-primary-700),
+    0 0 0 4px rgba(31, 107, 79, 0.14);
+}
+.auth-card .rp-field__error,
+.auth-card .rp-field__hint {
+  font-size: 13px;
+}
+.auth-card .rp-password-toggle {
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.auth-card .rp-state {
+  border-radius: 12px;
+  font-size: 14px;
+}
+.auth-card .rp-state svg {
+  flex-shrink: 0;
+}
+.auth-card .rp-btn {
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+.auth-card .rp-btn--primary {
+  border-color: var(--rp-primary-700);
+  background: var(--rp-primary-700);
+  color: white;
+  transition:
+    background-color 0.16s var(--auth-ease),
+    scale 0.16s var(--auth-ease);
+}
+.auth-card .rp-btn--primary:hover:not(:disabled) {
+  border-color: #174e39;
+  background: #174e39;
+}
+.auth-card .rp-btn--primary:disabled {
+  border-color: transparent;
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+  cursor: not-allowed;
+}
+.auth-card[aria-busy='true'] .rp-btn--primary:disabled {
+  cursor: wait;
+}
+.auth-card .rp-btn--primary:active:not(:disabled) {
+  box-shadow: none;
+  scale: 0.98;
+}
+.auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.auth-options a,
+.auth-options label,
+.auth-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.auth-options label {
+  gap: 8px;
+  cursor: pointer;
+}
+.auth-options input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--rp-primary-700);
+  cursor: pointer;
+}
+.auth-options a,
+.auth-footer a {
+  color: var(--rp-primary-700);
+  font-weight: 500;
+  text-decoration: none;
+}
+.auth-options a:hover,
+.auth-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-footer {
+  color: var(--rp-muted);
+  font-size: 14px;
+  text-align: center;
+}
+.auth-card:is(.auth-forgot, .auth-reset) .rp-state {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.auth-card:is(.auth-forgot, .auth-reset) .rp-state strong {
+  align-items: flex-start;
+}
+
+/* Foto: menempel di layar saat form panjang (daftar) di-scroll */
+.auth-visual {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 16px 16px 16px 0;
+}
+.auth-visual-frame {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  border-radius: 24px;
+  background: var(--rp-primary-100);
+}
+.auth-visual-frame img {
+  object-fit: cover;
+}
+.auth-visual-card {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  left: 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 440px;
+  margin-left: auto;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--rp-surface);
+  box-shadow: 0 8px 24px rgba(32, 37, 34, 0.08);
+}
+.auth-visual-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.auth-visual-card strong {
+  display: block;
+  color: var(--rp-primary-700);
+  font-size: 16px;
+  font-weight: 600;
+}
+.auth-visual-card p {
+  margin-top: 4px;
+  color: var(--rp-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .auth-card .rp-role > div::before {
+    width: calc(100% - 8px);
+    height: calc(50% - 6px);
+  }
+  .auth-card .rp-role > div:has(label:nth-child(2) :checked)::before {
+    translate: 0 calc(100% + 4px);
+  }
+}
+@media (max-width: 900px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-visual {
+    display: none;
+  }
+  .auth-column {
+    padding: 16px 20px 40px;
+  }
+  .auth-content {
+    align-content: start;
+    padding-top: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card[aria-busy='true'] .rp-btn svg {
+    animation: auth-spin 1s linear infinite;
+  }
+  @keyframes auth-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-back,
+  .auth-card .rp-role label,
+  .auth-card .rp-role > div::before,
+  .auth-card .rp-btn--primary {
+    transition: none;
+  }
+}
