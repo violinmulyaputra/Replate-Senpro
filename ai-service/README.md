@@ -68,6 +68,19 @@ python -m replate_ai recommend --input fixtures/synthetic/training-data.syntheti
 
 Exit code `0` sukses, `2` untuk input/kontrak tidak valid. `output/` di-gitignore.
 
+## Menjalankan terhadap backend lokal
+
+```sh
+export PYTHONPATH=src
+export REPLATE_API_URL=http://localhost:3000
+export REPLATE_AI_API_KEY='<api-key>'
+python -m replate_ai run
+```
+
+Gunakan `--dry-run` untuk menghasilkan rekomendasi tanpa POST, dan `--output path.json` untuk menyimpan hasil. Exit code 3 menandakan masalah jaringan atau backend.
+
+Timer Azure tersedia di `function_app.py`, dengan `host.json`, `requirements-azure.txt`, dan contoh `local.settings.example.json`. Belum di-deploy; saat deployment instal dependensi Azure dan atur app settings serta storage Functions. Jangan commit `local.settings.json`.
+
 ## Metode
 
 1. **Validasi** (`as_of = target_date - 1`). Baris dikarantina dengan kode: `INCONSISTENT_TOTAL`

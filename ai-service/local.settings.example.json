@@ -1,0 +1,1 @@
+{"IsEncrypted":false,"Values":{"AzureWebJobsStorage":"<storage-connection>","FUNCTIONS_WORKER_RUNTIME":"python","REPLATE_API_URL":"<backend-url>","REPLATE_AI_API_KEY":"<api-key>"}}
