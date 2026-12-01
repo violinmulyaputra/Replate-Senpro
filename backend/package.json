@@ -17,6 +17,7 @@
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate deploy",
     "db:check": "tsx --env-file-if-exists=.env scripts/check-database.ts",
+    "db:seed-ai-demo": "tsx --env-file-if-exists=.env scripts/seed-ai-demo.ts",
     "test:local-integration": "tsx --env-file-if-exists=.env scripts/test-local-integration.ts"
   },
   "dependencies": {

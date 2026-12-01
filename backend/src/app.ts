@@ -6,6 +6,7 @@ import helmet from 'helmet'
 import { z } from 'zod'
 import { addRestaurantRoutes, type RestaurantStore } from './restaurant.js'
 import { addMenuRoutes, type MenuStore } from './menu-production.js'
+import { addAiRoutes, type AiStore } from './ai-recommendation.js'
 import { addListingRoutes, type ListingStore } from './surplus-listing.js'
 import { addMarketplaceRoutes, type MarketplaceStore } from './marketplace.js'
 import {
@@ -60,6 +61,8 @@ type Dependencies = {
   menuUploadDir?: string
   listings?: ListingStore
   marketplace?: MarketplaceStore
+  ai?: AiStore
+  aiApiKey?: string | undefined
 }
 
 const registerSchema = z.object({
@@ -102,7 +105,7 @@ function authResponse(user: User, jwtConfig: JwtConfig) {
   }
 }
 
-export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, checkoutRateLimit = 30, pickupRateLimit = 10, uploadRateLimit = 30, trustProxy = 0, menus, menuUploadDir, listings, marketplace }: Dependencies) {
+export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, checkoutRateLimit = 30, pickupRateLimit = 10, uploadRateLimit = 30, trustProxy = 0, menus, menuUploadDir, listings, marketplace, ai, aiApiKey }: Dependencies) {
   if (Buffer.byteLength(jwtConfig.secret, 'utf8') < 32) throw new Error('JWT_SECRET must contain at least 32 bytes.')
   if (!jwtConfig.issuer || !jwtConfig.audience || jwtConfig.expiresMinutes < 1 || jwtConfig.expiresMinutes > 1440) {
     throw new Error('JWT issuer, audience, or expiry configuration is invalid.')
@@ -112,6 +115,7 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
   if (trustProxy > 0) app.set('trust proxy', trustProxy)
   app.use(helmet())
   app.use(cors({ origin: frontendUrl }))
+  app.use('/api/ai', express.json({ limit: '1mb' }))
   app.use(express.json({ limit: '16kb' }))
 
   app.get('/api/health', (_request, response) => response.json({ status: 'ok' }))
@@ -244,6 +248,7 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
   if (menus && menuUploadDir) addMenuRoutes(app, menus, requireRole('RestaurantOwner'), menuUploadDir)
   if (listings) addListingRoutes(app, listings, requireRole('RestaurantOwner'))
   if (marketplace) addMarketplaceRoutes(app, marketplace, requireRole('Customer'), requireRole('RestaurantOwner'))
+  if (ai) addAiRoutes(app, ai, requireRole('RestaurantOwner'), { ...(aiApiKey ? { apiKey: aiApiKey } : {}), limiter: limiter(30) })
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
     if (typeof error === 'object' && error !== null && 'status' in error && error.status === 413) {

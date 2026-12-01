@@ -6,7 +6,7 @@ import path from 'node:path'
 
 const config = loadConfig()
 const sendPasswordReset = selectPasswordResetSender(config)
-const { prisma, users, passwordResets, restaurants, menus, listings, marketplace } = createDatabase(config.databaseUrl)
+const { prisma, users, passwordResets, restaurants, menus, listings, marketplace, ai } = createDatabase(config.databaseUrl)
 const app = createApp({
   users,
   passwordResets,
@@ -16,6 +16,8 @@ const app = createApp({
   menuUploadDir: path.resolve(config.menuUploadDir),
   listings,
   marketplace,
+  ai,
+  aiApiKey: config.aiApiKey,
   ...(sendPasswordReset ? { sendPasswordReset } : {}),
   jwt: config.jwt,
   frontendUrl: config.frontendUrl,
