@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -98,6 +99,51 @@ try {
   await writeFile(resolve(directory, 'training-data.local.synthetic.json'), JSON.stringify({ ...payload, synthetic: true }, null, 2) + '\n', 'utf8')
   console.log(`API and Prisma verified: ${payload.menus.length} menu, ${payload.productionRecords.length} records, ${payload.surplusListings.length} listing.`)
   console.log('Saved the raw API response and a labeled synthetic fixture in ai-service/output. Isolated fixtures were retained in ReplateLocal.')
+
+  if (process.argv.includes('--run-pipeline')) {
+    const aiDirectory = resolve('../ai-service')
+    const targetDate = '2026-10-27'
+    const originalAt = '2026-10-26T19:00:00.001Z'
+    const newerAt = '2026-10-26T19:00:00.002Z'
+    function runPipeline(restaurantId: number, generatedAt: string) {
+      const summary = execFileSync(process.env.AI_TEST_PYTHON ?? 'python', [
+        '-m', 'replate_ai', 'run-api', '--restaurant-id', String(restaurantId), '--from', from, '--to', to,
+        '--target-date', targetDate, '--generated-at', generatedAt, '--synthetic',
+      ], {
+        cwd: aiDirectory, encoding: 'utf8',
+        env: { ...process.env, PYTHONPATH: resolve(aiDirectory, 'src'), AI_API_BASE_URL: base },
+      }).trim()
+      assert.match(summary, /Sintetis: ya/)
+      console.log(summary)
+      return summary
+    }
+    const key = { menuId: active.menuId, targetDate: new Date(targetDate) }
+    const read = () => prisma.productionRecommendation.findUniqueOrThrow({ where: { menuId_targetDate: key } })
+    assert.match(runPipeline(restaurant.restaurantId, originalAt), /API menerima 1 rekomendasi, 0 menu dilewati/)
+    const original = await read()
+    assert.equal(original.generatedAt.toISOString(), originalAt)
+    assert.ok(original.recommendedQuantity > 0)
+    runPipeline(restaurant.restaurantId, originalAt)
+    assert.deepEqual(await read(), original)
+    runPipeline(restaurant.restaurantId, newerAt)
+    const latest = await read()
+    assert.equal(latest.productionRecommendationId, original.productionRecommendationId)
+    assert.equal(latest.generatedAt.toISOString(), newerAt)
+    runPipeline(restaurant.restaurantId, originalAt)
+    assert.deepEqual(await read(), latest)
+    assert.equal(await prisma.productionRecommendation.count({ where: key }), 1)
+    assert.match(runPipeline(other.restaurantId, originalAt), /API menerima 0 rekomendasi, 1 menu dilewati/)
+    assert.equal(await prisma.productionRecommendation.count({ where: { menuId: otherPayload.menus[0].menuId } }), 0)
+
+    const evidence = {
+      synthetic: true, targetDate, restaurantId: restaurant.restaurantId, menuId: active.menuId,
+      recommendationId: latest.productionRecommendationId, recommendedQuantity: latest.recommendedQuantity,
+      generatedAt: latest.generatedAt.toISOString(), rowCount: 1,
+      identicalReplayPreservedRow: true, staleReplayPreservedLatest: true, insufficientHistoryStoredRows: 0,
+    }
+    await writeFile(resolve(directory, 'pipeline-api.local.synthetic.json'), JSON.stringify(evidence, null, 2) + '\n', 'utf8')
+    console.log(JSON.stringify(evidence, null, 2))
+  }
 } finally {
   await prisma.$disconnect()
 }

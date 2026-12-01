@@ -53,6 +53,8 @@ Kalau rekomendasi untuk `menu_id` dan `target_date` yang sama sudah ada, Backend
 ## 7. Backend API untuk AI Service
 
 Endpoint ekspor histori dan penyimpanan hasil sudah tersedia di Express.
+CLI `python -m replate_ai run-api` menghubungkan keduanya dalam satu proses.
+CLI mengambil origin backend dari `AI_API_BASE_URL` dan key dari environment.
 
 | Endpoint | Fungsi |
 |---|---|

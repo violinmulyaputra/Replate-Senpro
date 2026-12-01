@@ -4,8 +4,8 @@ Pipeline Python untuk **AI Production Recommendation**: memprediksi permintaan p
 dan menghasilkan rekomendasi jumlah produksi yang kompatibel dengan model Prisma `ProductionRecommendation`.
 Mengikuti dokumen AI tim (scope, dataset schema, integration architecture — `AI/*.md` di commit `0c5e532`).
 
-> **Status:** pipeline Python, ekspor histori, dan penyimpanan rekomendasi melalui
-> backend Express tersedia. Dashboard dan penjadwalan masih direncanakan.
+> **Status:** CLI Python bisa mengambil histori dan menyimpan rekomendasi
+> langsung melalui backend Express. Dashboard dan penjadwalan masih direncanakan.
 > Angka evaluasi berasal dari data uji dan belum mengukur performa penjualan nyata.
 > AI Food Safety Classifier **tidak** termasuk.
 
@@ -24,7 +24,7 @@ ai-service/
     evaluation.py     backtest rolling-origin kronologis + aturan pemilihan model
     synthetic.py      generator data SINTETIS berlabel, deterministik (seed)
     config.py         RecommendationConfig (semua aturan buffer dapat dikonfigurasi)
-    cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend}
+    cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend,run-api}
   tests/              pytest (38 tes)
   fixtures/synthetic/training-data.synthetic.json   fixture SINTETIS (seed 42)
 ```
@@ -127,6 +127,58 @@ dikeluarkan). **Keputusan: tetap baseline** — Ridge tidak memenuhi aturan (MAE
 pembanding, cakupan ≥80%). Ini hanya perilaku pipeline pada data buatan; ulangi pada data nyata.
 
 Bias negatif (lebih sering under-predict) sebagian disebabkan sensor sold-out pada data sintetis.
+
+## Menjalankan pipeline melalui API
+
+Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.
+Set `AI_API_BASE_URL` ke origin backend dan `AI_TRAINING_API_KEY` ke nilai
+yang sama dengan konfigurasi backend melalui environment lokal. Origin
+non-loopback harus memakai HTTPS.
+
+```powershell
+$env:PYTHONPATH = 'src'
+$env:AI_API_BASE_URL = 'http://localhost:5000'
+python -m replate_ai run-api --restaurant-id 1 --from 2026-09-01 --to 2026-10-26 --target-date 2026-10-27
+```
+
+Ganti ID dan tanggal sesuai data restoran. Rentang histori inklusif, maksimal
+112 hari, dan berakhir sebelum tanggal target. CLI mengambil histori,
+menjalankan model yang sama dengan command `recommend`, lalu mengirim hasil
+tanpa file perantara. Opsi `--config` menerima file konfigurasi yang sama
+dengan `recommend`. `--generated-at` menetapkan waktu run untuk pengujian.
+Jalankan dengan `--synthetic` jika histori berasal dari fixture
+`ReplateLocal`. Penanda sintetis dari API juga dipertahankan.
+
+Timeout jaringan adalah 15 detik per operasi I/O. POST dicoba ulang sekali
+setelah gangguan koneksi, timeout, atau HTTP 502/503/504 dengan body dan
+`generatedAt` yang sama. CLI mengembalikan exit code `2` untuk kegagalan
+API atau input, dengan pesan tahap yang gagal tanpa memuat kredensial atau
+body error. Jika histori tidak cukup, CLI tetap mengirim daftar `skipped`
+dan melaporkan jumlahnya. Ringkasan sukses menghitung hasil yang diakui API,
+termasuk hasil lama yang diterima tanpa menimpa baris terbaru.
+Jika respons POST hilang, CLI bisa melaporkan kegagalan konfirmasi meski
+backend sempat menyimpan hasil. Mengirim ulang hasil lama memerlukan payload
+asli yang identik, termasuk `generatedAt`. Retry otomatis mengirim ulang body
+yang sama selama eksekusi tersebut.
+
+Menjalankan `run-api` lagi mengambil ulang histori dan menghitung rekomendasi
+baru. Gunakan `generatedAt` baru dengan membiarkan CLI menetapkannya otomatis.
+
+Untuk mengulang verifikasi end-to-end, jalankan backend lokal pada port 5053
+seperti di bawah, lalu dari folder `backend/`:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --run-pipeline
+```
+
+Runner membuat histori uji sintetis terisolasi dan membandingkan hasil CLI
+dengan baris SQL Server. Bukti tersimpan di
+`ai-service/output/pipeline-api.local.synthetic.json`.
+Verifikasi lokal menyimpan satu rekomendasi 24 porsi. Pengiriman identik dan
+pengiriman ulang dari run lama tetap menyisakan satu baris dengan timestamp
+terbaru. Restoran dengan histori tidak cukup menghasilkan satu item
+`skipped` dan nol baris rekomendasi.
 
 ## Kontrak integrasi
 
