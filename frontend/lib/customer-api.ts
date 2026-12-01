@@ -45,6 +45,8 @@ export type CustomerOrder = {
 }
 
 export const customerRequest = ownerRequest
+/** Marketplace listing endpoints are public on the backend, so guests can browse without a token. */
+export const publicRequest = <T>(path: string): Promise<T> => ownerRequest<T>(path, null)
 export function customerToken() {
   const session = readSession()
   return session?.role === 'Customer' ? session.token : null

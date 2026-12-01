@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { customerRequest, customerToken, readCart, saveCart, type CartLine, type CustomerOrder, type MarketplaceListing } from '../../../lib/customer-api'
 import { mediaUrl } from '../../../lib/menu-api'
 import { orderError } from '../../../lib/order-api'
+import { loginUrl } from '../../../lib/return-url.mjs'
 import CustomerNav from '../CustomerNav'
 import Icon from '../../ui/Icon'
 import Price from '../../ui/Price'
@@ -36,7 +37,7 @@ export default function CustomerCart() {
     let cancelled = false
     void (async () => {
       const value = customerToken()
-      if (!value) { router.replace('/login/'); return }
+      if (!value) { router.replace(loginUrl('/customer/cart/')); return }
       setToken(value)
       const cart = readCart()
       setStoredCount(cart.reduce((sum, item) => sum + item.quantity, 0))

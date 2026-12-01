@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { customerRequest, customerToken, readCart, type CustomerOrder } from '../../../lib/customer-api'
 import { orderDate, orderError } from '../../../lib/order-api'
+import { loginUrl } from '../../../lib/return-url.mjs'
 import Price from '../../ui/Price'
 import StateBlock from '../../ui/StateBlock'
 import CustomerNav from '../CustomerNav'
@@ -53,7 +54,7 @@ export default function Orders({ detail = false }: { detail?: boolean }) {
   useEffect(() => {
     const controller = new AbortController()
     const token = customerToken()
-    if (!token) { router.replace('/login/'); return }
+    if (!token) { router.replace(loginUrl(window.location.pathname + window.location.search)); return }
     const id = Number(new URLSearchParams(window.location.search).get('id'))
 
     void (async () => {

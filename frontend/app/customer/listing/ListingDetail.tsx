@@ -6,8 +6,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { customerRequest, customerToken, readCart, saveCart, type MarketplaceListing } from '../../../lib/customer-api'
+import { customerToken, publicRequest, readCart, saveCart, type MarketplaceListing } from '../../../lib/customer-api'
 import { mediaUrl } from '../../../lib/menu-api'
+import { loginUrl } from '../../../lib/return-url.mjs'
 import CustomerNav from '../CustomerNav'
 import Icon from '../../ui/Icon'
 import Price from '../../ui/Price'
@@ -31,15 +32,14 @@ export default function ListingDetail() {
 
   useEffect(() => {
     let cancelled = false
+    // Guests may view the listing; login is only required to add it to the cart.
     void (async () => {
-      const value = customerToken()
-      if (!value) { router.replace('/login/'); return }
-      setToken(value)
+      setToken(customerToken())
       setCartCount(readCart().reduce((sum, item) => sum + item.quantity, 0))
       const listingId = Number(new URLSearchParams(window.location.search).get('id'))
       if (!Number.isSafeInteger(listingId) || listingId < 1) { setLoading(false); return }
       try {
-        const item = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${listingId}`, value)
+        const item = await publicRequest<MarketplaceListing>(`/api/marketplace/listings/${listingId}`)
         if (!cancelled) setListing(item)
       } catch (cause) {
         if (!cancelled) setLoadError(!isMissingListing(cause))
@@ -48,16 +48,20 @@ export default function ListingDetail() {
       }
     })()
     return () => { cancelled = true }
-  }, [router, attempt])
+  }, [attempt])
 
   async function addToCart() {
-    if (!listing || !token || adding || isUnavailable(listing)) return
+    if (!listing || adding || isUnavailable(listing)) return
+    if (!token) {
+      router.push(loginUrl(`/customer/listing/?id=${listing.surplusListingId}`))
+      return
+    }
     setAdding(true)
     setError('')
     setMessage('')
     try {
       const first = readCart()[0]
-      const fresh = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${listing.surplusListingId}`, token).catch(cause => {
+      const fresh = await publicRequest<MarketplaceListing>(`/api/marketplace/listings/${listing.surplusListingId}`).catch(cause => {
         if (isMissingListing(cause)) return null
         throw cause
       })
@@ -66,7 +70,7 @@ export default function ListingDetail() {
         return
       }
       if (first && first.surplusListingId !== fresh.surplusListingId) {
-        const existing = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${first.surplusListingId}`, token)
+        const existing = await publicRequest<MarketplaceListing>(`/api/marketplace/listings/${first.surplusListingId}`)
         if (existing.restaurant.restaurantId !== fresh.restaurant.restaurantId) {
           setError('Keranjang hanya dapat berisi makanan dari satu restoran. Kosongkan keranjang terlebih dahulu.')
           return
@@ -189,7 +193,7 @@ export default function ListingDetail() {
                 <button type="button" aria-label="Tambah jumlah" disabled={adding || quantity >= listing.availableQuantity} onClick={() => setQuantity(value => value + 1)}><Icon name="plus" /></button>
               </div>
               <div aria-live="polite"><p>Total</p><Price amount={listing.rescuePrice * quantity} /></div>
-              <button className="rp-btn rp-btn--primary rp-btn--block" disabled={adding} onClick={() => void addToCart()}>{adding ? 'Menambahkan…' : 'Tambah ke Keranjang'}</button>
+              <button className="rp-btn rp-btn--primary rp-btn--block" disabled={adding} onClick={() => void addToCart()}>{adding ? 'Menambahkan…' : token ? 'Tambah ke Keranjang' : 'Masuk untuk memesan'}</button>
               <Link className="cs-back" href="/customer/cart/">Keranjang ({cartCount} porsi)</Link>
               <p>Ambil sendiri. Pembayaran di restoran.</p>
             </aside>
