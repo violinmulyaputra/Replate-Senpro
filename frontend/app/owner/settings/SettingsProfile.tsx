@@ -30,18 +30,18 @@ export default function SettingsProfile({ restaurant, change, upload, errors }: 
           <div>
             <Image className="rs-logo" unoptimized src={restaurant.logoUrl ? mediaUrl(restaurant.logoUrl) : '/Replate-logo.png'} alt="Logo restoran" width={120} height={120} />
             <label className="rs-button rs-upload">
-              Unggah Logo
+              Unggah logo
               <input type="file" accept={formats} onChange={event => upload(event, 'logoUrl')} />
             </label>
-            <small>Rasio 1:1 disarankan.</small>
+            <small>Rasio 1:1 disarankan</small>
           </div>
           <div>
             <Image className="rs-cover" unoptimized src={restaurant.coverUrl ? mediaUrl(restaurant.coverUrl) : '/restaurant/cover.jpg'} alt="Foto sampul restoran" width={850} height={220} />
             <label className="rs-button rs-upload">
-              Unggah Sampul
+              Unggah sampul
               <input type="file" accept={formats} onChange={event => upload(event, 'coverUrl')} />
             </label>
-            <small>JPG/PNG/WebP • Maks. 5 MB per file.</small>
+            <small>JPG/PNG/WebP • Maks. 5 MB per file</small>
           </div>
         </div>
         {(restaurant.logoUrl || restaurant.coverUrl) && (
@@ -82,7 +82,7 @@ export default function SettingsProfile({ restaurant, change, upload, errors }: 
             }
           }} />
         <small>Contoh: Bakery, Kopi, Sehat</small>
-        <button type="button" className="rs-button" onClick={addTag}>Tambah Tag</button>
+        <button type="button" className="rs-button" onClick={addTag}>Tambah tag</button>
         <small>{restaurant.tags.length}/8 tag</small>
       </Card>
     </>

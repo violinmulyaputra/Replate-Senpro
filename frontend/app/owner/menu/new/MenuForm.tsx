@@ -164,19 +164,19 @@ export default function MenuForm() {
 
   const noRestaurant = !loading && !loadError && token && !restaurant
   const title = noRestaurant ? 'Buat profil restoran terlebih dahulu' :
-    missing ? 'Menu tidak ditemukan.' : editing ? 'Ubah Menu' : 'Tambah / Ubah Menu'
+    missing ? 'Menu tidak ditemukan' : editing ? 'Ubah menu' : 'Tambah menu'
   return <MenuShell active="menu" restaurant={restaurant?.name ?? ''} location={restaurant?.address}>
     <div className="op-page rp-owner-menu">
-      <MenuHeading title={title} lead={noRestaurant ? 'Siapkan profil restoran, lalu kelola menu dan produksi.' :
-        !loading && restaurant && !missing && !loadError ? 'Lengkapi menu sebelum mencatat produksi dan membuat listing surplus.' : undefined}/>
+      <MenuHeading title={title} lead={noRestaurant ? 'Siapkan profil restoran, lalu kelola menu dan produksi' :
+        !loading && restaurant && !missing && !loadError ? 'Lengkapi menu sebelum mencatat produksi dan membuat listing surplus' : undefined}/>
       {restaurantStatus === 'loading' || loading && restaurantStatus !== 'error' ? <MenuLoading>Memuat menu…</MenuLoading>
         : !token && restaurantStatus !== 'error' ? <MenuEmpty title="Masuk sebagai pemilik restoran" href="/login/" action="Masuk"/>
         : loadError || restaurantStatus === 'error' ? <>
           <StateBlock variant="error" title="Menu belum dapat dimuat." text={loadError}/>
-          <button className="rp-btn rp-btn--primary" onClick={() => restaurantStatus === 'error' ? void refreshRestaurant() : setRefresh(count => count + 1)}>Coba Lagi</button>
+          <button className="rp-btn rp-btn--primary" onClick={() => restaurantStatus === 'error' ? void refreshRestaurant() : setRefresh(count => count + 1)}>Coba lagi</button>
         </>
         : !restaurant ? <OwnerNoRestaurant/>
-        : missing ? <MenuEmpty title="Menu tidak ditemukan." text="Menu mungkin telah dihapus atau tidak tersedia."
+        : missing ? <MenuEmpty title="Menu tidak ditemukan" text="Menu mungkin telah dihapus atau tidak tersedia"
           href="/owner/menu/" action="Kembali ke daftar menu"/>
         : <form className="op-page" noValidate onSubmit={save} aria-busy={Boolean(activity)}>
           {error && <div id="menu-form-error"><StateBlock variant="error" title={error}/></div>}

@@ -88,9 +88,9 @@ export default function ProductionHistory() {
     <MenuShell restaurant={restaurant?.name ?? ''} location={restaurant?.address} active="production">
       <div className="op-page production-history">
         <header className="op-header"><div>
-          <h1>{noRestaurant ? 'Buat profil restoran terlebih dahulu' : 'Histori Produksi'}</h1>
+          <h1>{noRestaurant ? 'Buat profil restoran terlebih dahulu' : 'Histori produksi'}</h1>
           {noRestaurant ? <p className="op-lead">Siapkan profil restoran, lalu kelola menu dan produksi.</p>
-            : showFilters && <p className="op-lead">Arsip catatan produksi, diurutkan dari tanggal terbaru.</p>}
+            : showFilters && <p className="op-lead">Arsip catatan produksi, diurutkan dari tanggal terbaru</p>}
         </div></header>
 
         {signedOut && <section className="op-card op-empty">
@@ -106,7 +106,7 @@ export default function ProductionHistory() {
             <Field label="Sampai tanggal" type="date" value={to} min={from || undefined} error={invalid ? rangeError : undefined} onChange={(event) => setTo(event.target.value)} />
           </div>
           <button className="rp-btn rp-btn--secondary rp-btn--block" type="button" onClick={() => { setMenuId(''); setFrom(''); setTo('') }}>
-            Reset Filter
+            Reset filter
           </button>
         </section>}
 
@@ -117,7 +117,7 @@ export default function ProductionHistory() {
             if (restaurantError) {
               void refresh()
             } else setHistoryRetry((value) => value + 1)
-          }}>Coba Lagi</button>
+          }}>Coba lagi</button>
         </>}
         {invalid && !error && <>
           <StateBlock variant="error" title={rangeError} />
@@ -128,7 +128,7 @@ export default function ProductionHistory() {
             <section className="op-card op-card--tint production-totals" aria-label="Ringkasan produksi">
               {quantities(totals, true)}
             </section>
-            <p className="production-note">Total dari {number(records.length)} catatan produksi sesuai filter.</p>
+            <p className="production-note">Total dari {number(records.length)} catatan produksi sesuai filter</p>
             <section className="op-card production-records" aria-labelledby="production-records-title">
               <h2 id="production-records-title">Daftar catatan</h2>
               <ul>{records.map((row) => <li key={row.productionRecordId}>
@@ -142,12 +142,12 @@ export default function ProductionHistory() {
           <section className="op-card op-empty" aria-labelledby="production-empty-title">
             <span className="op-empty__icon"><Icon name="receipt" /></span>
             <h2 id="production-empty-title">Belum ada catatan produksi</h2>
-            <p>Ubah filter atau catat produksi melalui halaman Menu &amp; Produksi.</p>
-            <Link className="rp-btn rp-btn--primary rp-btn--block" href={menuUrl}>Catat Produksi</Link>
+            <p>Ubah filter atau catat produksi melalui halaman Menu &amp; produksi</p>
+            <Link className="rp-btn rp-btn--primary rp-btn--block" href={menuUrl}>Catat produksi</Link>
           </section>
         ))}
         {((current && !current.error && records.length > 0) || invalid) && !error &&
-          <Link className="rp-btn rp-btn--primary rp-btn--block" href={menuUrl}>Catat Produksi</Link>}
+          <Link className="rp-btn rp-btn--primary production-cta" href={menuUrl}>Catat produksi</Link>}
       </div>
     </MenuShell>
   )

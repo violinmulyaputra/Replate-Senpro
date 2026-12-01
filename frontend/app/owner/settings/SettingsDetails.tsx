@@ -34,7 +34,7 @@ export default function SettingsDetails({ restaurant, change, errors }: {
           <textarea id="pickupDirections" className="rs-address" maxLength={1000} rows={1} placeholder="Belum diisi"
             value={restaurant.pickupDirections ?? ''} onChange={event => change('pickupDirections', event.target.value || null)} />
         </Field>
-        <small>Petunjuk membantu pembeli menemukan titik pengambilan.</small>
+        <small>Petunjuk membantu pembeli menemukan titik pengambilan</small>
       </Card>
       <Card title="Jam operasional & pickup">
         <div className="rs-two">
@@ -43,7 +43,7 @@ export default function SettingsDetails({ restaurant, change, errors }: {
               value={restaurant[key] ?? ''} onChange={event => change(key, event.target.value || null)} />
           ))}
         </div>
-        <small>Waktu dalam WIB. Isi kedua batas jam atau kosongkan keduanya.</small>
+        <small>Waktu dalam WIB. Isi kedua batas jam atau kosongkan keduanya</small>
         <Toggle label="Aktif menerima pesanan" checked={restaurant.isOpen} onChange={value => change('isOpen', value)} />
       </Card>
       <Card title="Preferensi notifikasi">

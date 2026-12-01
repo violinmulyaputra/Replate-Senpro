@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import Field from '../../ui/Field'
-import Select from '../../ui/Select'
 import { mediaUrl, type Menu, type Production } from '../../../lib/menu-api'
 
 const number = new Intl.NumberFormat('id-ID')
@@ -13,7 +12,7 @@ const fallbacks: Record<string, string> = {
 
 export function MenuMetrics({ items }: { items: [string, number, string?][] }) {
   return <dl className="rp-menu-metrics">{items.map(([label, value, unit]) =>
-    <div key={label}><dt>{label}</dt><dd>{number.format(value)}</dd>{unit && <span>{unit}</span>}</div>
+    <div key={label}><dt>{label}</dt><dd>{number.format(value)} {unit && <span>{unit}</span>}</dd></div>
   )}</dl>
 }
 
@@ -27,11 +26,10 @@ export function MenuControls({ date, search, category, categories, disabled, onD
       <button className="rp-btn rp-btn--secondary" disabled={disabled} onClick={onReload}>Muat ulang</button>
     </div>
     <Field label="Pencarian menu" type="search" value={search} placeholder="Cari nama menu atau kategori…" onChange={event => onSearch(event.target.value)} />
-    <Link className="rp-btn rp-btn--primary" href="/owner/menu/new/">Tambah Menu</Link>
-    {categories.length > 0 && <details>
-      <summary>Filter kategori{category && ` · ${category}`}</summary>
-      <Select label="Kategori menu" hideLabel value={category} onChange={onCategory} options={[{ value: '', label: 'Semua' }, ...categories.map(item => ({ value: item, label: item }))]} />
-    </details>}
+    <div className="rp-menu-filters" role="group" aria-label="Filter kategori">{['', ...categories].map(item =>
+      <button type="button" className="op-chip" aria-pressed={category === item} key={item} onClick={() => onCategory(item)}>{item || 'Semua'}</button>
+    )}</div>
+    <Link className="rp-btn rp-btn--primary" href="/owner/menu/new/">Tambah menu</Link>
   </div>
 }
 
@@ -42,14 +40,15 @@ export default function MenuCatalog({ menus, production, busy, onRecord }: {
   return <section className="op-card rp-menu-list">
     <h2>Daftar menu</h2>
     {menus.length === 0 && <p>Belum ada menu yang sesuai dengan pencarian.</p>}
+    <div className="op-row-list">
     {menus.map(menu => {
       const record = byMenu.get(menu.menuId)
       const photo = menu.photos[0] ? mediaUrl(menu.photos[0]) : fallbacks[menu.category] ?? '/menu/veggie.jpg'
-      return <article key={menu.menuId}>
+      return <article className="op-row" key={menu.menuId}>
         <div className="rp-menu-item">
           <Image unoptimized src={photo} alt="" width={64} height={64} />
-          <div><h3>{menu.name}</h3><small>{menu.category}</small>
-            <small className={menu.isActive ? 'rp-menu-active' : undefined}>{menu.isActive ? 'Aktif' : 'Nonaktif'}</small>
+          <div><h3>{menu.name}</h3><small className="op-meta">{menu.category}</small>
+            <span className={`rp-badge ${menu.isActive ? 'rp-badge--active' : 'rp-badge--closed'}`}>{menu.isActive ? 'Aktif' : 'Nonaktif'}</span>
           </div>
         </div>
         <MenuMetrics items={[
@@ -58,10 +57,11 @@ export default function MenuCatalog({ menus, production, busy, onRecord }: {
           ['Surplus', record?.surplusQuantity ?? 0],
         ]}/>
         <div className="rp-menu-actions">
-          <Link className="rp-btn rp-btn--secondary" href={`/owner/menu/new/?edit=${menu.menuId}`} aria-label={`Ubah Menu ${menu.name}`}>Ubah Menu</Link>
-          <button type="button" className={`rp-btn rp-btn--primary ${menu.isActive ? '' : 'rp-menu-tint'}`} aria-label={`Catat Produksi ${menu.name}`} disabled={busy} onClick={event => onRecord(menu, event.currentTarget)}>Catat Produksi</button>
+          <button type="button" className={`rp-btn ${menu.isActive ? 'rp-btn--primary' : 'rp-btn--secondary'}`} aria-label={`Catat produksi ${menu.name}`} disabled={busy} onClick={event => onRecord(menu, event.currentTarget)}>Catat produksi</button>
+          <Link className="rp-btn rp-btn--ghost" href={`/owner/menu/new/?edit=${menu.menuId}`} aria-label={`Ubah menu ${menu.name}`}>Ubah</Link>
         </div>
       </article>
     })}
+    </div>
   </section>
 }

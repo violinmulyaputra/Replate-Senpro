@@ -130,8 +130,8 @@ export default function RestaurantSettings() {
       <div className="op-page rs-page">
         <header className="op-header">
           <div>
-            <h1>{creating ? 'Buat Profil Restoran' : 'Pengaturan Restoran & Akun'}</h1>
-            {!loading && <p className="op-lead">Profil ini tampil kepada customer saat menemukan makananmu.</p>}
+            <h1>{creating ? 'Buat profil restoran' : 'Pengaturan restoran dan akun'}</h1>
+            {!loading && <p className="op-lead">Profil ini tampil kepada customer saat menemukan makananmu</p>}
           </div>
         </header>
         {creating && <OwnerNoRestaurant text="Kamu belum memiliki profil restoran. Lengkapi profil di bawah ini agar mulai mengelola restoran." />}
@@ -161,8 +161,8 @@ export default function RestaurantSettings() {
               <SettingsProfile restaurant={restaurant} errors={errors} change={change} upload={upload} />
               <SettingsDetails restaurant={restaurant} errors={errors} change={change} />
             </fieldset>
-            <button className="rs-button rs-save" type="submit" disabled={!!busy}>
-              {busy === 'save' ? 'Menyimpan...' : busy === 'upload' ? 'Mengunggah...' : creating ? 'Buat Profil Restoran' : 'Simpan Perubahan'}
+            <button className="rp-btn rp-btn--primary rs-save" type="submit" disabled={!!busy}>
+              {busy === 'save' ? 'Menyimpan...' : busy === 'upload' ? 'Mengunggah...' : creating ? 'Buat profil restoran' : 'Simpan perubahan'}
             </button>
             {dirty && !busy && <button className="rs-text-button" type="button" onClick={() => {
               setRestaurant(saved)

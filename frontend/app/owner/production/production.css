@@ -8,17 +8,37 @@
 .production-history h2 { margin: 0; font-size: 18px; }
 .production-quantities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .production-quantities dt, .production-note { color: var(--rp-muted); font-size: 13px; }
-.production-quantities dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; }
+.production-quantities dd { margin: 4px 0 0; font-size: 22px; font-weight: 600; }
 .production-totals dd { font-size: 28px; }
-.production-totals small { display: block; font-size: 13px; font-weight: 400; color: var(--rp-muted); }
+.production-totals small { display: inline; margin-left: 6px; font-size: 14px; font-weight: 400; color: var(--rp-muted); }
 .production-note, .production-records h3 { margin: 0; }
 .production-records ul { list-style: none; margin: 0; padding: 0; }
 .production-records li { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--rp-primary-100); }
 .production-records li:last-child { border-bottom: 0; padding-bottom: 0; }
-.production-records time { font-size: 12px; font-weight: 700; }
+.production-records time { font-size: 13px; font-variant-numeric: tabular-nums; }
 .production-records h3 { font-size: 15px; }
 @media (max-width: 760px) {
   .production-history .op-card { padding: 24px; }
   .production-dates { grid-template-columns: minmax(0, 1fr); }
   .production-quantities dt { font-size: 12px; }
+}
+
+.production-filters { grid-template-columns: 1fr 2fr auto; align-items: end; }
+.production-filters h2 { grid-column: 1 / -1; }
+.production-filters .rp-btn { width: auto; }
+.production-records li { grid-template-columns: 140px minmax(140px, 1fr) 2fr; align-items: center; gap: 16px; }
+.production-records time { color: var(--rp-muted); font-weight: 500; }
+.production-quantities dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.production-totals dd { font-size: 28px; }
+@media (max-width: 760px) {
+  .production-filters, .production-records li { grid-template-columns: 1fr; }
+  .production-filters .rp-btn { width: 100%; }
+  .production-records li { gap: 8px; }
+}
+
+/* Aksi utama tidak selebar halaman; nama menu memakai berat 500 agar angka yang menonjol */
+.production-history > .production-cta { justify-self: start; }
+.production-records h3 { font-weight: 500; }
+@media (max-width: 760px) {
+  .production-history > .production-cta { justify-self: stretch; }
 }

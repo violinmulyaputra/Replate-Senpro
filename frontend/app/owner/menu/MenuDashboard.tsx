@@ -75,15 +75,15 @@ export default function MenuDashboard() {
 
   return <MenuShell active="menu" restaurant={restaurant?.name ?? ''} location={restaurant?.address}>
     <div className="op-page rp-owner-menu">
-      <MenuHeading title={noRestaurant ? 'Buat profil restoran terlebih dahulu' : 'Menu & Produksi'}
-        lead={noRestaurant ? 'Siapkan profil restoran, lalu kelola menu dan produksi.' :
-          menus.length > 0 && !loading && !error ? 'Catat jumlah produksi harian dan kelola menu restoran.' : undefined}/>
+      <MenuHeading title={noRestaurant ? 'Buat profil restoran terlebih dahulu' : 'Menu & produksi'}
+        lead={noRestaurant ? 'Siapkan profil restoran, lalu kelola menu dan produksi' :
+          menus.length > 0 && !loading && !error ? 'Catat jumlah produksi harian dan kelola menu restoran' : undefined}/>
       {message && !error && <StateBlock variant="success" title={message}/>}
       {restaurantStatus === 'loading' || loading && restaurantStatus !== 'error' ? <MenuLoading>Memuat menu dan produksi…</MenuLoading>
         : !token && restaurantStatus !== 'error' ? <MenuEmpty title="Masuk sebagai pemilik restoran" href="/login/" action="Masuk"/>
         : error || restaurantStatus === 'error' ? <>
           <StateBlock variant="error" title="Menu dan produksi belum dapat dimuat." text={error}/>
-          <button className="rp-btn rp-btn--primary" onClick={reload}>Coba Lagi</button>
+          <button className="rp-btn rp-btn--primary" onClick={reload}>Coba lagi</button>
         </>
         : noRestaurant ? <OwnerNoRestaurant/>
         : menus.length === 0 ? <MenuEmpty title="Belum ada menu" text="Tambahkan menu sebelum mulai mencatat produksi harian."

@@ -13,7 +13,7 @@ function Choices({ label, options, values, name, multiple, max, onChange }: {
 }) {
   return <fieldset className={`rp-menu-options rp-menu-options--${name}`}>
     <legend>{label}</legend>
-    <div>{options.map(option => <label key={option}>
+    <div>{options.map(option => <label className="op-chip" key={option}>
       <input type={multiple ? 'checkbox' : 'radio'} name={name} value={option} checked={values.includes(option)}
         disabled={max !== undefined && values.length >= max && !values.includes(option)}
         onChange={() => onChange(option)}/>{option.replaceAll(' / ', '/')}
@@ -45,7 +45,7 @@ export default function MenuFields({ form, change, invalid, price, onPrice }: {
       <Choices label="Kategori" options={[...new Set([...categories, form.category])]} values={[form.category]} name="category"
         onChange={option => change('category', option)}/>
       <Field name="normalPrice" label="Harga normal (Rp)" placeholder="Belum diisi" required type="number" min={0} max={1000000000}
-        step={1} value={price} error={invalid.normalPrice} hint="Harga normal per porsi."
+        step={1} value={price} error={invalid.normalPrice} hint="Harga normal per porsi"
         onChange={event => onPrice(event.target.value)}/>
     </section>
     <section className="op-card rp-menu-stack">

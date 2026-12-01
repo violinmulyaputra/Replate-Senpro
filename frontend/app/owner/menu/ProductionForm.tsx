@@ -62,7 +62,7 @@ export default function ProductionForm({ menu, record, date, token, onClose, onS
       }}
     />)}
     <small>{quantities.producedQuantity} diproduksi {balanced ? '=' : '≠'} {quantities.soldQuantity} terjual reguler + {quantities.surplusQuantity} surplus. Simpan ulang memperbarui catatan.</small>
-    <button className="rp-btn rp-btn--primary" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan Catatan'}</button>
+    <button className="rp-btn rp-btn--primary" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan catatan'}</button>
     <button className="rp-btn rp-btn--secondary" type="button" disabled={busy} onClick={onClose}>Batal</button>
   </form>
 }

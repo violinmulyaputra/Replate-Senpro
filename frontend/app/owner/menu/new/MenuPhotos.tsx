@@ -42,7 +42,7 @@ export default function MenuPhotos({ photos, gallery, busy, uploading, invalid, 
     <input ref={file} type="file" hidden disabled={busy} accept="image/jpeg,image/png,image/webp" onChange={onUpload}/>
     <button id="menu-photo-upload" type="button" className="rp-btn rp-btn--secondary" disabled={busy}
       aria-describedby={invalid ? 'menu-form-error menu-photo-hint' : 'menu-photo-hint'}
-      onClick={() => file.current?.click()}>{uploading ? 'Mengunggah foto…' : 'Pilih Foto Menu'}</button>
+      onClick={() => file.current?.click()}>{uploading ? 'Mengunggah foto…' : 'Pilih foto menu'}</button>
     <small>{photos.length}/8 foto</small>
     <details>
       <summary>Galeri dapur dan contoh foto</summary>
@@ -53,7 +53,7 @@ export default function MenuPhotos({ photos, gallery, busy, uploading, invalid, 
           <Image unoptimized src={url} alt="" width={68} height={55}/><small>{name}</small>
         </button>)}
       </div>
-      <button className="rp-btn rp-btn--secondary" type="button" disabled={busy} onClick={onExample}>Isi Contoh Cepat</button>
+      <button className="rp-btn rp-btn--secondary" type="button" disabled={busy} onClick={onExample}>Isi contoh cepat</button>
     </details>
   </section>
 }
