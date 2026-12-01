@@ -37,7 +37,6 @@ AI Service memperoleh data input melalui Backend API, bukan mengakses database s
 
 Data yang digunakan:
 - `PRODUCTION_RECORD`
-- `ORDER_ITEM` (data penjualan)
 - `MENU` (hanya menu aktif)
 - `SURPLUS_LISTING`
 
@@ -53,14 +52,14 @@ Kalau rekomendasi untuk `menu_id` dan `target_date` yang sama sudah ada, Backend
 
 ## 7. Backend API untuk AI Service
 
-Dua endpoint dibutuhkan. Keduanya belum ada di backend saat ini, dan nama di bawah ini masih usulan.
+Dua endpoint dibutuhkan. Ekspor histori sudah tersedia di Express. Endpoint penyimpanan hasil masih direncanakan.
 
 | Endpoint | Fungsi |
 |---|---|
-| `GET /api/ai/training-data` | Mengembalikan data dari tiga tabel di atas |
+| `GET /api/ai/training-data` | Mengekspor menu aktif dan histori produksi serta listing terkait melalui Prisma, dengan filter wajib `restaurantId`, `from`, dan `to` (maksimal 112 hari inklusif) |
 | `POST /api/ai/recommendations` | Menerima hasil rekomendasi dan menyimpannya |
 
-**Keamanan:** AI Service membuktikan dirinya lewat **API key** di header request. Key disimpan di pengaturan aplikasi Azure (App Settings), bukan di dalam kode. Request tanpa key yang benar ditolak oleh Backend API.
+**Autentikasi:** endpoint ekspor diaktifkan melalui environment variable `AI_TRAINING_API_KEY` dan memeriksa header `x-api-key`. Untuk verifikasi lokal gunakan konfigurasi environment backend. Saat di-deploy, key dapat dikelola melalui App Settings.
 
 ## 8. Integration Flow
 

@@ -2,6 +2,7 @@ import { PrismaMssql } from '@prisma/adapter-mssql'
 import { timingSafeEqual } from 'node:crypto'
 import { DuplicateEmailError, type NewUser, type PasswordResetStore, type UserStore } from './app.js'
 import { Prisma, PrismaClient } from './generated/prisma/client.js'
+import type { TrainingDataStore } from './ai-training-data.js'
 import type { ProfileChanges, RestaurantRecord, RestaurantStore } from './restaurant.js'
 import { createPickupCode, type CustomerOrder, type MarketplaceListing, type MarketplaceStore, type OwnerOrder } from './marketplace.js'
 
@@ -448,5 +449,53 @@ export function createDatabase(databaseUrl: string) {
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
     },
   }
-  return { prisma, users, passwordResets, restaurants, menus, listings, marketplace }
+  const aiTraining: TrainingDataStore = {
+    async exportHistory({ restaurantId, from, to }) {
+      const restaurant = await prisma.restaurant.findUnique({
+        where: { restaurantId },
+        select: {
+          menus: {
+            where: { isActive: true },
+            orderBy: { menuId: 'asc' },
+            select: {
+              menuId: true, restaurantId: true, name: true, normalPrice: true, isActive: true,
+              productionRecords: {
+                where: { productionDate: { gte: new Date(from), lte: new Date(to) } },
+                orderBy: { productionDate: 'asc' },
+                select: {
+                  productionRecordId: true, menuId: true, productionDate: true, producedQuantity: true,
+                  soldQuantity: true, surplusQuantity: true, recordedAt: true,
+                  surplusListings: {
+                    orderBy: { surplusListingId: 'asc' },
+                    select: {
+                      surplusListingId: true, productionRecordId: true, rescuePrice: true,
+                      initialQuantity: true, availableQuantity: true, pickupStart: true, pickupEnd: true, status: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      })
+      if (!restaurant) return null
+      return {
+        menus: restaurant.menus.map(({ productionRecords: _records, normalPrice, ...menu }) => ({
+          ...menu, normalPrice: normalPrice.toNumber(),
+        })),
+        productionRecords: restaurant.menus.flatMap(menu => menu.productionRecords.map(
+          ({ surplusListings: _listings, productionDate, recordedAt, ...record }) => ({
+            ...record, productionDate: productionDate.toISOString().slice(0, 10), recordedAt: recordedAt.toISOString(),
+          }),
+        )),
+        surplusListings: restaurant.menus.flatMap(menu => menu.productionRecords.flatMap(
+          record => record.surplusListings.map(({ rescuePrice, pickupStart, pickupEnd, ...listing }) => ({
+            ...listing, rescuePrice: rescuePrice.toNumber(), pickupStart: pickupStart.toISOString(), pickupEnd: pickupEnd.toISOString(),
+          })),
+        )),
+      }
+    },
+  }
+
+  return { prisma, users, passwordResets, restaurants, menus, listings, marketplace, aiTraining }
 }

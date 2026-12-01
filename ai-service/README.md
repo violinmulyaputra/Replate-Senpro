@@ -4,8 +4,9 @@ Pipeline Python untuk **AI Production Recommendation**: memprediksi permintaan p
 dan menghasilkan rekomendasi jumlah produksi yang kompatibel dengan model Prisma `ProductionRecommendation`.
 Mengikuti dokumen AI tim (scope, dataset schema, integration architecture — `AI/*.md` di commit `0c5e532`).
 
-> **Status:** pipeline, evaluasi, dan tes selesai secara lokal. Belum ada integrasi backend, dashboard, maupun
-> Azure Functions. Semua angka evaluasi di repo ini berasal dari **data sintetis**, bukan performa dunia nyata.
+> **Status:** pipeline Python dan ekspor histori dari backend Express tersedia.
+> Penyimpanan rekomendasi, dashboard, dan penjadwalan masih direncanakan.
+> Angka evaluasi berasal dari data uji dan belum mengukur performa penjualan nyata.
 > AI Food Safety Classifier **tidak** termasuk.
 
 ## Struktur
@@ -127,25 +128,81 @@ pembanding, cakupan ≥80%). Ini hanya perilaku pipeline pada data buatan; ulang
 
 Bias negatif (lebih sering under-predict) sebagian disebabkan sensor sold-out pada data sintetis.
 
-## Kontrak integrasi (usulan — perlu konfirmasi tim backend)
+## Kontrak integrasi
 
-### Input: `GET /api/ai/training-data` (API key di header, mis. `x-api-key`)
+### Input: `GET /api/ai/training-data`
+
+Endpoint Express membaca histori dari SQL Server melalui Prisma. Isi
+`AI_TRAINING_API_KEY` pada environment backend dengan secret khusus service
+(32–256 karakter ASCII tanpa spasi), lalu kirim nilainya lewat header
+`x-api-key`. Route hanya terdaftar jika key dikonfigurasi.
+
+Query wajib: `restaurantId` (integer positif), `from` dan `to` (tanggal
+`YYYY-MM-DD`). Kedua tanggal inklusif dan maksimal mencakup 112 hari.
+Satu respons berisi menu aktif dari satu restoran, catatan dalam rentang tanggal,
+dan listing surplus yang terhubung ke catatan tersebut. Menu aktif tanpa histori
+tetap dikirim agar bisa diprofilkan. Respons tidak bisa disimpan di HTTP cache.
+Key hilang/salah menghasilkan `401`, query tidak valid `400`, dan restoran
+tidak ditemukan `404`.
 
 ```json
 {
   "schemaVersion": "1",
+  "synthetic": false,
   "exportedAt": "2026-11-22T19:00:00Z",
   "menus": [{ "menuId": 1, "restaurantId": 1, "name": "Nasi Ayam", "normalPrice": 25000, "isActive": true }],
   "productionRecords": [{ "productionRecordId": 10, "menuId": 1, "productionDate": "2026-11-01",
     "producedQuantity": 40, "soldQuantity": 35, "surplusQuantity": 5, "recordedAt": "2026-11-01T15:00:00Z" }],
   "surplusListings": [{ "surplusListingId": 3, "productionRecordId": 10, "rescuePrice": 12000,
-    "initialQuantity": 5, "availableQuantity": 1, "pickupStart": "…", "pickupEnd": "…", "status": "SoldOut" }]
+    "initialQuantity": 5, "availableQuantity": 1, "pickupStart": "2026-11-01T09:00:00Z",
+    "pickupEnd": "2026-11-01T11:00:00Z", "status": "Closed" }]
 }
 ```
 
-Wajib: `menus`, `productionRecords`. `surplusListings` opsional. Backend cukup mengembalikan histori ±16 minggu.
+Parser Python mewajibkan `menus` dan `productionRecords`. Endpoint juga
+mengembalikan `surplusListings` sebagai array, termasuk ketika kosong.
+`synthetic: false` menandai ekspor backend. Kualitas data tetap bergantung
+pada isi database, dan fixture lokal tidak mewakili penjualan nyata.
 
-### Output: `POST /api/ai/recommendations`
+### Verifikasi lokal dengan SQL Server
+
+Gunakan `ReplateLocal` pada port `14339`, dengan migration sudah diterapkan.
+Siapkan `AI_TRAINING_API_KEY` di `backend/.env`. Jalankan backend verifikasi
+dari folder `backend/` pada port terpisah:
+
+```powershell
+$env:PORT = '5053'
+node --env-file=.env --import tsx src/server.ts
+```
+
+Di terminal lain, dari folder `backend/`, jalankan:
+
+```powershell
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts
+```
+
+Runner membuat fixture dengan nama unik dalam satu transaksi dan membiarkannya
+di database lokal agar bisa diperiksa. Runner memeriksa autentikasi, filter,
+isolasi antarrestoran, dan kecocokan respons HTTP dengan nilai di database,
+lalu menyimpan respons API mentah ke `ai-service/output/training-data.local.json`.
+Runner juga membuat `training-data.local.synthetic.json` dengan
+`synthetic: true` agar laporan evaluasi menandai histori buatan tersebut.
+
+Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_ai profile --input output/training-data.local.json --output output/profile.local.json --as-of 2026-10-26
+python -m replate_ai evaluate --input output/training-data.local.synthetic.json --output output/evaluation.local.json --markdown output/evaluation.local.md
+```
+
+Verifikasi lokal menghasilkan 1 menu aktif, 56 catatan produksi, dan 1 listing
+surplus dari endpoint. `profile` menerima 56 dari 56 catatan. `evaluate`
+membandingkan baseline dan Ridge pada 28 catatan uji kronologis. Fixture sengaja
+dibuat untuk membuktikan alur SQL Server → Express → Python, sehingga metriknya
+tidak digunakan untuk memilih model produksi.
+
+### Output yang direncanakan: `POST /api/ai/recommendations`
 
 ```json
 {
@@ -175,9 +232,9 @@ Pemetaan ke Prisma `ProductionRecommendation` (tanpa perubahan schema):
 
 Backend melakukan **upsert** pada `@@unique([menuId, targetDate])` agar pemanggilan ulang aman.
 
-### Kebutuhan backend (belum dibuat — milik tim backend)
+### Pekerjaan backend lanjutan
 
-1. `GET /api/ai/training-data` dan `POST /api/ai/recommendations` dengan API key dari App Settings (bukan di kode).
+1. Implementasikan `POST /api/ai/recommendations` untuk menyimpan hasil.
 2. Endpoint baca untuk dashboard owner, mis. `GET /api/restaurants/:id/production-recommendations?date=YYYY-MM-DD`,
    dengan cek kepemilikan seperti endpoint production history yang sudah ada.
 

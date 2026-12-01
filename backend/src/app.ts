@@ -8,6 +8,7 @@ import { addRestaurantRoutes, type RestaurantStore } from './restaurant.js'
 import { addMenuRoutes, type MenuStore } from './menu-production.js'
 import { addListingRoutes, type ListingStore } from './surplus-listing.js'
 import { addMarketplaceRoutes, type MarketplaceStore } from './marketplace.js'
+import { addTrainingDataRoute, type TrainingDataStore } from './ai-training-data.js'
 import {
   createToken,
   hashPassword,
@@ -55,6 +56,7 @@ type Dependencies = {
   menuUploadDir?: string
   listings?: ListingStore
   marketplace?: MarketplaceStore
+  aiTraining?: { store: TrainingDataStore; apiKey: string }
 }
 
 const registerSchema = z.object({
@@ -97,7 +99,7 @@ function authResponse(user: User, jwtConfig: JwtConfig) {
   }
 }
 
-export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, menus, menuUploadDir, listings, marketplace }: Dependencies) {
+export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, menus, menuUploadDir, listings, marketplace, aiTraining }: Dependencies) {
   if (Buffer.byteLength(jwtConfig.secret, 'utf8') < 32) throw new Error('JWT_SECRET must contain at least 32 bytes.')
   if (!jwtConfig.issuer || !jwtConfig.audience || jwtConfig.expiresMinutes < 1 || jwtConfig.expiresMinutes > 1440) {
     throw new Error('JWT issuer, audience, or expiry configuration is invalid.')
@@ -226,6 +228,7 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
   if (menus && menuUploadDir) addMenuRoutes(app, menus, requireRole('RestaurantOwner'), menuUploadDir)
   if (listings) addListingRoutes(app, listings, requireRole('RestaurantOwner'))
   if (marketplace) addMarketplaceRoutes(app, marketplace, requireRole('Customer'), requireRole('RestaurantOwner'))
+  if (aiTraining) addTrainingDataRoute(app, aiTraining.store, aiTraining.apiKey)
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
     if (typeof error === 'object' && error !== null && 'status' in error && error.status === 413) {
