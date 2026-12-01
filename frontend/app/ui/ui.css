@@ -25,7 +25,8 @@
 .rp-field__hint, .rp-role small { color:var(--rp-muted); }
 .rp-field__error, .rp-password-toggle { display:inline-flex; align-items:center; gap:6px; }
 .rp-password-toggle { min-height:44px; border:0; background:transparent; font-size:13px; color:var(--rp-ink); }
-.rp-input:has(+ .rp-password-toggle) { padding-right:132px; }
+.rp-password-toggle { justify-content:center; min-width:44px; right:4px; padding:0; color:var(--rp-muted); cursor:pointer; }
+.rp-input:has(+ .rp-password-toggle) { padding-right:52px; }
 .rp-role { border:0; margin:0; padding:0; min-width:0; }
 .rp-role legend { padding:0; margin-bottom:8px; }
 .rp-role > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
