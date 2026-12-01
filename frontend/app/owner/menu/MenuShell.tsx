@@ -15,6 +15,7 @@ const links = [
   ['listing', '/owner/listings/', 'box', 'Listing surplus'],
   ['orders', '/owner/orders/', 'receipt', 'Pesanan'],
   ['production', '/owner/production/', 'history', 'Histori produksi'],
+  ['insight', '/owner/insight/', 'chart', 'Insight AI'],
   ['settings', '/owner/settings/', 'settings', 'Pengaturan'],
 ] as const
 export default function MenuShell({ restaurant, location, active = 'menu', children }: {
@@ -35,7 +36,6 @@ export default function MenuShell({ restaurant, location, active = 'menu', child
     <aside className="owner-sidebar" id="owner-sidebar" data-open={open}>
       <Link className="owner-sidebar__logo" href="/owner/" aria-label="Replate, ke dashboard"><LandingLogo height={30}/></Link>
       <nav aria-label="Navigasi pemilik restoran">{links.map(([key, href, icon, label]) => <div key={key}>
-        {key === 'settings' && <span className="owner-sidebar__locked" aria-disabled="true"><Icon name="chart" size={18}/>Insight AI<small>Segera hadir</small></span>}
         <Link href={href} aria-current={active === key ? 'page' : undefined} onClick={() => setOpen(false)}><Icon name={icon} size={18}/>{label}</Link>
       </div>)}</nav>
       <button type="button" className="owner-sidebar__close" onClick={close}><Icon name="x" size={18}/>Tutup menu</button>
