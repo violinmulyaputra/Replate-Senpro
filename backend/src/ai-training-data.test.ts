@@ -10,14 +10,23 @@ const history = { menus: [], productionRecords: [], surplusListings: [] }
 
 function setup(enabled = true) {
   const exportHistory = vi.fn<TrainingDataStore['exportHistory']>().mockResolvedValue(history)
+  const listRestaurantIds = vi.fn<TrainingDataStore['listRestaurantIds']>().mockResolvedValue([7, 12])
   const app = createApp({
     users: { findByEmail: vi.fn(), create: vi.fn() },
     jwt: { secret: 'separate-test-jwt-secret-at-least-32-bytes', issuer: 'Replate.Api', audience: 'Replate.Client', expiresMinutes: 60 },
     frontendUrl: 'http://localhost:3000',
-    ...(enabled ? { aiTraining: { store: { exportHistory }, apiKey: key } } : {}),
+    ...(enabled ? { aiTraining: { store: { exportHistory, listRestaurantIds }, apiKey: key } } : {}),
   })
-  return { app, exportHistory }
+  return { app, exportHistory, listRestaurantIds }
 }
+
+it('exposes only eligible restaurant IDs to the internal service', async () => {
+  const { app, listRestaurantIds } = setup()
+  await request(app).get('/api/ai/restaurants').expect(401)
+  expect(listRestaurantIds).not.toHaveBeenCalled()
+  await request(app).get('/api/ai/restaurants').set('x-api-key', key)
+    .expect('Cache-Control', 'no-store').expect(200, { restaurants: [{ restaurantId: 7 }, { restaurantId: 12 }] })
+})
 
 describe('GET /api/ai/training-data', () => {
   it('is unavailable when the service key is not configured', async () => {

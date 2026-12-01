@@ -13,6 +13,7 @@ const querySchema = z.strictObject({
 
 export type TrainingDataFilter = z.infer<typeof querySchema>
 export type TrainingDataStore = {
+  listRestaurantIds(): Promise<number[]>
   exportHistory(filter: TrainingDataFilter): Promise<{
     menus: { menuId: number; restaurantId: number; name: string; normalPrice: number; isActive: boolean }[]
     productionRecords: { productionRecordId: number; menuId: number; productionDate: string; producedQuantity: number; soldQuantity: number; surplusQuantity: number; recordedAt: string }[]
@@ -21,6 +22,11 @@ export type TrainingDataStore = {
 }
 
 export function addTrainingDataRoute(app: Express, store: TrainingDataStore, requireService: RequestHandler) {
+  app.get('/api/ai/restaurants', requireService, async (_request, response) => {
+    const ids = await store.listRestaurantIds()
+    return response.json({ restaurants: ids.map(restaurantId => ({ restaurantId })) })
+  })
+
   app.get('/api/ai/training-data', requireService, async (request, response) => {
     const parsed = querySchema.safeParse(request.query)
     if (!parsed.success) {

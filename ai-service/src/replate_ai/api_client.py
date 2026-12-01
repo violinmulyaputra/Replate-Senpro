@@ -81,6 +81,19 @@ class AiApiClient:
             raise ApiError(f"{operation}: respons JSON harus berupa objek.")
         return data
 
+    def restaurants(self) -> list[int]:
+        result = self._request("/api/ai/restaurants", "Ambil daftar restoran")
+        rows = result.get("restaurants")
+        if not isinstance(rows, list) or any(
+            not isinstance(row, dict) or type(row.get("restaurantId")) is not int
+            or not 1 <= row["restaurantId"] <= 2_147_483_647 for row in rows
+        ):
+            raise ApiError("Ambil daftar restoran: respons tidak sesuai kontrak.")
+        ids = [row["restaurantId"] for row in rows]
+        if len(ids) != len(set(ids)):
+            raise ApiError("Ambil daftar restoran: ID restoran duplikat.")
+        return ids
+
     def training_data(self, restaurant_id: int, start: date, end: date, *, synthetic: bool = False) -> TrainingData:
         query = urlencode({"restaurantId": restaurant_id, "from": start.isoformat(), "to": end.isoformat()})
         data = self._request(f"/api/ai/training-data?{query}", "Ambil histori")

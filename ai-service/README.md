@@ -24,7 +24,7 @@ ai-service/
     evaluation.py     backtest rolling-origin kronologis + aturan pemilihan model
     synthetic.py      generator data SINTETIS berlabel, deterministik (seed)
     config.py         RecommendationConfig (semua aturan buffer dapat dikonfigurasi)
-    cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend,run-api}
+    cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend,run-api,run-batch}
   tests/              pytest (38 tes)
   fixtures/synthetic/training-data.synthetic.json   fixture SINTETIS (seed 42)
 ```
@@ -374,26 +374,75 @@ Verifikasi lokal pada build produksi di Edge (390 px) menampilkan rekomendasi
 tanggal kosong, perpindahan restoran, serta error dan coba lagi. API
 mengembalikan `401` tanpa JWT dan `404` untuk owner lain.
 
-### Azure Functions (rencana, belum di-deploy)
+### Batch harian dan Azure Functions
 
-Python timer trigger setiap hari 02.00 WIB = **19.00 UTC hari sebelumnya**, NCRONTAB `0 0 19 * * *`
-(gunakan UTC; `WEBSITE_TIME_ZONE` tidak didukung di Linux). Alur: GET training-data → `generate_recommendations()`
-(target = besok WIB) → POST recommendations. App Settings: `REPLATE_API_URL`, `REPLATE_AI_API_KEY`.
-Model dilatih ulang setiap run; tidak ada file model disimpan.
+`GET /api/ai/restaurants` memakai `x-api-key` dan mengembalikan
+`{"restaurants":[{"restaurantId":1}]}` untuk restoran yang memiliki minimal
+satu menu aktif. Status buka/tutup marketplace tidak menentukan kelayakan.
+Histori diproses satu restoran per giliran, memakai pipeline yang sama dengan
+`run-api`. Batch menggunakan **besok WIB** sebagai target dan paling banyak
+112 hari histori **sampai kemarin WIB** agar data hari berjalan tidak dihitung.
+Seluruh restoran dalam satu batch memakai rentang dan `generatedAt` yang
+sama, dihitung sekali saat batch mulai di zona Asia/Jakarta.
 
-```python
-# function_app.py (sketsa, belum dibuat)
-@app.timer_trigger(schedule="0 0 19 * * *", arg_name="timer")
-def daily_recommendation(timer):
-    data = load_training_data(fetch_json(f"{API}/api/ai/training-data"))
-    run = generate_recommendations(data)  # target = besok WIB
-    post_json(f"{API}/api/ai/recommendations", run.to_json())
+Set `AI_API_BASE_URL` dan `AI_TRAINING_API_KEY` seperti pada `run-api`,
+lalu jalankan dari `ai-service/`:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_ai run-batch
 ```
+
+Untuk data uji lokal, pakai `--synthetic` dan batasi batch dengan
+`--restaurant-id <ID>` untuk setiap restoran fixture. CLI menulis progres
+tanpa kredensial ke stderr dan ringkasan JSON ke stdout. Exit code `0` berarti
+batch selesai tanpa kegagalan, `1` berarti ada restoran gagal, dan `2`
+berarti batch tidak bisa dimulai. Histori kurang dihitung sebagai `skipped`.
+Kegagalan per restoran dicatat, lalu batch melanjutkan restoran berikutnya.
+Retry POST memakai payload identik. Jika batch manual bertumpuk dengan
+batch lain, query SQL mempertahankan satu baris per menu/tanggal dan hanya
+menerima perubahan dengan timestamp lebih baru. Rekomendasi yang sudah ada
+tetap tersedia jika run berikutnya melewati menu karena histori kurang.
+
+`function_app.py` mendaftarkan timer Python v2. Konfigurasikan App Settings:
+
+| Setting | Nilai atau fungsi |
+|---|---|
+| `AI_BATCH_SCHEDULE_UTC` | NCRONTAB UTC. Gunakan `0 0 19 * * *` untuk pukul 02.00 WIB setiap hari. |
+| `AI_BATCH_HISTORY_DAYS` | Opsional, 1–112 hari inklusif. Default 112. |
+| `AI_API_BASE_URL`, `AI_TRAINING_API_KEY` | Origin backend dan key internal dari environment. |
+| `AzureWebJobsStorage` | Storage host untuk koordinasi dan pemantauan timer. |
+| `FUNCTIONS_WORKER_RUNTIME` | `python`. |
+
+Timer memakai pemantauan dan lock bawaan host serta tidak berjalan saat
+startup. Pemanggilan timer yang terlambat memakai tanggal WIB saat batch
+mulai, sehingga tidak mengisi ulang tanggal yang terlewat. Untuk mencoba
+timer melalui host lokal, siapkan Azure Functions Core Tools dan Azurite,
+isi App Settings pada `local.settings.json` yang diabaikan Git (gunakan
+`AzureWebJobsStorage=UseDevelopmentStorage=true` untuk Azurite), lalu
+jalankan `func start` dari `ai-service/`. Gunakan database uji terisolasi
+karena timer memproses seluruh restoran yang memenuhi syarat.
+
+Untuk verifikasi end-to-end sintetis tanpa menunggu timer, jalankan backend
+lokal di port 5053 seperti di atas, lalu dari `backend/`:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --verify-batch
+```
+
+Runner membuat data sintetis tersendiri, menjalankan beberapa batch termasuk
+dua proses serentak, dan membandingkan endpoint owner dengan baris SQL Server.
+Bukti: `ai-service/output/batch-api.local.synthetic.json`.
+Verifikasi lokal untuk target 2 Desember 2026 menyimpan 25 porsi untuk
+**Dapur Demo 1** dan melewati satu menu di **Dapur Demo 2**. Edge menampilkan
+keduanya pada tanggal target otomatis. Dua proses serentak mempertahankan
+satu baris dengan timestamp terbaru.
 
 ## Asumsi dan batasan
 
-- Tidak ada data historis nyata yang tersedia saat pengembangan (Docker/SQL lokal tidak ada, tanpa `.env`).
-  Semua hasil berasal dari fixture sintetis.
+- Verifikasi lokal memakai fixture sintetis melalui SQL Server. Akurasi pada
+  histori penjualan nyata belum dievaluasi.
 - Permintaan = penjualan harga normal; hari sold-out merupakan batas bawah (belum dikoreksi secara statistik,
   hanya buffer tambahan dan peringatan di insight).
 - Tidak memakai faktor eksternal (cuaca, libur, event) sesuai scope.

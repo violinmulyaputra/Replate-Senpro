@@ -450,6 +450,14 @@ export function createDatabase(databaseUrl: string) {
     },
   }
   const aiTraining: TrainingDataStore = {
+    async listRestaurantIds() {
+      const restaurants = await prisma.restaurant.findMany({
+        where: { menus: { some: { isActive: true } } },
+        select: { restaurantId: true },
+        orderBy: { restaurantId: 'asc' },
+      })
+      return restaurants.map(row => row.restaurantId)
+    },
     async exportHistory({ restaurantId, from, to }) {
       const restaurant = await prisma.restaurant.findUnique({
         where: { restaurantId },

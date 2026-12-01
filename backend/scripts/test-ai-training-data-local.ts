@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { promisify } from 'node:util'
 import { createDatabase } from '../src/database.js'
 import { hashPassword } from '../src/auth.js'
 
@@ -18,15 +19,18 @@ const base = `http://127.0.0.1:${port}`
 const health = await fetch(`${base}/api/health`)
 assert.equal(health.status, 200)
 const { prisma } = createDatabase(databaseUrl)
-const from = '2026-09-01'
-const to = '2026-10-26'
+const verifyBatch = process.argv.includes('--verify-batch')
+const todayWib = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', dateStyle: 'short' }).format()
+const relativeDate = (days: number) => new Date(Date.parse(todayWib) + days * 86_400_000).toISOString().slice(0, 10)
+const from = verifyBatch ? relativeDate(-56) : '2026-09-01'
+const to = verifyBatch ? relativeDate(-1) : '2026-10-26'
 const day = (offset: number) => new Date(Date.parse(from) + offset * 86_400_000)
 const verifyDashboard = process.argv.includes('--verify-dashboard')
-const fixturePassword = verifyDashboard ? `Local!${randomUUID()}` : null
+const fixturePassword = verifyDashboard || verifyBatch ? `Local!${randomUUID()}` : null
 const passwordHash = fixturePassword ? await hashPassword(fixturePassword) : 'fixture-login-disabled'
 
 try {
-  const { owner, restaurant, other, active, records, listing } = await prisma.$transaction(async tx => {
+  const { owner, excluded, restaurant, other, active, records, listing } = await prisma.$transaction(async tx => {
     const accounts = await tx.user.findMany({
       where: { email: { startsWith: 'demo', endsWith: '@replate.test' } },
       select: { email: true },
@@ -38,6 +42,7 @@ try {
       data: { name: `Owner Demo ${number}`, email: `demo${number}@replate.test`, passwordHash, role: 'RestaurantOwner' },
     })
     const restaurantFields = { ownerId: owner.userId, address: 'Fixture pengujian lokal', phone: '080000000000', isOpen: false }
+    const excluded = verifyBatch ? await tx.restaurant.create({ data: { ...restaurantFields, name: 'Dapur Batch Tanpa Menu' } }) : null
     const restaurant = await tx.restaurant.create({ data: { ...restaurantFields, name: 'Dapur Demo 1' } })
     const other = await tx.restaurant.create({ data: { ...restaurantFields, name: 'Dapur Demo 2' } })
     const menuFields = { name: 'Menu uji AI', description: 'Data buatan untuk verifikasi SQL Server', normalPrice: 25000.50 }
@@ -67,7 +72,7 @@ try {
         pickupStart: new Date(`${from}T09:00:00Z`), pickupEnd: new Date(`${from}T10:00:00Z`), status: 'Closed',
       },
     })
-    return { owner, restaurant, other, active, records, listing }
+    return { owner, excluded, restaurant, other, active, records, listing }
   })
 
   const endpoint = (restaurantId: number, start = from, end = to) =>
@@ -109,6 +114,66 @@ try {
   await writeFile(resolve(directory, 'training-data.local.synthetic.json'), JSON.stringify({ ...payload, synthetic: true }, null, 2) + '\n', 'utf8')
   console.log(`API and Prisma verified: ${payload.menus.length} menu, ${payload.productionRecords.length} records, ${payload.surplusListings.length} listing.`)
   console.log('Saved the raw API response and a labeled synthetic fixture in ai-service/output. Isolated fixtures were retained in ReplateLocal.')
+
+  if (verifyBatch) {
+    assert.ok(excluded && fixturePassword)
+    const discovery = await fetch(base + '/api/ai/restaurants', { headers })
+    assert.equal(discovery.status, 200)
+    const { restaurants } = await discovery.json()
+    const eligible = new Set(restaurants.map((item: { restaurantId: number }) => item.restaurantId))
+    assert.ok(eligible.has(restaurant.restaurantId) && eligible.has(other.restaurantId))
+    assert.equal(eligible.has(excluded.restaurantId), false)
+    assert.equal((await fetch(base + '/api/ai/restaurants')).status, 401)
+
+    const aiDirectory = resolve('../ai-service')
+    const execute = promisify(execFile)
+    async function batch(includeExcluded = false) {
+      const ids = [restaurant.restaurantId, other.restaurantId, ...(includeExcluded ? [excluded!.restaurantId] : [])]
+      const args = ['-m', 'replate_ai', 'run-batch', '--synthetic', ...ids.flatMap(id => ['--restaurant-id', String(id)])]
+      const options = { cwd: aiDirectory, env: { ...process.env, PYTHONPATH: resolve(aiDirectory, 'src'),
+        AI_API_BASE_URL: base, AI_BATCH_HISTORY_DAYS: '112' }, encoding: 'utf8' as const }
+      const output = await execute(process.env.AI_TEST_PYTHON ?? 'python', args, options).catch(error => {
+        if (includeExcluded && error.code === 1) return { stdout: String(error.stdout), stderr: String(error.stderr) }
+        throw error
+      })
+      console.log(output.stderr.trim())
+      return JSON.parse(output.stdout)
+    }
+    const partial = await batch(true)
+    assert.equal(partial.target_date, relativeDate(1))
+    assert.equal(partial.history_to, to)
+    assert.deepEqual([partial.restaurants, partial.succeeded, partial.failed, partial.recommendations, partial.skipped], [3, 2, 1, 1, 1])
+    const latestBatches = await Promise.all([batch(), batch()])
+    for (const result of latestBatches) {
+      assert.deepEqual([result.restaurants, result.succeeded, result.failed, result.recommendations, result.skipped], [2, 2, 0, 1, 1])
+      assert.equal(result.synthetic, true)
+    }
+    const targetDate = partial.target_date
+    const rows = await prisma.productionRecommendation.findMany({
+      where: { menuId: active.menuId, targetDate: new Date(targetDate) },
+    })
+    assert.equal(rows.length, 1)
+    const row = rows[0]!
+    const latest = [...latestBatches, partial].map(result => new Date(result.generated_at).toISOString()).sort().at(-1)
+    assert.equal(row.generatedAt.toISOString(), latest)
+    assert.equal(await prisma.productionRecommendation.count({ where: { menuId: otherPayload.menus[0].menuId } }), 0)
+
+    const login = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: owner.email, password: fixturePassword }) })
+    assert.equal(login.status, 200)
+    const session = await login.json()
+    const ownerResult = await fetch(`${base}/api/owner/restaurants/${restaurant.restaurantId}/production-recommendations?date=${targetDate}`,
+      { headers: { Authorization: `Bearer ${session.token}` } })
+    assert.equal(ownerResult.status, 200)
+    const dashboard = await ownerResult.json()
+    assert.equal(dashboard.menus[0].recommendation.recommendedQuantity, row.recommendedQuantity)
+    const evidence = { synthetic: true, restaurantId: restaurant.restaurantId, otherRestaurantId: other.restaurantId,
+      excludedRestaurantId: excluded.restaurantId, targetDate, menuName: active.name, rowCount: rows.length,
+      recommendedQuantity: row.recommendedQuantity, generatedAt: latest, partialFailure: partial, overlappingRuns: latestBatches }
+    await writeFile(resolve(directory, 'batch-api.local.synthetic.json'), JSON.stringify(evidence, null, 2) + '\n', 'utf8')
+    await writeFile(resolve(directory, 'owner-batch.session.local.json'), JSON.stringify({ session, email: owner.email, password: fixturePassword }), 'utf8')
+    console.log(JSON.stringify(evidence, null, 2))
+  }
 
   if (process.argv.includes('--run-pipeline') || verifyDashboard) {
     const aiDirectory = resolve('../ai-service')
