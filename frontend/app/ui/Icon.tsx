@@ -21,6 +21,11 @@ const paths = {
   menu: 'M3 5h18M3 12h18M3 19h18', loading: 'M21 12a9 9 0 1 1-9-9',
   share: 'M18 8a3 3 0 1 0-3-3 3 3 0 0 0 3 3 M6 15a3 3 0 1 0-3-3 3 3 0 0 0 3 3 M18 22a3 3 0 1 0-3-3 3 3 0 0 0 3 3 M8.6 13.5l6.8 4 M15.4 6.5l-6.8 4',
   check: 'm4 12 5 5L20 6', clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 6v6l4 2',
+  wallet: 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12v3 M16 13.5h.01',
+  leaf: 'M5 19C5 9 11 4 20 4c0 9-5 15-15 15z M5 19l8-8',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v5m0-8h.01',
+  'arrow-right': 'M5 12h14m-6-6 6 6-6 6',
+  'arrow-up-right': 'M7 17 17 7M8 7h9v9',
 }
 export type IconName = keyof typeof paths
 export default function Icon({ name, size = 20 }: { name: IconName; size?: number }) {

@@ -5,7 +5,7 @@ import { mediaUrl } from '../../lib/menu-api'
 import Icon from '../ui/Icon'
 import Price from '../ui/Price'
 import FavoriteButton from '../ui/FavoriteButton'
-import { categories, categoryFor, wibDate, wibTime } from './marketplace/listings'
+import { categories, categoryFor, fallbackPhoto, wibDate, wibTime } from './marketplace/listings'
 import './listing-card.css'
 
 type ListingCardProps = {
@@ -22,13 +22,17 @@ export default function ListingCard({ listing, onAdd, addingId, now }: ListingCa
   const startDate = wibDate.format(start)
   const endDate = wibDate.format(end)
   const pickup = `${startDate === wibDate.format(now) ? 'Hari ini' : startDate}, ${wibTime.format(start)}–${endDate === startDate ? '' : endDate + ', '}${wibTime.format(end)} WIB`
+  const photo = photos[0] ? mediaUrl(photos[0]) : fallbackPhoto(listing.category)
 
   return (
     <article className="rp-listing-card">
-      <div className="rp-listing-card__photo">
-        <Image src={photos[0] ? mediaUrl(photos[0]) : '/menu/veggie.jpg'} alt={menuName}
-          fill unoptimized sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 640px" />
-      </div>
+      {photo
+        ? <div className="rp-listing-card__photo">
+          <Image src={photo} alt={menuName} fill unoptimized sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 640px" />
+        </div>
+        : <div className="rp-listing-card__photo rp-listing-card__photo--empty" role="img" aria-label={`${menuName}, belum ada foto`}>
+          <Icon name="utensils" size={32} />
+        </div>}
       <div className="rp-listing-card__body">
         <div className="rp-listing-card__favorite"><p className="rp-listing-card__category">{categories[categoryFor(listing.category)]}</p><FavoriteButton id={surplusListingId} /></div>
         <h3>{menuName}</h3>

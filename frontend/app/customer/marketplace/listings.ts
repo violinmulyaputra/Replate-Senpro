@@ -1,4 +1,4 @@
-import { customerRequest, readCart, saveCart, type MarketplaceListing } from '../../../lib/customer-api'
+import { publicRequest, readCart, saveCart, type MarketplaceListing } from '../../../lib/customer-api'
 
 export const wibDate = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta',
@@ -17,6 +17,16 @@ export function categoryFor(value: string): Exclude<Category, 'All'> {
   return 'Meals'
 }
 
+/** Local category photo for listings that have no uploaded photo (shared with the landing page). */
+// Foto cadangan hanya untuk kategori yang punya foto yang sesuai. Minuman dan lainnya tidak diberi
+// foto makanan lain supaya kartu tidak menampilkan isi yang salah.
+export function fallbackPhoto(category: string): string | null {
+  if (/bakery|pastry|roti|kue kering|croissant/i.test(category)) return '/landing/pastry.jpg'
+  if (/dessert|cake|kue|manis/i.test(category)) return '/landing/cake.jpg'
+  if (categoryFor(category) === 'Meals') return '/landing/rice-bowl.jpg'
+  return null
+}
+
 export function endingToday(listings: MarketplaceListing[], now: number) {
   const today = wibDate.format(now)
   return listings.filter(item => {
@@ -25,11 +35,11 @@ export function endingToday(listings: MarketplaceListing[], now: number) {
   }).sort((a, b) => Date.parse(a.pickupEnd) - Date.parse(b.pickupEnd)).slice(0, 2)
 }
 
-export async function addListing(item: MarketplaceListing, token: string) {
+export async function addListing(item: MarketplaceListing) {
   const firstId = readCart()[0]?.surplusListingId
-  const fresh = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${item.surplusListingId}`, token)
+  const fresh = await publicRequest<MarketplaceListing>(`/api/marketplace/listings/${item.surplusListingId}`)
   if (firstId !== undefined && firstId !== fresh.surplusListingId) {
-    const existing = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${firstId}`, token)
+    const existing = await publicRequest<MarketplaceListing>(`/api/marketplace/listings/${firstId}`)
     if (existing.restaurant.restaurantId !== fresh.restaurant.restaurantId) {
       throw new Error('Keranjang hanya dapat berisi makanan dari satu restoran. Selesaikan atau kosongkan keranjang terlebih dahulu.')
     }

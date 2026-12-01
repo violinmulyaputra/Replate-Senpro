@@ -4,7 +4,7 @@
    .cs-header         page title block: .cs-back link, h1, .cs-lead
    .cs-card           white surface card; .cs-card--dark for ink panels
    .cs-grid-2         two-column main/aside layout on desktop, stacked on mobile */
-.customer-app { min-height: 100vh; background: var(--rp-background); color: var(--rp-ink); font-family: var(--rp-font); padding-bottom: 48px; }
+.customer-app { min-height: 100vh; background: var(--rp-background); color: var(--rp-ink); font-family: var(--font-manrope), var(--rp-font); padding-bottom: 48px; }
 .cs-page { width: min(1312px, calc(100% - 48px)); margin: 0 auto; padding-top: 32px; display: grid; gap: 32px; }
 .cs-header { display: grid; gap: 8px; }
 .cs-header h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }

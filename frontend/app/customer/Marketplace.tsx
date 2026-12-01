@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { customerRequest, customerToken, readCart, type MarketplaceListing } from '../../lib/customer-api'
-import { readSession } from '../../lib/session'
+import { customerToken, publicRequest, readCart, type MarketplaceListing } from '../../lib/customer-api'
+import { loginUrl } from '../../lib/return-url.mjs'
 import Icon from '../ui/Icon'
 import StateBlock from '../ui/StateBlock'
 import Select from '../ui/Select'
@@ -16,7 +16,6 @@ const countCart = () => readCart().reduce((sum, item) => sum + item.quantity, 0)
 export default function Marketplace() {
   const router = useRouter()
   const [token, setToken] = useState<string | null>(null)
-  const [name, setName] = useState('')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<Category>('All')
   const [location, setLocation] = useState('')
@@ -32,21 +31,18 @@ export default function Marketplace() {
   const [now, setNow] = useState(0)
   const query = search.trim()
 
+  // Guests may browse; login is only required when adding to the cart.
   useEffect(() => {
     void (async () => {
-      const value = customerToken()
-      if (!value) { router.replace('/login/'); return }
-      setToken(value)
-      setName(readSession()?.name.trim().split(/\s+/)[0] ?? '')
+      setToken(customerToken())
       setCartCount(countCart())
     })()
-  }, [router])
+  }, [])
 
   useEffect(() => {
-    if (!token) return
     let cancelled = false
     const timer = window.setTimeout(() => {
-      customerRequest<MarketplaceListing[]>(`/api/marketplace/listings${query ? `?q=${encodeURIComponent(query)}` : ''}`, token)
+      publicRequest<MarketplaceListing[]>(`/api/marketplace/listings${query ? `?q=${encodeURIComponent(query)}` : ''}`)
         .then(items => {
           if (cancelled) return
           setListings(items)
@@ -58,7 +54,7 @@ export default function Marketplace() {
         .finally(() => { if (!cancelled) setLoading(false) })
     }, query ? 200 : 0)
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [query, retry, token])
+  }, [query, retry])
 
   function changeSearch(value: string) {
     if (value.trim() !== query) {
@@ -75,13 +71,14 @@ export default function Marketplace() {
   }
 
   async function handleAdd(item: MarketplaceListing) {
-    if (!token || addPending.current) return
+    if (!token) { router.push(loginUrl('/customer/')); return }
+    if (addPending.current) return
     addPending.current = true
     setAddingId(item.surplusListingId)
     setAdded(null)
     setCartError('')
     try {
-      await addListing(item, token)
+      await addListing(item)
       setAdded(item)
     } catch (cause) {
       setCartError(cause instanceof Error ? cause.message : 'Makanan belum dapat ditambahkan.')
@@ -106,28 +103,32 @@ export default function Marketplace() {
     <div className="customer-app rp-market">
       <CustomerNav cartCount={cartCount} />
       <main className="cs-page rp-market__page">
-        <header className="cs-header">
-          <h1>Selamat datang, {name || 'Pahlawan Pangan'}</h1>
-          <p className="cs-lead">Temukan makanan surplus hari ini. Ambil sendiri, nikmati setiap porsinya.</p>
-        </header>
-        <div className="rp-market__filters">
-          <label className="rp-market__field">
-            <Icon name="search" />
-            <input type="search" aria-label="Cari makanan atau restoran" placeholder="Cari makanan lezat atau restoran…"
-              value={search} onChange={event => changeSearch(event.target.value)} />
-          </label>
-          <div className="rp-market__categories" role="group" aria-label="Kategori makanan">
-            {(Object.keys(categories) as Category[]).map(key => (
-              <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}>{categories[key]}</button>
-            ))}
+        <section className="rp-market__hero" aria-labelledby="market-title">
+          <header className="cs-header">
+            <h1 id="market-title">Makanan surplus tersedia</h1>
+            <p className="cs-lead">{token
+              ? 'Pilih, pesan, lalu ambil sendiri sesuai jam pickup.'
+              : 'Lihat dulu tanpa akun. Masuk saat ingin memesan.'}</p>
+          </header>
+          <div className="rp-market__filters">
+            <label className="rp-market__field">
+              <Icon name="search" />
+              <input type="search" aria-label="Cari makanan atau restoran" placeholder="Cari makanan atau restoran"
+                value={search} onChange={event => changeSearch(event.target.value)} />
+            </label>
+            <div className="rp-market__categories" role="group" aria-label="Kategori makanan">
+              {(Object.keys(categories) as Category[]).map(key => (
+                <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}>{categories[key]}</button>
+              ))}
+            </div>
+            <div className="rp-market__location">
+              <Select label="Lokasi restoran" hideLabel value={location} onChange={setLocation}
+                options={[{ value: '', label: 'Semua lokasi' }, ...locations.map(address => ({ value: address, label: address }))]}
+                icon={<Icon name="store" size={16} />} />
+              <button type="button" className="rp-market__reset" onClick={resetFilters}>Reset filter</button>
+            </div>
           </div>
-          <div className="rp-market__location">
-            <Select label="Lokasi restoran" hideLabel value={location} onChange={setLocation}
-              options={[{ value: '', label: 'Semua lokasi' }, ...locations.map(address => ({ value: address, label: address }))]}
-              icon={<span aria-hidden="true">⌖</span>} />
-            <button type="button" className="rp-market__reset" onClick={resetFilters}>Reset filter</button>
-          </div>
-        </div>
+        </section>
         {cartError && <StateBlock variant="error" title={cartError} />}
         {added && <StateBlock variant="success" title="1 porsi ditambahkan ke keranjang." text={`${added.menuName} • ${added.restaurant.name}`} />}
         {loading ? <StateBlock variant="loading" title="Mencari makanan surplus…" /> :
@@ -141,13 +142,18 @@ export default function Marketplace() {
           !available.length ? <StateBlock variant="empty" title="Belum ada makanan tersedia" text="Coba ubah pencarian atau cek lagi nanti." action={
             <button className="rp-btn rp-btn--primary rp-btn--block" onClick={resetFilters}>Reset filter</button>
           } /> : <>
-            {featured.length > 0 && <section className="cs-card cs-card--dark rp-market__ending">
-              <h2>Segera Berakhir</h2>
-              <p>Pickup terdekat berakhir pukul {wibTime.format(new Date(featured[0].pickupEnd))} WIB. Pastikan sempat mengambilnya.</p>
+            {featured.length > 0 && <section className="rp-market__results rp-market__ending" aria-labelledby="ending-title">
+              <div className="rp-market__results-head">
+                <h2 id="ending-title">Segera berakhir</h2>
+                <p className="rp-market__deadline"><Icon name="clock" size={16} />Pickup terdekat berakhir {wibTime.format(new Date(featured[0].pickupEnd))} WIB</p>
+              </div>
               <div className="rp-market__grid">{featured.map(card)}</div>
             </section>}
             {remaining.length > 0 && <section className="rp-market__results">
-              <h2>{filtered ? 'Hasil pencarian' : 'Tersedia di Sekitarmu'}</h2>
+              <div className="rp-market__results-head">
+                <h2>{filtered ? 'Hasil pencarian' : 'Semua listing'}</h2>
+                <span>{remaining.length} listing</span>
+              </div>
               <div className="rp-market__grid">{remaining.map(card)}</div>
             </section>}
           </>}
