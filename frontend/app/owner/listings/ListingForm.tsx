@@ -164,7 +164,9 @@ export default function ListingForm() {
     }
     if (quantity < sold || quantity > maxQuantity) {
       setInvalid('quantity'); document.getElementById('listing-quantity')?.focus()
-      setError(`Jumlah harus di antara ${sold} dan ${maxQuantity} porsi berdasarkan stok produksi.`)
+      setError(quantity > maxQuantity
+        ? `Jumlah melebihi surplus yang tersedia. Maksimal ${maxQuantity} porsi dari catatan produksi ini.`
+        : `Jumlah tidak boleh kurang dari ${Math.max(1, sold)} porsi${sold > 0 ? ' karena sudah dipesan' : ''}.`)
       return
     }
     if (!form.reportValidity()) return
