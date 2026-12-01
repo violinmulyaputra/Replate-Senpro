@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createDatabase } from '../src/database.js'
+import { hashPassword } from '../src/auth.js'
 
 const databaseUrl = process.env.DATABASE_URL
 const apiKey = process.env.AI_TRAINING_API_KEY
@@ -17,19 +18,28 @@ const base = `http://127.0.0.1:${port}`
 const health = await fetch(`${base}/api/health`)
 assert.equal(health.status, 200)
 const { prisma } = createDatabase(databaseUrl)
-const run = randomUUID()
 const from = '2026-09-01'
 const to = '2026-10-26'
 const day = (offset: number) => new Date(Date.parse(from) + offset * 86_400_000)
+const verifyDashboard = process.argv.includes('--verify-dashboard')
+const fixturePassword = verifyDashboard ? `Local!${randomUUID()}` : null
+const passwordHash = fixturePassword ? await hashPassword(fixturePassword) : 'fixture-login-disabled'
 
 try {
-  const { restaurant, other, active, records, listing } = await prisma.$transaction(async tx => {
+  const { owner, restaurant, other, active, records, listing } = await prisma.$transaction(async tx => {
+    const accounts = await tx.user.findMany({
+      where: { email: { startsWith: 'demo', endsWith: '@replate.test' } },
+      select: { email: true },
+    })
+    const used = new Set(accounts.map(account => account.email.toLowerCase()))
+    let number = 1
+    while (used.has(`demo${number}@replate.test`)) number++
     const owner = await tx.user.create({
-      data: { name: 'AI Local Test', email: `ai-local-${run}@replate.test`, passwordHash: 'fixture-login-disabled', role: 'RestaurantOwner' },
+      data: { name: `Owner Demo ${number}`, email: `demo${number}@replate.test`, passwordHash, role: 'RestaurantOwner' },
     })
     const restaurantFields = { ownerId: owner.userId, address: 'Fixture pengujian lokal', phone: '080000000000', isOpen: false }
-    const restaurant = await tx.restaurant.create({ data: { ...restaurantFields, name: `AI fixture ${run}` } })
-    const other = await tx.restaurant.create({ data: { ...restaurantFields, name: `AI isolation fixture ${run}` } })
+    const restaurant = await tx.restaurant.create({ data: { ...restaurantFields, name: 'Dapur Demo 1' } })
+    const other = await tx.restaurant.create({ data: { ...restaurantFields, name: 'Dapur Demo 2' } })
     const menuFields = { name: 'Menu uji AI', description: 'Data buatan untuk verifikasi SQL Server', normalPrice: 25000.50 }
     const active = await tx.menu.create({ data: { ...menuFields, restaurantId: restaurant.restaurantId } })
     const inactive = await tx.menu.create({ data: { ...menuFields, restaurantId: restaurant.restaurantId, isActive: false } })
@@ -57,7 +67,7 @@ try {
         pickupStart: new Date(`${from}T09:00:00Z`), pickupEnd: new Date(`${from}T10:00:00Z`), status: 'Closed',
       },
     })
-    return { restaurant, other, active, records, listing }
+    return { owner, restaurant, other, active, records, listing }
   })
 
   const endpoint = (restaurantId: number, start = from, end = to) =>
@@ -100,7 +110,7 @@ try {
   console.log(`API and Prisma verified: ${payload.menus.length} menu, ${payload.productionRecords.length} records, ${payload.surplusListings.length} listing.`)
   console.log('Saved the raw API response and a labeled synthetic fixture in ai-service/output. Isolated fixtures were retained in ReplateLocal.')
 
-  if (process.argv.includes('--run-pipeline')) {
+  if (process.argv.includes('--run-pipeline') || verifyDashboard) {
     const aiDirectory = resolve('../ai-service')
     const targetDate = '2026-10-27'
     const originalAt = '2026-10-26T19:00:00.001Z'
@@ -143,6 +153,52 @@ try {
     }
     await writeFile(resolve(directory, 'pipeline-api.local.synthetic.json'), JSON.stringify(evidence, null, 2) + '\n', 'utf8')
     console.log(JSON.stringify(evidence, null, 2))
+
+    if (fixturePassword) {
+      const outsider = await prisma.user.create({
+        data: { name: 'Owner Uji AI', email: `uji${owner.userId}@replate.test`, passwordHash, role: 'RestaurantOwner' },
+      })
+      async function login(email: string) {
+        const response = await fetch(`${base}/api/auth/login`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password: fixturePassword }),
+        })
+        assert.equal(response.status, 200)
+        return response.json()
+      }
+      const ownerSession = await login(owner.email)
+      const outsiderSession = await login(outsider.email)
+      const ownerPath = (id: number, date: string) =>
+        `${base}/api/owner/restaurants/${id}/production-recommendations?date=${date}`
+      const ownerHeaders = { Authorization: `Bearer ${ownerSession.token}` }
+      assert.equal((await fetch(ownerPath(restaurant.restaurantId, targetDate))).status, 401)
+      assert.equal((await fetch(ownerPath(restaurant.restaurantId, targetDate), {
+        headers: { Authorization: `Bearer ${outsiderSession.token}` },
+      })).status, 404)
+      const visible = await fetch(ownerPath(restaurant.restaurantId, targetDate), { headers: ownerHeaders })
+      assert.equal(visible.status, 200)
+      assert.deepEqual(await visible.json(), {
+        targetDate, menus: [{
+          menuId: active.menuId, menuName: active.name,
+          recommendation: { predictedDemand: latest.predictedDemand.toNumber(), recommendedQuantity: latest.recommendedQuantity,
+            insight: latest.insight, modelVersion: latest.modelVersion, generatedAt: latest.generatedAt.toISOString() },
+        }],
+      })
+      const empty = await fetch(ownerPath(other.restaurantId, targetDate), { headers: ownerHeaders })
+      assert.equal(empty.status, 200)
+      assert.deepEqual(await empty.json(), {
+        targetDate, menus: [{ menuId: otherPayload.menus[0].menuId, menuName: otherPayload.menus[0].name, recommendation: null }],
+      })
+      await writeFile(resolve(directory, 'owner-dashboard.local.synthetic.json'), JSON.stringify({
+        ...evidence, menuName: active.name, otherRestaurantId: other.restaurantId,
+        unauthenticatedStatus: 401, unrelatedOwnerStatus: 404, insufficientHistoryRecommendation: null,
+      }, null, 2) + '\n', 'utf8')
+      // Kept separate from evidence and ignored by Git.
+      await writeFile(resolve(directory, 'owner-dashboard.session.local.json'), JSON.stringify({
+        session: ownerSession, email: owner.email, password: fixturePassword,
+      }), 'utf8')
+      console.log('Owner dashboard API verified against Prisma. Browser session saved locally.')
+    }
   }
 } finally {
   await prisma.$disconnect()

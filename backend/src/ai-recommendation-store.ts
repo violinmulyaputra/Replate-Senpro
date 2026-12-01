@@ -1,8 +1,34 @@
 import type { RecommendationStore } from './ai-recommendations.js'
+import type { OwnerRecommendationStore } from './owner-recommendations.js'
 import { Prisma, type PrismaClient } from './generated/prisma/client.js'
 
-export function createRecommendationStore(prisma: PrismaClient): RecommendationStore {
+export function createRecommendationStore(prisma: PrismaClient): RecommendationStore & OwnerRecommendationStore {
   return {
+    async readForOwner(ownerId, restaurantId, targetDate) {
+      const restaurant = await prisma.restaurant.findFirst({
+        where: { restaurantId, ownerId },
+        select: {
+          menus: {
+            where: { isActive: true },
+            orderBy: [{ name: 'asc' }, { menuId: 'asc' }],
+            select: {
+              menuId: true, name: true,
+              productionRecommendations: {
+                where: { targetDate: new Date(targetDate) },
+                select: { predictedDemand: true, recommendedQuantity: true, insight: true, modelVersion: true, generatedAt: true },
+              },
+            },
+          },
+        },
+      })
+      return restaurant?.menus.map(({ menuId, name, productionRecommendations: [row] }) => ({
+        menuId,
+        menuName: name,
+        recommendation: row ? {
+          ...row, predictedDemand: row.predictedDemand.toNumber(), generatedAt: row.generatedAt.toISOString(),
+        } : null,
+      })) ?? null
+    },
     async saveRun(run) {
       const ownership = [...run.recommendations, ...run.skipped]
       if (ownership.length === 0) return 'saved'

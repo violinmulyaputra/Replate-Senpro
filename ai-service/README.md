@@ -5,7 +5,7 @@ dan menghasilkan rekomendasi jumlah produksi yang kompatibel dengan model Prisma
 Mengikuti dokumen AI tim (scope, dataset schema, integration architecture — `AI/*.md` di commit `0c5e532`).
 
 > **Status:** CLI Python bisa mengambil histori dan menyimpan rekomendasi
-> langsung melalui backend Express. Dashboard dan penjadwalan masih direncanakan.
+> langsung melalui backend Express. Owner dapat melihat hasil di dashboard.
 > Angka evaluasi berasal dari data uji dan belum mengukur performa penjualan nyata.
 > AI Food Safety Classifier **tidak** termasuk.
 
@@ -333,15 +333,46 @@ Runner juga memeriksa urutan A → B → retry A, pengiriman dengan timestamp sa
 dan isi berbeda, penolakan presisi submilidetik, serta dua request serentak
 dengan selisih satu milidetik untuk tanggal yang belum memiliki rekomendasi.
 
-### Pekerjaan backend lanjutan
+### Dashboard owner
 
-Endpoint baca untuk dashboard owner, mis. `GET /api/restaurants/:id/production-recommendations?date=YYYY-MM-DD`,
-dengan cek kepemilikan seperti endpoint production history yang sudah ada.
+`GET /api/owner/restaurants/:restaurantId/production-recommendations?date=YYYY-MM-DD`
+memakai JWT owner dan mengembalikan `404` untuk restoran yang bukan miliknya.
+Respons berisi `targetDate` dan array `menus`. Setiap menu aktif memiliki
+`menuId`, `menuName`, dan `recommendation` yang berisi perkiraan permintaan,
+jumlah produksi, penjelasan, versi model, dan waktu pembuatan. Nilainya
+`null` jika tidak ada baris untuk tanggal itu. Key internal AI hanya dipakai
+oleh pipeline.
 
-### Kebutuhan frontend (dashboard owner)
+Dashboard `/owner/` menampilkan hasil untuk restoran dan tanggal yang dipilih,
+dengan default besok WIB. Tanggal yang sudah berlalu ditandai sebagai arsip.
+Jika menu tidak punya hasil, UI menyatakan rekomendasi belum tersedia dan
+menyebut histori kurang sebagai kemungkinan. Database hanya menyimpan
+rekomendasi yang dihasilkan, sehingga ketiadaan baris tidak membuktikan
+pipeline sudah berjalan dan melewati menu tersebut.
 
-Tampilkan per menu: `predictedDemand`, `recommendedQuantity`, `insight`, `modelVersion`, `generatedAt`,
-dengan label "rekomendasi, bukan keharusan". Menu tanpa baris untuk `targetDate` → tampilkan "Data belum cukup".
+Untuk membuat data demo sintetis, jalankan backend lokal dan runner berikut
+dari folder `backend/` seperti pada verifikasi sebelumnya:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --verify-dashboard
+```
+
+Runner memanggil `run-api` dan memeriksa rekomendasi melalui Prisma dan API
+owner. Bukti tanpa kredensial ada di `ai-service/output/owner-dashboard.local.synthetic.json`.
+Untuk cek browser, masuk dengan akun fixture di
+`ai-service/output/owner-dashboard.session.local.json` atau akun owner dengan
+rekomendasi sendiri. Email fixture baru memakai nomor yang masih tersedia,
+mulai dari `demo1@replate.test`. Pada `/owner/`, pilih **Dapur Demo 1** dan tanggal target
+`2026-10-27` untuk fixture baru. Periksa jumlah porsi dan label arsip, lalu ganti
+ke tanggal yang belum memiliki rekomendasi. Pilih **Dapur Demo 2** untuk melihat
+status histori belum cukup. File sesi
+lokal berisi kredensial dan diabaikan Git.
+
+Verifikasi lokal pada build produksi di Edge (390 px) menampilkan rekomendasi
+24 porsi dari SQL Server dan label arsip. Pengujian juga mencakup loading,
+tanggal kosong, perpindahan restoran, serta error dan coba lagi. API
+mengembalikan `401` tanpa JWT dan `404` untuk owner lain.
 
 ### Azure Functions (rencana, belum di-deploy)
 

@@ -1,10 +1,11 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { clearSession, readSession, type Session } from '../lib/session'
+import OwnerRecommendations from './owner/OwnerRecommendations'
+import MenuShell from './owner/menu/MenuShell'
 
 export default function RoleHome({ role }: { role: Session['role'] }) {
   const router = useRouter()
@@ -17,6 +18,26 @@ export default function RoleHome({ role }: { role: Session['role'] }) {
       router.replace(current.role === 'Customer' ? '/customer/' : '/owner/')
     else queueMicrotask(() => setSession(current))
   }, [role, router])
+
+  function logout() {
+    clearSession()
+    router.push('/login/')
+  }
+
+  if (role === 'RestaurantOwner') {
+    return (
+      <MenuShell restaurant="" active="dashboard">
+        <header className="menu-header">
+          <div>
+            <small>Dashboard Owner</small>
+            <h1>{session ? `Halo, ${session.name}` : 'Memuat...'}</h1>
+          </div>
+          {session && <button type="button" className="menu-secondary owner-dashboard-logout" onClick={logout}>Keluar Akun</button>}
+        </header>
+        {session && <div className="owner-dashboard-content"><OwnerRecommendations token={session.token} /></div>}
+      </MenuShell>
+    )
+  }
 
   return (
     <main className="auth-page">
@@ -33,29 +54,10 @@ export default function RoleHome({ role }: { role: Session['role'] }) {
         <h1>{session ? `Halo, ${session.name}` : 'Memuat...'}</h1>
         {session && (
           <>
-            <p>
-              {role === 'Customer'
-                ? 'Akun customer Anda sudah aktif.'
-                : 'Siapkan profil restoran, lalu kelola menu dan produksi.'}
-            </p>
-            {role === 'RestaurantOwner' && (
-              <nav
-                className="auth-owner-links"
-                aria-label="Akses pemilik restoran"
-              >
-                <Link href="/owner/settings/">
-                  Buat / Atur Profil Restoran →
-                </Link>
-                <Link href="/owner/menu/">Menu & Produksi →</Link>
-                <Link href="/owner/orders/">Pesanan & Pickup →</Link>
-              </nav>
-            )}
+            <p>Akun customer Anda sudah aktif.</p>
             <button
               className="auth-submit"
-              onClick={() => {
-                clearSession()
-                router.push('/login/')
-              }}
+              onClick={logout}
             >
               Keluar Akun
             </button>

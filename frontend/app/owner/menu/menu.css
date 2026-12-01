@@ -116,6 +116,17 @@
   min-width: 0;
 }
 
+.owner-dashboard-content {
+  max-width: 1120px;
+  padding: 0 24px;
+}
+.owner-dashboard-logout { display: none; }
+
+@media (max-width: 760px) {
+  .owner-dashboard-logout { display: inline-flex; }
+  .owner-dashboard-content { padding: 0 16px; }
+}
+
 @media (max-width: 760px) {
   .menu-layout { display: block; }
   .menu-sidebar { width: auto; min-height: 0; position: relative; }
@@ -734,6 +745,7 @@
   .menu-bottom {
     display: none;
   }
+  .menu-layout--dashboard .menu-sidebar nav { display: flex; }
   .menu-header {
     align-items: flex-start;
   }

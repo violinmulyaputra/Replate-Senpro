@@ -76,7 +76,9 @@ yang sudah tersimpan.
 4. AI Service membersihkan data, membentuk fitur, melatih model Scikit-Learn, dan membuat rekomendasi.
 5. AI Service mengirim hasil ke Backend API (`POST /api/ai/recommendations`).
 6. Backend API menyimpan hasil ke `PRODUCTION_RECOMMENDATION`.
-7. Restaurant Owner melihat rekomendasi di dashboard, yang membaca dari tabel tersebut.
+7. Dashboard owner mengambil rekomendasi per tanggal melalui
+   `GET /api/owner/restaurants/:restaurantId/production-recommendations?date=YYYY-MM-DD`.
+   Express memeriksa JWT dan kepemilikan restoran sebelum membaca data melalui Prisma.
 
 ## 9. AI Development Flow
 

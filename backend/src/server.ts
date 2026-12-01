@@ -7,6 +7,7 @@ import path from 'node:path'
 
 const config = loadConfig()
 const { prisma, users, passwordResets, restaurants, menus, listings, marketplace, aiTraining } = createDatabase(config.databaseUrl)
+const recommendationStore = createRecommendationStore(prisma)
 const app = createApp({
   users,
   passwordResets,
@@ -16,10 +17,11 @@ const app = createApp({
   menuUploadDir: path.resolve(config.menuUploadDir),
   listings,
   marketplace,
+  ownerRecommendations: recommendationStore,
   ...(config.aiTrainingApiKey ? {
     aiTraining: { store: aiTraining, apiKey: config.aiTrainingApiKey },
     aiRecommendations: {
-      store: createRecommendationStore(prisma),
+      store: recommendationStore,
       apiKey: config.aiTrainingApiKey,
       allowSynthetic: /^sqlserver:\/\/(localhost|127\.0\.0\.1):14339;database=ReplateLocal;/i.test(config.databaseUrl),
     },

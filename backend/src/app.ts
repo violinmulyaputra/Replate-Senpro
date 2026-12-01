@@ -11,6 +11,7 @@ import { addMarketplaceRoutes, type MarketplaceStore } from './marketplace.js'
 import { addTrainingDataRoute, type TrainingDataStore } from './ai-training-data.js'
 import { addRecommendationRoute, type RecommendationStore } from './ai-recommendations.js'
 import { requireAiService } from './ai-service-auth.js'
+import { addOwnerRecommendationRoute, type OwnerRecommendationStore } from './owner-recommendations.js'
 import {
   createToken,
   hashPassword,
@@ -60,6 +61,7 @@ type Dependencies = {
   marketplace?: MarketplaceStore
   aiTraining?: { store: TrainingDataStore; apiKey: string }
   aiRecommendations?: { store: RecommendationStore; apiKey: string; allowSynthetic: boolean }
+  ownerRecommendations?: OwnerRecommendationStore
 }
 
 const registerSchema = z.object({
@@ -102,7 +104,7 @@ function authResponse(user: User, jwtConfig: JwtConfig) {
   }
 }
 
-export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, menus, menuUploadDir, listings, marketplace, aiTraining, aiRecommendations }: Dependencies) {
+export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, menus, menuUploadDir, listings, marketplace, aiTraining, aiRecommendations, ownerRecommendations }: Dependencies) {
   if (Buffer.byteLength(jwtConfig.secret, 'utf8') < 32) throw new Error('JWT_SECRET must contain at least 32 bytes.')
   if (!jwtConfig.issuer || !jwtConfig.audience || jwtConfig.expiresMinutes < 1 || jwtConfig.expiresMinutes > 1440) {
     throw new Error('JWT issuer, audience, or expiry configuration is invalid.')
@@ -233,6 +235,7 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
   if (listings) addListingRoutes(app, listings, requireRole('RestaurantOwner'))
   if (marketplace) addMarketplaceRoutes(app, marketplace, requireRole('Customer'), requireRole('RestaurantOwner'))
   if (aiTraining) addTrainingDataRoute(app, aiTraining.store, requireAiService(aiTraining.apiKey))
+  if (ownerRecommendations) addOwnerRecommendationRoute(app, ownerRecommendations, requireRole('RestaurantOwner'))
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
     if (/^\/api\/ai\/recommendations\/?$/i.test(_request.path) && typeof error === 'object' && error !== null &&
