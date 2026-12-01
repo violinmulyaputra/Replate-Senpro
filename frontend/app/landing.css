@@ -135,10 +135,9 @@
   font-size: 17px;
   line-height: 1.6;
 }
-.hero-note-text {
-  color: var(--rp-primary-700);
-  font-size: 13px;
-  font-weight: 500;
+/* Judul dan lead di atas, tombol di dasar kartu (efek justify-between). */
+.hero-copy > .lp-btn {
+  margin-top: auto;
 }
 .hero-photo {
   position: relative;
@@ -238,6 +237,12 @@
   display: grid;
   gap: 12px;
   padding: 26px 24px;
+  transform-origin: top left;
+  transition: scale 0.5s var(--lp-ease);
+}
+/* Hover: teks membesar dari pojok kiri atas, foto membesar dari pojok kanan bawah. */
+.category-tile:hover .category-copy {
+  scale: 1.06;
 }
 .category-copy strong {
   font-size: 32px;
@@ -256,6 +261,7 @@
   height: 170px;
   border-radius: 50%;
   object-fit: cover;
+  transform-origin: bottom right;
   transition:
     scale 0.5s var(--lp-ease),
     rotate 0.5s var(--lp-ease);
@@ -266,7 +272,7 @@
   height: 260px;
 }
 .category-tile:hover .category-photo {
-  scale: 1.02;
+  scale: 1.1;
 }
 .category-arrow {
   position: absolute;
@@ -703,6 +709,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lp-btn,
+  .category-copy,
   .category-photo,
   .category-arrow,
   .offer-card,
@@ -715,6 +722,7 @@
   .category-tile:hover .category-arrow {
     translate: none;
   }
+  .category-tile:hover .category-copy,
   .category-tile:hover .category-photo,
   .offer-card:hover .offer-photo img {
     scale: none;

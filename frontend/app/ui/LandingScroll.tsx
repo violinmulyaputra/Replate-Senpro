@@ -75,6 +75,8 @@ function animateCategoryPhotos(): void {
     duration: 1,
     ease: EASE,
     stagger: STAGGER,
+    // Hapus gaya inline setelah selesai supaya efek hover CSS (scale) tidak tertimpa.
+    clearProps: 'transform,scale,rotate,translate',
     scrollTrigger: { trigger: '.category-grid', start: REVEAL_START, once: true },
   })
 }

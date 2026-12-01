@@ -102,9 +102,6 @@ function Hero(): React.JSX.Element {
           <Link className="lp-btn lp-btn--green" href="/customer/" data-hero-item>
             Lihat makanan tersedia
           </Link>
-          <small className="hero-note-text" data-hero-item>
-            Pickup di restoran, tanpa antar
-          </small>
         </div>
         <div className="hero-photo" data-hero-photo>
           <Image
@@ -262,7 +259,7 @@ function RestaurantBanner(): React.JSX.Element {
             <li>Terbitkan listing dengan harga dan jam pickup</li>
             <li>Verifikasi pesanan lewat kode</li>
           </ul>
-          <Link className="lp-btn lp-btn--accent" href="/register/">
+          <Link className="lp-btn lp-btn--accent" href="/register/?role=owner">
             Daftar sebagai mitra
           </Link>
         </div>

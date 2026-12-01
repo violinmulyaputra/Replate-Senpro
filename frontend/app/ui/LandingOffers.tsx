@@ -107,7 +107,7 @@ function OffersFallback({ failed, onRetry }: { failed: boolean; onRetry: () => v
               Muat ulang
             </button>
           )}
-          <Link className="offers-empty-link" href="/register/">
+          <Link className="offers-empty-link" href="/register/?role=owner">
             Punya restoran? Jual surplusmu
           </Link>
         </div>
