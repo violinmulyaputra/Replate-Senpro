@@ -4,8 +4,8 @@ Pipeline Python untuk **AI Production Recommendation**: memprediksi permintaan p
 dan menghasilkan rekomendasi jumlah produksi yang kompatibel dengan model Prisma `ProductionRecommendation`.
 Mengikuti dokumen AI tim (scope, dataset schema, integration architecture — `AI/*.md` di commit `0c5e532`).
 
-> **Status:** pipeline Python dan ekspor histori dari backend Express tersedia.
-> Penyimpanan rekomendasi, dashboard, dan penjadwalan masih direncanakan.
+> **Status:** pipeline Python, ekspor histori, dan penyimpanan rekomendasi melalui
+> backend Express tersedia. Dashboard dan penjadwalan masih direncanakan.
 > Angka evaluasi berasal dari data uji dan belum mengukur performa penjualan nyata.
 > AI Food Safety Classifier **tidak** termasuk.
 
@@ -202,7 +202,19 @@ membandingkan baseline dan Ridge pada 28 catatan uji kronologis. Fixture sengaja
 dibuat untuk membuktikan alur SQL Server → Express → Python, sehingga metriknya
 tidak digunakan untuk memilih model produksi.
 
-### Output yang direncanakan: `POST /api/ai/recommendations`
+### Simpan output: `POST /api/ai/recommendations`
+
+Kirim JSON utuh dari CLI `recommend` dengan `Content-Type: application/json`
+dan header `x-api-key` yang sama dengan endpoint ekspor. Batas request 256 KB,
+dengan maksimum 1.000 item per array `recommendations` dan `skipped`.
+Backend memvalidasi metadata per item, menolak menu duplikat dalam satu run,
+dan mencocokkan setiap pasangan menu/restoran melalui database.
+
+Kontrak `generatedAt` memakai ISO 8601 dengan zona waktu dan maksimal tiga
+digit pecahan detik. CLI mengeluarkan UTC dengan tiga digit dan memotong
+mikrodetik ke milidetik tanpa pembulatan. Backend menolak payload dengan
+presisi lebih tinggi (`400`). Dua run pada milidetik yang sama dianggap
+setara, sehingga baris yang lebih dulu tersimpan dipertahankan.
 
 ```json
 {
@@ -230,13 +242,49 @@ Pemetaan ke Prisma `ProductionRecommendation` (tanpa perubahan schema):
 | `generatedAt` | `GeneratedAt` DateTimeOffset | ISO-8601 dengan offset |
 | `restaurantId` | — | hanya untuk cek kepemilikan, tidak disimpan |
 
-Backend melakukan **upsert** pada `@@unique([menuId, targetDate])` agar pemanggilan ulang aman.
+Backend melakukan upsert pada `@@unique([menuId, targetDate])` dalam satu
+transaksi. UPDATE hanya berlaku jika `generatedAt` yang masuk lebih baru
+daripada nilai tersimpan. Jika belum ada baris, backend membuatnya. Request
+dengan timestamp lebih lama atau sama tetap menerima respons sukses dan
+membiarkan baris yang sudah tersimpan. Jika ada pasangan menu/restoran yang
+salah, seluruh run ditolak.
+Baris `skipped` dengan kode `INSUFFICIENT_DATA` dihitung dalam respons tanpa
+membuat atau menghapus rekomendasi. `config` dan `validationIssues` diterima
+sebagai metadata run. Respons sukses berupa `200` dengan
+`{"saved":1,"skipped":1}`. `saved` menghitung item rekomendasi yang diterima,
+termasuk item dengan timestamp lebih lama atau sama yang tidak mengubah baris.
+Key salah atau hilang menghasilkan `401`,
+payload atau pasangan menu/restoran tidak valid `400`, dan body di atas batas
+`413`. Payload `synthetic: true` hanya diterima oleh backend dengan
+`ReplateLocal` pada alamat loopback port 14339.
+
+Untuk uji lokal, jalankan backend pada port 5053 seperti bagian verifikasi
+ekspor histori. Dari folder `backend/` gunakan Python dari virtual environment
+AI dan jalankan runner:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-recommendations-local.ts
+```
+
+Runner menyiapkan menu uji terisolasi, memakai CLI Python untuk membuat payload
+sintetis, mengirimnya melalui HTTP, dan memeriksa baris SQL Server lewat
+Prisma. Bukti JSON tersimpan di `ai-service/output/` dengan nama berakhiran
+`.local.synthetic.json`.
+
+Pada verifikasi lokal, dua pengiriman serentak masing-masing menerima HTTP
+`200` dan menghasilkan satu baris untuk menu dan tanggal yang sama. Pengiriman
+berikutnya mengubah jumlah dari 27 menjadi 28 dengan ID baris yang sama. Menu
+tanpa histori tidak memiliki baris rekomendasi, dan request dengan pasangan
+menu/restoran yang salah ditolak tanpa mengubah baris yang tersimpan.
+Runner juga memeriksa urutan A → B → retry A, pengiriman dengan timestamp sama
+dan isi berbeda, penolakan presisi submilidetik, serta dua request serentak
+dengan selisih satu milidetik untuk tanggal yang belum memiliki rekomendasi.
 
 ### Pekerjaan backend lanjutan
 
-1. Implementasikan `POST /api/ai/recommendations` untuk menyimpan hasil.
-2. Endpoint baca untuk dashboard owner, mis. `GET /api/restaurants/:id/production-recommendations?date=YYYY-MM-DD`,
-   dengan cek kepemilikan seperti endpoint production history yang sudah ada.
+Endpoint baca untuk dashboard owner, mis. `GET /api/restaurants/:id/production-recommendations?date=YYYY-MM-DD`,
+dengan cek kepemilikan seperti endpoint production history yang sudah ada.
 
 ### Kebutuhan frontend (dashboard owner)
 

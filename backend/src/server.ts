@@ -2,6 +2,7 @@ import { createApp } from './app.js'
 import { loadConfig } from './config.js'
 import { createDatabase } from './database.js'
 import { createMailer } from './mailer.js'
+import { createRecommendationStore } from './ai-recommendation-store.js'
 import path from 'node:path'
 
 const config = loadConfig()
@@ -15,7 +16,14 @@ const app = createApp({
   menuUploadDir: path.resolve(config.menuUploadDir),
   listings,
   marketplace,
-  ...(config.aiTrainingApiKey ? { aiTraining: { store: aiTraining, apiKey: config.aiTrainingApiKey } } : {}),
+  ...(config.aiTrainingApiKey ? {
+    aiTraining: { store: aiTraining, apiKey: config.aiTrainingApiKey },
+    aiRecommendations: {
+      store: createRecommendationStore(prisma),
+      apiKey: config.aiTrainingApiKey,
+      allowSynthetic: /^sqlserver:\/\/(localhost|127\.0\.0\.1):14339;database=ReplateLocal;/i.test(config.databaseUrl),
+    },
+  } : {}),
   ...(config.smtp ? { sendPasswordReset: createMailer(config.smtp) } : {}),
   jwt: config.jwt,
   frontendUrl: config.frontendUrl,

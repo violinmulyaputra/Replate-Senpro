@@ -52,14 +52,19 @@ Kalau rekomendasi untuk `menu_id` dan `target_date` yang sama sudah ada, Backend
 
 ## 7. Backend API untuk AI Service
 
-Dua endpoint dibutuhkan. Ekspor histori sudah tersedia di Express. Endpoint penyimpanan hasil masih direncanakan.
+Endpoint ekspor histori dan penyimpanan hasil sudah tersedia di Express.
 
 | Endpoint | Fungsi |
 |---|---|
 | `GET /api/ai/training-data` | Mengekspor menu aktif dan histori produksi serta listing terkait melalui Prisma, dengan filter wajib `restaurantId`, `from`, dan `to` (maksimal 112 hari inklusif) |
-| `POST /api/ai/recommendations` | Menerima hasil rekomendasi dan menyimpannya |
+| `POST /api/ai/recommendations` | Memvalidasi output pipeline dan kepemilikan menu, lalu melakukan upsert per menu dan tanggal target melalui Prisma dalam satu transaksi. Hanya timestamp `generatedAt` yang lebih baru dapat memperbarui baris yang sudah ada |
 
-**Autentikasi:** endpoint ekspor diaktifkan melalui environment variable `AI_TRAINING_API_KEY` dan memeriksa header `x-api-key`. Untuk verifikasi lokal gunakan konfigurasi environment backend. Saat di-deploy, key dapat dikelola melalui App Settings.
+**Autentikasi:** kedua endpoint diaktifkan melalui environment variable `AI_TRAINING_API_KEY` dan memeriksa header `x-api-key`. Untuk verifikasi lokal gunakan konfigurasi environment backend. Saat di-deploy, key dapat dikelola melalui App Settings.
+
+Item `INSUFFICIENT_DATA` dalam `skipped` divalidasi terhadap restoran dan dihitung pada respons tanpa mengubah tabel rekomendasi.
+Pipeline mengirim `generatedAt` dalam UTC dengan presisi milidetik. Backend
+membandingkannya dalam transaksi. Timestamp yang sama mempertahankan hasil
+yang sudah tersimpan.
 
 ## 8. Integration Flow
 

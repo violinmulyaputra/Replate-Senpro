@@ -9,6 +9,8 @@ import { addMenuRoutes, type MenuStore } from './menu-production.js'
 import { addListingRoutes, type ListingStore } from './surplus-listing.js'
 import { addMarketplaceRoutes, type MarketplaceStore } from './marketplace.js'
 import { addTrainingDataRoute, type TrainingDataStore } from './ai-training-data.js'
+import { addRecommendationRoute, type RecommendationStore } from './ai-recommendations.js'
+import { requireAiService } from './ai-service-auth.js'
 import {
   createToken,
   hashPassword,
@@ -57,6 +59,7 @@ type Dependencies = {
   listings?: ListingStore
   marketplace?: MarketplaceStore
   aiTraining?: { store: TrainingDataStore; apiKey: string }
+  aiRecommendations?: { store: RecommendationStore; apiKey: string; allowSynthetic: boolean }
 }
 
 const registerSchema = z.object({
@@ -99,7 +102,7 @@ function authResponse(user: User, jwtConfig: JwtConfig) {
   }
 }
 
-export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, menus, menuUploadDir, listings, marketplace, aiTraining }: Dependencies) {
+export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, menus, menuUploadDir, listings, marketplace, aiTraining, aiRecommendations }: Dependencies) {
   if (Buffer.byteLength(jwtConfig.secret, 'utf8') < 32) throw new Error('JWT_SECRET must contain at least 32 bytes.')
   if (!jwtConfig.issuer || !jwtConfig.audience || jwtConfig.expiresMinutes < 1 || jwtConfig.expiresMinutes > 1440) {
     throw new Error('JWT issuer, audience, or expiry configuration is invalid.')
@@ -108,6 +111,7 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
   const app = express()
   app.use(helmet())
   app.use(cors({ origin: frontendUrl }))
+  if (aiRecommendations) addRecommendationRoute(app, aiRecommendations.store, requireAiService(aiRecommendations.apiKey), aiRecommendations.allowSynthetic)
   app.use(express.json({ limit: '16kb' }))
 
   app.get('/api/health', (_request, response) => response.json({ status: 'ok' }))
@@ -228,9 +232,13 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
   if (menus && menuUploadDir) addMenuRoutes(app, menus, requireRole('RestaurantOwner'), menuUploadDir)
   if (listings) addListingRoutes(app, listings, requireRole('RestaurantOwner'))
   if (marketplace) addMarketplaceRoutes(app, marketplace, requireRole('Customer'), requireRole('RestaurantOwner'))
-  if (aiTraining) addTrainingDataRoute(app, aiTraining.store, aiTraining.apiKey)
+  if (aiTraining) addTrainingDataRoute(app, aiTraining.store, requireAiService(aiTraining.apiKey))
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
+    if (/^\/api\/ai\/recommendations\/?$/i.test(_request.path) && typeof error === 'object' && error !== null &&
+        'type' in error && error.type === 'entity.too.large') {
+      return response.status(413).json(problem(413, 'Recommendation run exceeds 256 KB.'))
+    }
     if (typeof error === 'object' && error !== null && 'status' in error && error.status === 413) {
       return response.status(413).json(problem(413, 'Image exceeds 5 MB.'))
     }

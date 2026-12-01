@@ -1,5 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
-import type { Express } from 'express'
+import type { Express, RequestHandler } from 'express'
 import { z } from 'zod'
 
 const dayMs = 86_400_000
@@ -21,16 +20,8 @@ export type TrainingDataStore = {
   } | null>
 }
 
-const digest = (value: string) => createHash('sha256').update(value).digest()
-
-export function addTrainingDataRoute(app: Express, store: TrainingDataStore, apiKey: string) {
-  const expected = digest(apiKey)
-  app.get('/api/ai/training-data', async (request, response) => {
-    response.set('Cache-Control', 'no-store')
-    const supplied = request.get('x-api-key')
-    if (!supplied || !timingSafeEqual(digest(supplied), expected)) {
-      return response.status(401).json({ status: 401, title: 'Unauthorized.' })
-    }
+export function addTrainingDataRoute(app: Express, store: TrainingDataStore, requireService: RequestHandler) {
+  app.get('/api/ai/training-data', requireService, async (request, response) => {
     const parsed = querySchema.safeParse(request.query)
     if (!parsed.success) {
       return response.status(400).json({ status: 400, title: 'Provide restaurantId and an inclusive from/to range of up to 112 days (YYYY-MM-DD).' })
