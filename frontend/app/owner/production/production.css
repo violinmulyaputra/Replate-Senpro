@@ -1,14 +1,24 @@
-.production-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; margin: 24px 0; }
-.production-filters label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; flex: 1 1 150px; }
-.production-filters input, .production-filters select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #dbe5de; border-radius: 8px; background: white; color: #243e2c; font: inherit; }
-.production-table { max-width: 100%; overflow-x: auto; border: 1px solid #dbe5de; border-radius: 12px; background: white; }
-.production-table table { width: 100%; border-collapse: collapse; text-align: left; }
-.production-table caption { padding: 16px; text-align: left; color: #53665a; font-size: 14px; }
-.production-table th, .production-table td { padding: 16px; border-top: 1px solid #edf1ee; white-space: nowrap; }
-.production-table th { font-size: 13px; background: #f5f8f6; }
-.production-table td { font-size: 14px; }
-@media (max-width: 600px) { .production-filters label { flex-basis: 100%; } }
-.production-filters, .production-table { margin: 24px; }
-.production-filters button, .menu-notice button { min-height: 44px; padding: 10px 16px; border: 1px solid #dbe5de; border-radius: 8px; background: white; color: #243e2c; font: inherit; font-weight: 600; cursor: pointer; }
-.production-filters :focus-visible, .menu-notice button:focus-visible { outline: 2px solid #1c7655; outline-offset: 3px; }
-@media (max-width: 600px) { .production-filters, .production-table { margin: 16px; } }
+.production-history.op-page { gap: 28px; }
+.production-history .rp-state { padding: 20px 24px; }
+.production-history .rp-state--loading svg, .production-records time { color: var(--rp-primary-700); }
+.production-history .rp-state--error svg { flex: none; }
+.production-filters, .production-dates { display: grid; gap: 16px; align-items: start; }
+.production-filters { gap: 20px; }
+.production-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.production-history h2 { margin: 0; font-size: 18px; }
+.production-quantities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.production-quantities dt, .production-note { color: var(--rp-muted); font-size: 13px; }
+.production-quantities dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; }
+.production-totals dd { font-size: 28px; }
+.production-totals small { display: block; font-size: 13px; font-weight: 400; color: var(--rp-muted); }
+.production-note, .production-records h3 { margin: 0; }
+.production-records ul { list-style: none; margin: 0; padding: 0; }
+.production-records li { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--rp-primary-100); }
+.production-records li:last-child { border-bottom: 0; padding-bottom: 0; }
+.production-records time { font-size: 12px; font-weight: 700; }
+.production-records h3 { font-size: 15px; }
+@media (max-width: 760px) {
+  .production-history .op-card { padding: 24px; }
+  .production-dates { grid-template-columns: minmax(0, 1fr); }
+  .production-quantities dt { font-size: 12px; }
+}

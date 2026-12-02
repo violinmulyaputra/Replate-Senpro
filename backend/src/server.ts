@@ -1,11 +1,12 @@
 import { createApp } from './app.js'
 import { loadConfig } from './config.js'
 import { createDatabase } from './database.js'
-import { createMailer } from './mailer.js'
+import { selectPasswordResetSender } from './mailer.js'
 import { createRecommendationStore } from './ai-recommendation-store.js'
 import path from 'node:path'
 
 const config = loadConfig()
+const sendPasswordReset = selectPasswordResetSender(config)
 const { prisma, users, passwordResets, restaurants, menus, listings, marketplace, aiTraining } = createDatabase(config.databaseUrl)
 const recommendationStore = createRecommendationStore(prisma)
 const app = createApp({
@@ -26,9 +27,10 @@ const app = createApp({
       allowSynthetic: /^sqlserver:\/\/(localhost|127\.0\.0\.1):14339;database=ReplateLocal;/i.test(config.databaseUrl),
     },
   } : {}),
-  ...(config.smtp ? { sendPasswordReset: createMailer(config.smtp) } : {}),
+  ...(sendPasswordReset ? { sendPasswordReset } : {}),
   jwt: config.jwt,
   frontendUrl: config.frontendUrl,
+  trustProxy: config.trustProxy,
 })
 const server = app.listen(config.port, () => {
   console.log(`Replate API listening on port ${config.port}`)

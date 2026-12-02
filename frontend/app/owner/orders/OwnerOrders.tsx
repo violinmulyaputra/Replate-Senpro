@@ -1,73 +1,62 @@
 'use client'
 
+import Select from '../../ui/Select'
+
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { ownerRequest, ownerToken } from '../../../lib/menu-api'
 import { orderCurrency, orderDate, orderError, orderStatus, type OwnerOrder } from '../../../lib/order-api'
+import Icon from '../../ui/Icon'
 import MenuShell from '../menu/MenuShell'
+import OwnerNoRestaurant from '../OwnerNoRestaurant'
+import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
+
+import OrderDetail from './OrderDetail'
+import { orderNumber } from '../../../lib/format'
+
+export function Badge({ status }: { status: string }) { return <span className={`order-badge order-badge--${status.toLowerCase()}`}>{orderStatus(status)}</span> }
 
 export default function OwnerOrders() {
   const router = useRouter()
-  const dialog = useRef<HTMLDialogElement>(null)
   const [orders, setOrders] = useState<OwnerOrder[]>([])
+  const { restaurant: ownerRestaurant, status: restaurantStatus, refresh: refreshRestaurant } = useOwnerRestaurant()
+  const stores = ownerRestaurant ? [ownerRestaurant] : []
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [refresh, setRefresh] = useState(0)
   const [status, setStatus] = useState('All')
   const [restaurant, setRestaurant] = useState('All')
   const [selected, setSelected] = useState<OwnerOrder | null>(null)
-  const [code, setCode] = useState('')
-  const [verifying, setVerifying] = useState(false)
-  const [feedback, setFeedback] = useState('')
-  const [verifyError, setVerifyError] = useState('')
-
   useEffect(() => {
+    if (restaurantStatus !== 'ready') return
     const controller = new AbortController()
     const token = ownerToken()
     if (!token) { router.replace('/login/'); return }
     void (async () => {
-      setLoading(true)
-      setError('')
-      try { const result = await ownerRequest<OwnerOrder[]>('/api/owner/orders', token, { signal: controller.signal }); if (!controller.signal.aborted) setOrders(result) }
-      catch (cause) { if (!controller.signal.aborted) setError(orderError(cause)) }
+      setLoading(true); setError('')
+      if (!ownerRestaurant) { setLoading(false); return }
+      try {
+        const result = await ownerRequest<OwnerOrder[]>('/api/owner/orders', token, { signal: controller.signal })
+        if (!controller.signal.aborted) setOrders(result)
+      } catch (cause) { if (!controller.signal.aborted) setError(orderError(cause)) }
       finally { if (!controller.signal.aborted) setLoading(false) }
     })()
     return () => controller.abort()
-  }, [refresh, router])
-
-  useEffect(() => { if (selected && !dialog.current?.open) dialog.current?.showModal() }, [selected])
-
-  function view(order: OwnerOrder) { setCode(''); setFeedback(''); setVerifyError(''); setSelected(order) }
-  async function verify(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const token = ownerToken()
-    if (!token) { router.replace('/login/'); return }
-    if (!selected || verifying) return
-    setVerifying(true)
-    setVerifyError('')
-    try {
-      const updated = await ownerRequest<OwnerOrder>(`/api/owner/orders/${selected.orderId}/verify-pickup`, token, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pickupCode: code.trim().toUpperCase() }) })
-      setOrders((current) => current.map((item) => item.orderId === updated.orderId ? updated : item))
-      setSelected(updated)
-      setFeedback('Pickup berhasil diverifikasi. Pesanan selesai.')
-    } catch (cause) { setVerifyError(orderError(cause)) }
-    finally { setVerifying(false) }
-  }
-  const restaurants = [...new Set(orders.map((item) => item.restaurantName))]
-  const visible = orders.filter((item) => (status === 'All' || item.status === status) && (restaurant === 'All' || item.restaurantName === restaurant))
-
-  return <MenuShell restaurant={restaurant === 'All' ? 'Semua Restoran' : restaurant} active="orders">
-    <section className="owner-orders">
-      <header><div><h1>Kelola Pesanan</h1><p>Lihat order masuk dan verifikasi pickup pelanggan.</p></div><label>Restoran<select value={restaurant} onChange={(event) => setRestaurant(event.target.value)}><option value="All">Semua Restoran</option>{restaurants.map((name) => <option key={name}>{name}</option>)}</select></label></header>
-      <div className="owner-order-controls"><div role="group" aria-label="Filter status pesanan">{['All', 'Pending', 'Completed'].map((value) => <button key={value} className={status === value ? 'selected' : ''} aria-pressed={status === value} onClick={() => setStatus(value)}>{value === 'All' ? 'Semua Pesanan' : orderStatus(value)}</button>)}</div><button disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Perbarui</button></div>
-      {error && <p className="owner-order-error" role="alert">{error}</p>}
-      {loading ? <p role="status">Memuat pesanan…</p> : error ? null : !visible.length ? <div className="owner-order-empty"><h2>Belum ada pesanan</h2><p>{orders.length ? 'Tidak ada pesanan untuk filter ini.' : 'Pesanan pelanggan akan tampil di sini setelah checkout.'}</p></div> : <div className="owner-order-table"><table><thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Menu</th><th>Jumlah</th><th>Status</th><th>Estimasi Pickup</th><th>Aksi</th></tr></thead><tbody>{visible.map((item) => <tr key={item.orderId}><td>#{item.orderId}<small>{item.restaurantName}</small></td><td>{item.customerName}</td><td>{item.items.map((line) => line.menuName).join(', ')}</td><td>{item.items.reduce((sum, line) => sum + line.quantity, 0)}</td><td><span className="owner-order-badge">{orderStatus(item.status)}</span></td><td>{item.estimatedPickupAt ? orderDate(item.estimatedPickupAt) : '—'}</td><td><button onClick={() => view(item)} aria-label={`Lihat pesanan ${item.orderId}`}>Lihat</button></td></tr>)}</tbody></table></div>}
-    </section>
-    <dialog ref={dialog} className="owner-pickup-dialog" aria-labelledby="pickup-title" onClose={() => setSelected(null)} onCancel={(event) => { if (verifying) event.preventDefault() }}>
-      {selected && <><header><h2 id="pickup-title">Pesanan #{selected.orderId}</h2><button disabled={verifying} onClick={() => dialog.current?.close()} aria-label="Tutup detail pesanan">×</button></header><p>{selected.customerName} · {selected.restaurantName}</p><span className="owner-order-badge">{orderStatus(selected.status)}</span><ul>{selected.items.map((item, index) => <li key={index}>{item.quantity}× {item.menuName}<strong>{orderCurrency(item.subtotal)}</strong></li>)}</ul><p>Total: <strong>{orderCurrency(selected.totalAmount)}</strong></p><p>Pickup: {selected.estimatedPickupAt ? orderDate(selected.estimatedPickupAt) : 'Belum dijadwalkan'}</p>
-      {feedback && <p className="owner-order-success" role="status">{feedback}</p>}
-      {selected.verifiedAt && <p>Terverifikasi: {orderDate(selected.verifiedAt)}</p>}
-      {selected.status === 'Pending' && !selected.verifiedAt && <form onSubmit={verify}><label htmlFor="pickup-code">Kode Pickup Pelanggan</label><input id="pickup-code" value={code} onChange={(event) => setCode(event.target.value)} placeholder="Contoh: A1B2C3D4E5F6" required pattern="[A-Fa-f0-9]{12}" minLength={12} maxLength={12} autoComplete="off" spellCheck={false} disabled={verifying} aria-describedby="pickup-help" /><small id="pickup-help">Masukkan 12 karakter dari kode pada pesanan pelanggan.</small>{verifyError && <p className="owner-order-error" role="alert">{verifyError}</p>}<button className="owner-verify-button" disabled={verifying}>{verifying ? 'Memverifikasi…' : 'Verifikasi Pickup'}</button></form>}</>}
-    </dialog>
+  }, [refresh, router, restaurantStatus, ownerRestaurant])
+  const visible = orders.filter(item => (status === 'All' || item.status === status) && (restaurant === 'All' || String(item.restaurantId) === restaurant))
+  const currentStore = stores.find(item => String(item.restaurantId) === restaurant) ?? (stores.length === 1 ? stores[0] : undefined)
+  const reload = () => restaurantStatus === 'error' ? void refreshRestaurant() : setRefresh(value => value + 1)
+  return <MenuShell restaurant={currentStore?.name ?? (stores.length ? 'Semua Restoran' : '')} location={currentStore?.address} active="orders">
+    <div className="orders-page">
+      {restaurantStatus === 'ready' && !loading && !error && !stores.length ? <><header className="orders-heading"><h1>Buat profil restoran terlebih dahulu</h1><p>Siapkan profil restoran, lalu kelola menu dan produksi.</p></header><OwnerNoRestaurant /></> : selected ? <OrderDetail order={selected} onBack={() => setSelected(null)} onUpdated={updated => { setOrders(current => current.map(item => item.orderId === updated.orderId ? updated : item)); setSelected(updated) }} onRefresh={reload} /> : <>
+        <header className="orders-heading"><h1>Pesanan &amp; Verifikasi Pickup</h1><p>Lihat pesanan pelanggan dan verifikasi saat makanan diambil.</p></header>
+        {restaurantStatus === 'loading' || loading && restaurantStatus !== 'error' ? <section className="order-panel order-loading" role="status">Memuat pesanan...<div/><div/></section> : error || restaurantStatus === 'error' ? <section className="order-panel" role="alert"><p>{error || 'Restoran belum dapat dimuat.'}</p><button className="order-button" onClick={reload}>Coba lagi</button></section> : !orders.length ? <section className="order-panel order-empty"><span><Icon name="receipt" /></span><h2>Belum ada pesanan</h2><p>Pesanan pelanggan akan tampil di sini setelah checkout.</p><button className="order-button order-button--dark" onClick={reload}>Perbarui</button></section> : <>
+          <section className="order-panel order-filter"><h2>Filter pesanan</h2><strong>Status</strong><div className="order-filter__buttons" role="group" aria-label="Filter status pesanan">{['All', 'Pending', 'Completed', 'Cancelled'].map(value => <button key={value} className={status === value ? 'selected' : ''} aria-pressed={status === value} onClick={() => setStatus(value)}>{value === 'All' ? 'Semua Pesanan' : orderStatus(value)}</button>)}</div>
+          {stores.length > 1 ? <Select label="Restoran" value={restaurant} onChange={setRestaurant} options={[{ value: 'All', label: 'Semua Restoran' }, ...stores.map(store => ({ value: String(store.restaurantId), label: store.name }))]} /> : <p>Restoran: {currentStore?.name}</p>}
+          <button className="order-button" onClick={reload}>Perbarui</button></section>
+          {!visible.length ? <section className="order-panel order-empty"><span><Icon name="receipt" /></span><h2>Tidak ada pesanan untuk filter ini.</h2><p>Coba ubah pilihan filter.</p><button className="order-button order-button--dark" onClick={() => { setStatus('All'); setRestaurant('All') }}>Reset Filter</button></section> : visible.map(item => <article className="order-panel order-card" key={item.orderId}><h2>{orderNumber(item.orderId)} • {item.customerName}</h2><p className="order-muted">{orderDate(item.orderedAt)}</p><Badge status={item.status}/><p>{item.items.map(line => `${line.menuName} × ${line.quantity}`).join(', ')}</p><strong className="order-total">{orderCurrency(item.totalAmount)}</strong><p className="order-pickup">{item.estimatedPickupAt ? orderDate(item.estimatedPickupAt) : 'Belum dijadwalkan'}</p><button className="order-button" onClick={() => setSelected(item)} aria-label={`Lihat pesanan ${orderNumber(item.orderId)}`}>Lihat</button></article>)}
+        </>}
+      </>}
+    </div>
   </MenuShell>
 }

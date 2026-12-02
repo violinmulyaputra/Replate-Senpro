@@ -1,23 +1,33 @@
 'use client'
 
+import { wibTime as pickupTime } from '../../../lib/format'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { customerRequest, customerToken, readCart, saveCart, type MarketplaceListing } from '../../../lib/customer-api'
 import { mediaUrl } from '../../../lib/menu-api'
+import CustomerNav from '../CustomerNav'
+import Icon from '../../ui/Icon'
+import Price from '../../ui/Price'
+import FavoriteButton from '../../ui/FavoriteButton'
+import StateBlock from '../../ui/StateBlock'
+import { isMissingListing, isUnavailable } from './listing-availability'
 
-const currency = (amount: number) => `Rp ${Math.round(amount).toLocaleString('id-ID')}`
-const time = (value: string) => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(value))
 
 export default function ListingDetail() {
   const router = useRouter()
   const [listing, setListing] = useState<MarketplaceListing | null>(null)
   const [token, setToken] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
-  const [busy, setBusy] = useState(true)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [cartCount, setCartCount] = useState(0)
+  const [adding, setAdding] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -25,61 +35,166 @@ export default function ListingDetail() {
       const value = customerToken()
       if (!value) { router.replace('/login/'); return }
       setToken(value)
+      setCartCount(readCart().reduce((sum, item) => sum + item.quantity, 0))
       const listingId = Number(new URLSearchParams(window.location.search).get('id'))
-      if (!Number.isSafeInteger(listingId) || listingId < 1) { setError('Listing tidak ditemukan.'); setBusy(false); return }
+      if (!Number.isSafeInteger(listingId) || listingId < 1) { setLoading(false); return }
       try {
         const item = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${listingId}`, value)
         if (!cancelled) setListing(item)
       } catch (cause) {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Detail makanan belum dapat dimuat.')
-      } finally { if (!cancelled) setBusy(false) }
+        if (!cancelled) setLoadError(!isMissingListing(cause))
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
     })()
     return () => { cancelled = true }
-  }, [router])
+  }, [router, attempt])
 
-  function addToCart() {
-    if (!listing || !token) return
-    const cart = readCart()
-    if (cart.length) {
-      const existing = awaitListingRestaurant(cart[0]!.surplusListingId)
-      void existing.then((restaurantId) => {
-        if (restaurantId !== listing.restaurant.restaurantId) { setError('Keranjang hanya dapat berisi makanan dari satu restoran. Selesaikan atau kosongkan keranjang terlebih dahulu.'); return }
-        persist()
-      }).catch(() => { setError('Keranjang berisi listing yang sudah tidak tersedia.'); saveCart([]) })
-    } else persist()
-
-    function persist() {
-      const current = readCart()
-      const line = current.find((item) => item.surplusListingId === listing!.surplusListingId)
-      if (line) line.quantity = Math.min(listing!.availableQuantity, line.quantity + quantity)
-      else current.push({ surplusListingId: listing!.surplusListingId, quantity })
-      saveCart(current)
-      setMessage(`${listing!.menuName} ditambahkan ke keranjang.`)
+  async function addToCart() {
+    if (!listing || !token || adding || isUnavailable(listing)) return
+    setAdding(true)
+    setError('')
+    setMessage('')
+    try {
+      const first = readCart()[0]
+      const fresh = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${listing.surplusListingId}`, token).catch(cause => {
+        if (isMissingListing(cause)) return null
+        throw cause
+      })
+      if (!fresh || isUnavailable(fresh)) {
+        setListing(fresh)
+        return
+      }
+      if (first && first.surplusListingId !== fresh.surplusListingId) {
+        const existing = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${first.surplusListingId}`, token)
+        if (existing.restaurant.restaurantId !== fresh.restaurant.restaurantId) {
+          setError('Keranjang hanya dapat berisi makanan dari satu restoran. Kosongkan keranjang terlebih dahulu.')
+          return
+        }
+      }
+      const cart = readCart()
+      if (cart.length && cart[0].surplusListingId !== (first?.surplusListingId ?? fresh.surplusListingId)) {
+        setError('Keranjang telah diperbarui. Coba lagi.')
+        return
+      }
+      const line = cart.find(item => item.surplusListingId === fresh.surplusListingId)
+      const count = Math.min(quantity, fresh.availableQuantity - (line?.quantity ?? 0))
+      setListing(fresh)
+      setQuantity(Math.min(quantity, fresh.availableQuantity))
+      if (count <= 0) {
+        setError('Jumlah porsi di keranjang sudah mencapai stok yang tersedia.')
+        return
+      }
+      if (line) line.quantity += count
+      else cart.push({ surplusListingId: fresh.surplusListingId, quantity: count })
+      saveCart(cart)
+      setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0))
+      setMessage(`${count} porsi berhasil ditambahkan.`)
+    } catch (cause) {
+      setError(isMissingListing(cause)
+        ? 'Keranjang berisi listing yang sudah tidak tersedia. Buka keranjang untuk memperbaruinya.'
+        : 'Makanan belum dapat ditambahkan. Coba lagi.')
+    } finally {
+      setAdding(false)
     }
   }
 
-  async function awaitListingRestaurant(listingId: number) {
-    const other = await customerRequest<MarketplaceListing>(`/api/marketplace/listings/${listingId}`, token!)
-    return other.restaurant.restaurantId
+  async function share() {
+    setMessage('')
+    setError('')
+    try {
+      if (navigator.share) await navigator.share({ title: listing?.menuName, url: window.location.href })
+      else {
+        await navigator.clipboard.writeText(window.location.href)
+        setMessage('Tautan disalin.')
+      }
+    } catch (cause) {
+      if (!(cause instanceof Error && cause.name === 'AbortError')) setError('Tautan belum dapat dibagikan.')
+    }
   }
 
-  if (busy) return <main className="customer-app"><div className="customer-empty">Memuat detail makanan…</div></main>
-  if (!listing) return <main className="customer-app"><Link className="customer-back" href="/customer/">← Kembali ke marketplace</Link><div className="customer-empty"><h1>Listing tidak tersedia</h1><p>{error || 'Listing sudah habis atau waktu pickup berakhir.'}</p></div></main>
-
-  return (
-    <main className="customer-app customer-detail-page">
-      <div className="customer-detail-toolbar"><Link href="/customer/" aria-label="Kembali ke marketplace">←</Link><span>Detail Makanan</span><button type="button" aria-label="Bagikan" onClick={() => { void navigator.clipboard?.writeText(window.location.href).then(() => setMessage('Tautan disalin.')) }}>↗</button></div>
-      <div className="customer-detail-photo"><Image src={listing.photos[0] ? mediaUrl(listing.photos[0]) : '/menu/veggie.jpg'} alt={listing.menuName} fill sizes="(max-width: 600px) 100vw, 720px" unoptimized /><button type="button" aria-label="Simpan ke favorit">♡</button></div>
-      <article className="customer-detail-card">
-        <div className="customer-detail-heading"><div><h1>{listing.menuName}</h1><p>{listing.restaurant.name}</p></div><span className="detail-discount">{listing.discountPercent}% OFF</span></div>
-        <div className="customer-detail-price"><strong>{currency(listing.rescuePrice)}</strong><del>{currency(listing.normalPrice)}</del></div>
-        <p className="customer-detail-description">{listing.description}</p>
-        {(listing.dietTags.length > 0 || listing.allergens.length > 0) && <div className="customer-detail-tags">{listing.dietTags.map((tag) => <span key={tag}>{tag}</span>)}{listing.allergens.map((tag) => <span key={tag}>Mengandung {tag}</span>)}</div>}
-        <div className="customer-detail-facts"><div><span aria-hidden="true">▤</span><p><strong>Stok</strong><small>{listing.availableQuantity} porsi tersedia</small></p></div><div><span aria-hidden="true">◷</span><p><strong>Jendela Pickup</strong><small>{time(listing.pickupStart)}–{time(listing.pickupEnd)} WIB</small></p></div><div><span aria-hidden="true">⌖</span><p><strong>Lokasi</strong><small>{listing.restaurant.address}</small></p></div></div>
-        {listing.pickupDirections && <p className="pickup-directions">Instruksi pickup: {listing.pickupDirections}</p>}
-        {error && <p className="customer-alert" role="alert">{error}</p>}{message && <p className="customer-success" role="status">{message}</p>}
-        <div className="customer-detail-actions"><div className="quantity-stepper"><button type="button" aria-label="Kurangi jumlah" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button><span aria-live="polite">{quantity}</span><button type="button" aria-label="Tambah jumlah" disabled={quantity >= listing.availableQuantity} onClick={() => setQuantity((value) => Math.min(listing.availableQuantity, value + 1))}>+</button></div><button className="customer-primary" type="button" onClick={addToCart}>Tambah ke Keranjang · {currency(listing.rescuePrice * quantity)}</button></div>
-      </article>
-    </main>
-  )
+  return <main className="customer-app listing-detail">
+    <CustomerNav cartCount={cartCount} />
+    <div className="cs-page">
+      {loading ? <StateBlock variant="loading" title="Memuat detail listing…" />
+        : loadError ? <StateBlock variant="error" title="Detail listing belum dapat dimuat."
+          text="Periksa koneksi internet, lalu coba lagi."
+          action={<button className="rp-btn rp-btn--primary" onClick={() => { setLoading(true); setLoadError(false); setAttempt(value => value + 1) }}>Muat ulang</button>} />
+        : !listing || isUnavailable(listing) ? <StateBlock variant="empty" title="Listing tidak tersedia"
+          text="Listing sudah habis atau waktu pickup berakhir."
+          action={<Link className="rp-btn rp-btn--primary" href="/customer/">Kembali ke marketplace</Link>} />
+        : <>
+          <div className="listing-toolbar">
+            <Link className="cs-back" href="/customer/">Kembali</Link>
+            <button type="button" className="favorite-button" onClick={() => void share()}><Icon name="share" size={16} />Bagikan</button>
+            <FavoriteButton id={listing.surplusListingId} />
+          </div>
+          {error && <div className="listing-banner listing-banner--error" role="alert"><Icon name="alert-circle" />{error}</div>}
+          {message && <div className="listing-banner" role="status"><Icon name="check-circle" />{message}</div>}
+          <div className="cs-grid-2">
+            <div className="listing-main">
+              <div className="listing-photo">
+                <Image src={listing.photos[0] ? mediaUrl(listing.photos[0]) : '/menu/veggie.jpg'} alt={listing.menuName} fill sizes="(max-width: 760px) 100vw, 70vw" unoptimized />
+              </div>
+              {listing.photos.length > 1 && <div className="listing-extra-photos">
+                {listing.photos.slice(1, 3).map((photo, index) => <div className="listing-photo" key={index}>
+                  <Image src={mediaUrl(photo)} alt={`${listing.menuName}, foto ${index + 2}`} fill sizes="(max-width: 760px) 50vw, 35vw" unoptimized />
+                </div>)}
+              </div>}
+              <header className="cs-header listing-title">
+                <strong>{listing.restaurant.name}</strong>
+                <h1>{listing.menuName}</h1>
+                <p>{listing.category} · Tersisa {listing.availableQuantity} porsi</p>
+                <Price amount={listing.rescuePrice} original={listing.normalPrice} />
+              </header>
+              <section className="cs-card listing-pickup">
+                <h2>Jadwal pickup</h2>
+                <strong>{pickupTime.format(new Date(listing.pickupStart))}–{pickupTime.format(new Date(listing.pickupEnd))} WIB</strong>
+                <p>Ambil sebelum pukul {pickupTime.format(new Date(listing.pickupEnd))} WIB.</p>
+              </section>
+              <section>
+                <h2>Tentang makanan ini</h2>
+                <p>{listing.description}</p>
+                <h3>Mengapa surplus?</h3>
+                <p>Makanan surplus masih layak dikonsumsi dan ditawarkan agar tidak terbuang.</p>
+              </section>
+              <section>
+                <h2>Alergen &amp; preferensi diet</h2>
+                {[listing.allergens, listing.dietTags].map((tags, group) => tags.length > 0 && <ul className="listing-tags" key={group}>
+                  {tags.map(tag => <li key={tag}>{tag}</li>)}
+                </ul>)}
+                {listing.allergenNote?.trim() && <p>{listing.allergenNote}</p>}
+                <p>{listing.allergens.length || listing.allergenNote?.trim()
+                  ? 'Informasi alergen dan diet diberikan oleh restoran.'
+                  : 'Informasi alergen belum dicantumkan. Konfirmasi ke restoran sebelum memesan.'}</p>
+              </section>
+              <section className="cs-card listing-location">
+                <h2>Ambil di {listing.restaurant.name}</h2>
+                {listing.restaurant.address && <p>{listing.restaurant.address}</p>}
+                {(listing.restaurant.latitude != null && listing.restaurant.longitude != null || listing.restaurant.address) && <iframe title={`Peta lokasi ${listing.restaurant.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(listing.restaurant.latitude != null && listing.restaurant.longitude != null ? `${listing.restaurant.latitude},${listing.restaurant.longitude}` : listing.restaurant.address || "")}&output=embed`} style={{ width: "100%", height: 200, border: 0 }} />}
+                {listing.restaurant.logoUrl && <div className="listing-photo">
+                  <Image src={mediaUrl(listing.restaurant.logoUrl)} alt="" fill sizes="(max-width: 760px) 100vw, 70vw" unoptimized />
+                </div>}
+                {listing.pickupDirections && <p>{listing.pickupDirections}</p>}
+                {listing.pickupInstructions && <p><strong>Instruksi pickup:</strong> {listing.pickupInstructions}</p>}
+                {listing.restaurant.address && <a className="rp-btn rp-btn--secondary" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(listing.restaurant.address)}`} target="_blank" rel="noreferrer">Buka Peta</a>}
+              </section>
+            </div>
+            <aside className="cs-card listing-purchase" aria-busy={adding}>
+              <h2>Pilih jumlah porsi</h2>
+              <p>Tersedia {listing.availableQuantity} porsi</p>
+              <div className="listing-quantity">
+                <button type="button" aria-label="Kurangi jumlah" disabled={adding || quantity <= 1} onClick={() => setQuantity(value => value - 1)}><Icon name="minus" /></button>
+                <output aria-label="Jumlah porsi">{quantity}</output>
+                <button type="button" aria-label="Tambah jumlah" disabled={adding || quantity >= listing.availableQuantity} onClick={() => setQuantity(value => value + 1)}><Icon name="plus" /></button>
+              </div>
+              <div aria-live="polite"><p>Total</p><Price amount={listing.rescuePrice * quantity} /></div>
+              <button className="rp-btn rp-btn--primary rp-btn--block" disabled={adding} onClick={() => void addToCart()}>{adding ? 'Menambahkan…' : 'Tambah ke Keranjang'}</button>
+              <Link className="cs-back" href="/customer/cart/">Keranjang ({cartCount} porsi)</Link>
+              <p>Ambil sendiri. Pembayaran di restoran.</p>
+            </aside>
+          </div>
+        </>}
+    </div>
+  </main>
 }

@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import express, { type RequestHandler } from 'express'
 import { z } from 'zod'
+import { parseLimit } from './pagination.js'
 
 export type MarketplaceListing = {
   surplusListingId: number
@@ -27,15 +28,22 @@ export type MarketplaceListing = {
   pickupStart: string
   pickupEnd: string
   pickupDirections: string | null
+  pickupInstructions?: string | null
 }
 
 export type CustomerOrder = {
   orderId: number
+  restaurantId?: number
   status: string
   totalAmount: number
+  restaurantNote?: string | null
   orderedAt: string
   pickupCode: string | null
   estimatedPickupAt: string | null
+  verifiedAt?: string | null
+  pickupStart?: string | null
+  pickupEnd?: string | null
+  restaurant?: { name: string; address: string; phone: string | null; latitude: number | null; longitude: number | null } | null
   restaurantName?: string
   items: Array<{
     photoUrl?: string | null
@@ -54,16 +62,17 @@ export type OwnerOrder = CustomerOrder & {
 }
 
 export type MarketplaceStore = {
-  listListings(filter: { search?: string; category?: string }, now: Date): Promise<MarketplaceListing[]>
+  listListings(filter: { search?: string; category?: string; limit?: number }, now: Date): Promise<MarketplaceListing[]>
   getListing(listingId: number, now: Date): Promise<MarketplaceListing | null>
-  createOrder(customerId: number, items: Array<{ surplusListingId: number; quantity: number }>, now: Date): Promise<CustomerOrder | null>
-  listOrders(customerId: number): Promise<CustomerOrder[]>
+  createOrder(customerId: number, items: Array<{ surplusListingId: number; quantity: number }>, now: Date, restaurantNote?: string): Promise<CustomerOrder | null>
+  listOrders(customerId: number, limit?: number): Promise<CustomerOrder[]>
   getOrder(customerId: number, orderId: number): Promise<CustomerOrder | null>
-  listOwnerOrders(ownerId: number): Promise<OwnerOrder[]>
-  verifyPickup(ownerId: number, orderId: number, pickupCode: string, now: Date): Promise<'not-found' | 'invalid-code' | 'already-verified' | 'invalid-status' | OwnerOrder>
+  listOwnerOrders(ownerId: number, limit?: number): Promise<OwnerOrder[]>
+  verifyPickup(ownerId: number, orderId: number, pickupCode: string, now: Date): Promise<'not-found' | 'invalid-code' | 'already-verified' | 'cancelled' | 'invalid-status' | OwnerOrder>
 }
 
 const checkoutSchema = z.object({
+  restaurantNote: z.string().trim().max(120).optional(),
   items: z.array(z.object({ surplusListingId: z.number().int().positive(), quantity: z.number().int().min(1).max(100) })).min(1).max(10),
 }).refine(({ items }) => new Set(items.map((item) => item.surplusListingId)).size === items.length)
 const id = (value: string | undefined) => {
@@ -76,7 +85,10 @@ export function addMarketplaceRoutes(app: express.Express, store: MarketplaceSto
     try {
       const search = typeof request.query.q === 'string' ? request.query.q.trim().slice(0, 100) : undefined
       const category = typeof request.query.category === 'string' ? request.query.category.trim().slice(0, 80) : undefined
-      const filter: { search?: string; category?: string } = {}
+      const limit = parseLimit(request.query.limit)
+      if (limit === null) return response.status(400).json({ title: 'Invalid limit.' })
+      const filter: { search?: string; category?: string; limit?: number } = {}
+      if (limit !== undefined) filter.limit = limit
       if (search) filter.search = search
       if (category) filter.category = category
       response.json(await store.listListings(filter, new Date()))
@@ -98,15 +110,17 @@ export function addMarketplaceRoutes(app: express.Express, store: MarketplaceSto
     try {
       const parsed = checkoutSchema.safeParse(request.body)
       if (!parsed.success) return response.status(400).json({ title: 'Invalid order data.' })
-      const order = await store.createOrder(response.locals.ownerId as number, parsed.data.items, new Date())
+      const order = await store.createOrder(response.locals.ownerId as number, parsed.data.items, new Date(), parsed.data.restaurantNote)
       return order ? response.status(201).json(order) : response.status(409).json({ title: 'Listing is unavailable or has insufficient stock.' })
     } catch (error) {
       next(error)
     }
   })
-  app.get('/api/customer/orders', customerOnly, async (_request, response, next) => {
+  app.get('/api/customer/orders', customerOnly, async (request, response, next) => {
     try {
-      response.json(await store.listOrders(response.locals.ownerId as number))
+      const limit = parseLimit(request.query.limit)
+      if (limit === null) return response.status(400).json({ title: 'Invalid limit.' })
+      return response.json(await store.listOrders(response.locals.ownerId as number, limit))
     } catch (error) {
       next(error)
     }
@@ -121,9 +135,11 @@ export function addMarketplaceRoutes(app: express.Express, store: MarketplaceSto
       next(error)
     }
   })
-  app.get('/api/owner/orders', ownerOnly, async (_request, response, next) => {
+  app.get('/api/owner/orders', ownerOnly, async (request, response, next) => {
     try {
-      response.json(await store.listOwnerOrders(response.locals.ownerId as number))
+      const limit = parseLimit(request.query.limit)
+      if (limit === null) return response.status(400).json({ title: 'Invalid limit.' })
+      return response.json(await store.listOwnerOrders(response.locals.ownerId as number, limit))
     } catch (error) {
       next(error)
     }
@@ -139,6 +155,7 @@ export function addMarketplaceRoutes(app: express.Express, store: MarketplaceSto
       if (result === 'not-found') return response.status(404).json({ title: 'Order not found.' })
       if (result === 'invalid-code') return response.status(400).json({ title: 'Pickup code is invalid.' })
       if (result === 'already-verified') return response.status(409).json({ title: 'Pickup was already verified.' })
+      if (result === 'cancelled') return response.status(409).json({ title: 'Order was cancelled.' })
       if (result === 'invalid-status') return response.status(409).json({ title: 'Order cannot be verified in its current status.' })
       return response.json(result)
     } catch (error) {

@@ -1,5 +1,9 @@
 'use client'
 
+import Select from '../../ui/Select'
+
+import { orderCurrency as rupiah } from '../../../lib/order-api'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -10,12 +14,15 @@ import {
   ownerToken,
   type Menu,
   type Production,
-  type Restaurant,
 } from '../../../lib/menu-api'
 import type { SurplusListing, SurplusListingInput } from '../../../lib/listing-api'
 import MenuShell from '../menu/MenuShell'
+import OwnerNoRestaurant from '../OwnerNoRestaurant'
+import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
 
-const currency = (value: number) => `Rp ${Math.round(value).toLocaleString('id-ID')}`
+
+const currency = rupiah
+const productionDateLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`))
 function localDate(offsetDays = 0) {
   const date = new Date()
   date.setDate(date.getDate() + offsetDays)
@@ -44,7 +51,7 @@ type ListingFormValues = {
 export default function ListingForm() {
   const router = useRouter()
   const [token, setToken] = useState<string | null>(null)
-  const [restaurant, setRestaurant] = useState<Restaurant | null>(null)
+  const { restaurant, status: restaurantStatus, refresh: refreshRestaurant } = useOwnerRestaurant()
   const [menus, setMenus] = useState<Menu[]>([])
   const [productions, setProductions] = useState<Production[]>([])
   const [listings, setListings] = useState<SurplusListing[]>([])
@@ -59,8 +66,10 @@ export default function ListingForm() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [invalid, setInvalid] = useState<'price' | 'quantity' | 'pickup' | null>(null)
 
   useEffect(() => {
+    if (restaurantStatus !== 'ready') return
     let cancelled = false
     void (async () => {
       const value = ownerToken()
@@ -74,10 +83,7 @@ export default function ListingForm() {
       const validEdit = Number.isSafeInteger(edit) && edit > 0 ? edit : null
       setEditId(validEdit)
       try {
-        const restaurants = await ownerRequest<Restaurant[]>('/api/owner/restaurants', value)
-        const first = restaurants[0] ?? null
-        if (cancelled) return
-        setRestaurant(first)
+        const first = restaurant
         if (!first) return
         const current = validEdit
           ? await ownerRequest<SurplusListing>(`/api/owner/listings/${validEdit}`, value)
@@ -116,7 +122,7 @@ export default function ListingForm() {
       }
     })()
     return () => { cancelled = true }
-  }, [router])
+  }, [router, restaurantStatus, restaurant])
 
   const production = productions.find((record) => record.productionRecordId === productionId) ?? null
   const menu = menus.find((item) => item.menuId === production?.menuId) ?? null
@@ -144,20 +150,24 @@ export default function ListingForm() {
       setError('Pilih menu yang memiliki catatan produksi dan surplus hari ini.')
       return
     }
-    if (!form.reportValidity()) return
+    setInvalid(null)
     const price = Number(rescuePrice)
     if (!Number.isFinite(price) || price <= 0 || price >= (menu?.normalPrice ?? 0)) {
+      setInvalid('price'); document.getElementById('listing-price')?.focus()
       setError('Harga surplus harus lebih kecil dari harga normal menu.')
       return
     }
     if (new Date(`${pickupDate}T${pickupStart}:00`).getTime() <= now.getTime() || new Date(`${pickupDate}T${pickupEnd}:00`).getTime() <= new Date(`${pickupDate}T${pickupStart}:00`).getTime()) {
+      setInvalid('pickup'); document.getElementById('listing-date')?.focus()
       setError('Jendela pickup harus dimulai di masa depan dan berakhir setelah waktu mulai.')
       return
     }
     if (quantity < sold || quantity > maxQuantity) {
+      setInvalid('quantity'); document.getElementById('listing-quantity')?.focus()
       setError(`Jumlah harus di antara ${sold} dan ${maxQuantity} porsi berdasarkan stok produksi.`)
       return
     }
+    if (!form.reportValidity()) return
     const payload: SurplusListingInput = {
       productionRecordId: production.productionRecordId,
       rescuePrice: price,
@@ -192,73 +202,19 @@ export default function ListingForm() {
   }
 
   return (
-    <MenuShell restaurant={restaurant?.name ?? 'Restoran Baru'} active="listing">
-      <header className="listing-form-topbar">
-        <div>
-          <div className="listing-breadcrumb"><Link href="/owner/">{restaurant?.name ?? 'Partner Portal'}</Link><Image src="/listing/crumb.svg" alt="" width={4} height={7} /><Link href="/owner/listings/">Listing Surplus</Link><Image src="/listing/crumb.svg" alt="" width={4} height={7} /><strong>{editId ? 'Ubah Listing' : 'Buat Listing Baru'}</strong></div>
-          <small>Route: /owner/listings/new</small>
-        </div>
-        <div className="listing-form-top-actions">
-          <button type="button" form="surplus-listing-form" disabled={saving} onClick={(event) => { const form = event.currentTarget.form; if (form?.reportValidity()) void save('Draft', form) }}><Image src="/listing/draft.svg" alt="" width={10} height={14} />Simpan Draft</button>
-          <button className="primary" type="submit" form="surplus-listing-form" disabled={saving}><Image src="/listing/publish.svg" alt="" width={14} height={14} />{saving ? 'Menyimpan…' : editId ? 'Simpan Perubahan' : 'Publikasikan Listing'}</button>
-        </div>
-      </header>
-      <main className="listing-form-page">
-        <div className="listing-form-heading"><h1>{editId ? 'Ubah Listing Surplus' : 'Buat Surplus Listing Baru'}</h1><p>Publikasikan surplus makanan berlebih dari dapur Anda dengan harga terjangkau untuk pelanggan sekitar.</p></div>
-        {loading ? <div className="listing-state">Memuat menu dan catatan produksi…</div> : !restaurant ? <div className="listing-state"><h2>Profil restoran belum tersedia</h2><p>Buat profil restoran sebelum membuat listing.</p><Link href="/owner/settings/">Atur Profil Restoran →</Link></div> : (
-          <div className="listing-form-grid">
-            <form id="surplus-listing-form" className="listing-form-column" onSubmit={submit('Active')}>
-              <section className="listing-card menu-select-card">
-                <div className="listing-section-heading"><div><span>1</span><h2>Pilihan Menu Terdaftar</h2></div><small>Pilih dari katalog dapur aktif</small></div>
-                <label className="listing-select-wrap"><span className="sr-only">Menu dan catatan produksi</span><select value={productionId ?? ''} onChange={(event) => selectProduction(event.target.value)} required disabled={!!editId}>
-                  <option value="">Pilih menu dengan catatan produksi</option>
-                  {availableMenus.map((item) => productions.filter((record) => record.menuId === item.menuId && (record.surplusQuantity > 0 || record.productionRecordId === productionId)).map((record) => <option key={record.productionRecordId} value={record.productionRecordId}>{item.name} — {item.category} · {record.surplusQuantity} porsi tersedia</option>))}
-                </select><Image src="/listing/chevron.svg" alt="" width={12} height={8} /></label>
-                {menu ? <div className="listing-menu-summary">
-                  <div className="listing-menu-image"><Image src={image} alt={menu.name} fill sizes="80px" unoptimized /></div>
-                  <div><div className="listing-summary-meta"><span>{menu.category}</span><small>Katalog {restaurant.name}</small></div><strong>{menu.name}</strong><p>{menu.description}</p></div>
-                </div> : <p className="listing-inline-empty">Belum ada menu dengan catatan produksi dan jumlah surplus. <Link href="/owner/menu/">Tambah menu atau catatan produksi →</Link></p>}
-              </section>
-
-              <section className="listing-card">
-                <div className="listing-section-heading"><div><span>2</span><h2>Penentuan Harga &amp; Diskon Otomatis</h2></div></div>
-                <div className="listing-price-grid"><label><span>Harga Normal Reguler</span><output>{currency(menu?.normalPrice ?? 0)}</output></label><label><span>Harga Surplus (Rp) <b>Diskon {discount}%</b></span><div className="listing-price-input"><span>Rp</span><input type="number" min="1" max={Math.max(1, (menu?.normalPrice ?? 1) - 1)} step="1" value={rescuePrice} onChange={(event) => setRescuePrice(event.target.value)} required aria-label="Harga surplus" /></div></label></div>
-                <div className="listing-recommendation"><Image src="/listing/discount.svg" alt="" width={22} height={22} /><span><strong>Rekomendasi Cerdas Replate:</strong> Diskon 40%–60% terbukti meningkatkan kecepatan reservasi pelanggan hingga 3x lipat sebelum jam tutup operasional dapur.</span></div>
-              </section>
-
-              <section className="listing-card">
-                <div className="listing-section-heading"><div><span>3</span><h2>Jumlah Porsi Surplus</h2></div><small>Tersedia untuk diselamatkan</small></div>
-                <div className="listing-quantity-control"><div><strong>Porsi Makanan Siap Ambil</strong><small>Dapur menjaga kualitas makanan standar resto</small></div><div className="listing-stepper"><button type="button" aria-label="Kurangi porsi" disabled={quantity <= Math.max(1, sold)} onClick={() => setQuantity((value) => Math.max(Math.max(1, sold), value - 1))}><Image src="/listing/minus.svg" alt="" width={14} height={2} /></button><input aria-label="Jumlah porsi surplus" type="number" min={Math.max(1, sold)} max={maxQuantity} value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} required /><button type="button" aria-label="Tambah porsi" disabled={quantity >= maxQuantity} onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}><Image src="/listing/plus.svg" alt="" width={14} height={14} /></button></div></div>
-                <div className="listing-production-note"><Image src="/listing/sync.svg" alt="" width={14} height={14} /><span>Berdasarkan Catatan Produksi {production?.productionDate ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${production.productionDate}T00:00:00`)) : 'hari ini'}, terdapat estimasi <strong>{Math.max(0, maxQuantity)} porsi</strong> surplus yang bisa diselamatkan.</span></div>
-              </section>
-
-              <section className="listing-card">
-                <div className="listing-section-heading"><div><span>4</span><h2>Jadwal Pengambilan (Pickup Window)</h2></div></div>
-                <div className="listing-pickup-grid"><label><span>Tanggal Pengambilan</span><span className="listing-date-input"><Image src="/listing/calendar.svg" alt="" width={14} height={14} /><input type="date" min={localDate()} value={pickupDate} onChange={(event) => setPickupDate(event.target.value)} required disabled={sold > 0} /></span></label><label><span>Waktu Mulai</span><input type="time" value={pickupStart} onChange={(event) => setPickupStart(event.target.value)} required disabled={sold > 0} /></label><label><span>Waktu Selesai</span><input type="time" value={pickupEnd} onChange={(event) => setPickupEnd(event.target.value)} required disabled={sold > 0} /></label></div>
-                {sold > 0 && <small className="listing-field-help">Jadwal dikunci karena {sold} porsi sudah dipesan.</small>}
-              </section>
-
-              <section className="listing-card">
-                <div className="listing-section-heading"><div><span>5</span><h2>Catatan Tambahan &amp; Instruksi Dapur</h2></div><small>Opsional</small></div>
-                <textarea maxLength={250} value={instructions} onChange={(event) => setInstructions(event.target.value)} placeholder="Bawa wadah atau tas kain sendiri untuk mendukung gerakan zero waste!" aria-label="Catatan dan instruksi dapur" />
-                <div className="listing-note-footer"><span><Image src="/listing/instructions.svg" alt="" width={9} height={12} />Tampak pada detail pesanan dan tiket pickup pelanggan</span><small>{instructions.length} / 250</small></div>
-              </section>
-              {error && <p className="listing-alert" role="alert">{error}</p>}
-              <div className="listing-form-bottom"><button type="button" disabled={saving} onClick={(event) => { const form = event.currentTarget.form; if (form?.reportValidity()) void save('Draft', form) }}><Image src="/listing/draft.svg" alt="" width={10} height={14} />Simpan Draft</button><button type="submit" disabled={saving}><Image src="/listing/publish.svg" alt="" width={14} height={14} />{saving ? 'Menyimpan…' : 'Publikasikan Listing'}</button></div>
-            </form>
-
-            <aside className="listing-preview-column" aria-label="Pratinjau listing untuk customer">
-              <div className="listing-live-label"><span>● LIVE PREVIEW REAL-TIME</span><small>Sinkronisasi Otomatis</small></div>
-              <div className="listing-preview-heading"><h2>Tampilan di Aplikasi Customer</h2><p>Simulasi kartu makanan marketplace yang langsung dilihat pembeli.</p></div>
-              <article className="customer-food-card">
-                <div className="customer-food-photo"><Image src={image} alt={menu?.name ?? 'Pratinjau menu'} fill sizes="370px" unoptimized /><button type="button" aria-label="Simpan ke favorit"><Image src="/listing/favorite.svg" alt="" width={16} height={16} /></button><span className="customer-discount">Hemat {discount}%</span><div className="customer-photo-ribbon"><span><Image src="/listing/pickup.svg" alt="" width={12} height={12} />Pickup {pickupStart}–{pickupEnd} WIB</span><b>Sisa {Math.max(0, quantity - sold)} porsi</b></div></div>
-                <div className="customer-food-content"><div className="customer-partner"><span>● {restaurant?.name ?? 'Nama Restoran'}</span><span>Partner Restoran</span></div><h3>{menu?.name ?? 'Nama Menu Surplus'}</h3><p>{instructions || menu?.description || 'Deskripsi menu akan tampil di sini.'}</p><div className="customer-tags"><span>{menu?.category ?? 'Kategori'}</span>{menu?.dietTags.slice(0, 2).map((tag) => <span key={tag}>{tag}</span>)}</div><div className="customer-price"><div><small>{currency(menu?.normalPrice ?? 0)}</small><strong>{currency(Number(rescuePrice) || 0)}</strong></div><button type="button" disabled>＋ Keranjang</button></div></div>
-              </article>
-              <section className="listing-impact-card"><h3><Image src="/listing/badge.svg" alt="" width={16} height={16} />Simulasi Dampak Penyelamatan</h3><div><article><small>Limbah dicegah</small><strong>~{(Math.max(0, quantity - sold) * 0.55).toFixed(2)} kg</strong><span>estimasi makanan terselamatkan</span></article><article><small>Potensi pemulihan</small><strong>{currency((Number(rescuePrice) || 0) * Math.max(0, quantity - sold))}</strong><span>pendapatan kembali ke kasir</span></article></div><p>Jika {Math.max(0, quantity - sold)} porsi ini terselamatkan, potensi pendapatan hingga {currency((Number(rescuePrice) || 0) * Math.max(0, quantity - sold))}.</p></section>
-              <section className="listing-quality-card"><Image src="/listing/kitchen.svg" alt="" width={16} height={16} /><div><strong>Garansi Kualitas Replate</strong><p>Listing surplus akan otomatis ditutup saat stok habis atau waktu pickup berakhir.</p></div></section>
-            </aside>
-          </div>
-        )}
+    <MenuShell restaurant={restaurant?.name ?? ''} active="listing">
+      <main className="listing-page listing-editor">
+        <header className="listing-heading"><h1>{editId ? 'Ubah Listing Surplus' : 'Buat Listing Surplus'}</h1><p>Terbitkan makanan dari surplus produksi yang tercatat.</p></header>
+        {restaurantStatus === "error" ? <><p role="alert">Restoran belum dapat dimuat.</p><button onClick={() => void refreshRestaurant()}>Coba Lagi</button></> : restaurantStatus === "loading" || loading ? <div className="listing-state" role="status">Memuat menu dan catatan produksi…</div> : !restaurant && !error ? <OwnerNoRestaurant text="Buat profil restoran sebelum membuat listing." /> : !restaurant ? <p className="listing-alert" role="alert">⚠ {error}</p> : !editId && !availableMenus.length && !error ? <div className="listing-state"><h2>Belum ada menu dengan surplus</h2><p>Tambahkan menu atau catat produksi dengan surplus terlebih dahulu.</p><Link className="listing-primary" href="/owner/menu/">Tambah menu atau catatan produksi</Link></div> : <form id="surplus-listing-form" onSubmit={submit('Active')} noValidate>
+          {error && <p className="listing-alert" role="alert">⚠ {error}</p>}
+          <section className="listing-card"><h2>Menu &amp; sumber surplus</h2><Select id="listing-production" label="Pilih menu" value={String(productionId ?? '')} onChange={selectProduction} required disabled={!!editId} options={[{ value: '', label: 'Pilih menu dengan catatan produksi' }, ...availableMenus.flatMap(item => productions.filter(record => record.menuId === item.menuId && (record.surplusQuantity > 0 || record.productionRecordId === productionId)).map(record => ({ value: String(record.productionRecordId), label: `${item.name} · ${record.surplusQuantity} porsi tersedia` })))]} /><small>Pilih menu dengan catatan produksi dan surplus.</small>{production ? <><p>Catatan {productionDateLabel(production.productionDate)}: {production.producedQuantity} diproduksi, {production.soldQuantity} terjual reguler, {production.surplusQuantity} surplus.</p><strong>{maxQuantity} porsi tersedia dari catatan produksi</strong></> : <p>Belum ada menu dengan catatan produksi dan jumlah surplus. <Link href="/owner/menu/">Catat produksi →</Link></p>}</section>
+          <section className="listing-card"><h2>Harga surplus</h2><small>Harga normal menu</small><p className="listing-price">{menu ? currency(menu.normalPrice) : 'Belum ada menu dipilih'}</p><label htmlFor="listing-price">Harga surplus (Rp)</label><input id="listing-price" type="number" min="1" max={Math.max(1, (menu?.normalPrice ?? 1) - 1)} step="1" value={rescuePrice} onChange={event => setRescuePrice(event.target.value)} required aria-invalid={invalid === 'price'} aria-describedby="price-help" /><small id="price-help">{invalid === 'price' ? `⚠ ${error}` : 'Harus lebih kecil dari harga normal menu.'}</small><p>{discount ? `Diskon ${discount}%` : 'Persentase diskon dihitung setelah harga diisi.'}</p></section>
+          <section className="listing-card"><h2>Jumlah porsi</h2><p>Tidak boleh melebihi surplus tercatat.</p><div className="listing-stepper"><button type="button" aria-label="Kurangi porsi" disabled={quantity <= Math.max(1, sold)} onClick={() => setQuantity(value => Math.max(Math.max(1, sold), value - 1))}>−</button><input id="listing-quantity" aria-label="Jumlah porsi surplus" aria-invalid={invalid === 'quantity'} aria-describedby="quantity-help" type="number" min={Math.max(1, sold)} max={maxQuantity} value={quantity} onChange={event => setQuantity(Number(event.target.value))} required /><button type="button" aria-label="Tambah porsi" disabled={quantity >= maxQuantity} onClick={() => setQuantity(value => Math.min(maxQuantity, value + 1))}>＋</button></div><small id="quantity-help">{invalid === 'quantity' && `⚠ ${error}`}</small></section>
+          <section className="listing-card"><h2>Jadwal pengambilan</h2><label htmlFor="listing-date">Tanggal pickup</label><input id="listing-date" type="date" min={localDate()} value={pickupDate} onChange={event => setPickupDate(event.target.value)} required disabled={sold > 0} aria-invalid={invalid === 'pickup'} aria-describedby="pickup-help" /><div className="listing-time-grid"><label>Waktu mulai<input type="time" value={pickupStart} onChange={event => setPickupStart(event.target.value)} required disabled={sold > 0} aria-invalid={invalid === 'pickup'} aria-describedby="pickup-help" /></label><label>Waktu selesai<input type="time" value={pickupEnd} onChange={event => setPickupEnd(event.target.value)} required disabled={sold > 0} aria-invalid={invalid === 'pickup'} aria-describedby="pickup-help" /></label></div><small id="pickup-help">{invalid === 'pickup' ? `⚠ ${error}` : 'Gunakan WIB. Mulai harus di masa depan; selesai harus setelah mulai.'}</small>{sold > 0 && <small>Jadwal dikunci karena {sold} porsi sudah dipesan.</small>}</section>
+          <section className="listing-card"><h2>Catatan &amp; instruksi pickup</h2><label htmlFor="listing-instructions">Instruksi pickup (opsional)</label><textarea id="listing-instructions" maxLength={250} value={instructions} onChange={event => setInstructions(event.target.value)} placeholder="Tulis instruksi pickup (opsional)..." /><small>{instructions.length}/250 karakter</small><p>Ditampilkan pada detail pesanan customer.</p></section>
+          <section className="listing-card listing-preview"><h2>Pratinjau marketplace</h2><div className="listing-preview-photo"><Image src={image} alt={menu?.name ?? 'Pratinjau menu'} fill sizes="(max-width: 760px) 100vw, 1100px" unoptimized /></div>{menu ? <><h3>{menu.name}</h3><p>{currency(Number(rescuePrice) || 0)} · {quantity} porsi · {pickupStart}–{pickupEnd} WIB</p></> : <p>Pilih menu, isi harga, jumlah, dan jadwal untuk melihat pratinjau.</p>}</section>
+          <p className="listing-info">◷　Listing otomatis ditutup saat stok habis atau waktu pickup berakhir.</p><div className="listing-actions"><button type="button" disabled={saving} onClick={event => { const form = event.currentTarget.form; if (form) void save('Draft', form) }}>Simpan Draft</button><button type="submit" disabled={saving}>{saving ? 'Menyimpan…' : editId ? 'Simpan Perubahan' : 'Publikasikan Listing'}</button></div>
+        </form>}
       </main>
     </MenuShell>
   )

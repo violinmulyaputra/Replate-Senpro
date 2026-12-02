@@ -9,6 +9,8 @@ const environmentSchema = z.object({
   JWT_EXPIRES_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
   FRONTEND_URL: z.url().default('http://localhost:3000'),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
+  DEV_RESET_LINK_LOG: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_USER: z.string().optional(),
@@ -27,6 +29,8 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
     databaseUrl: value.DATABASE_URL,
     aiTrainingApiKey: value.AI_TRAINING_API_KEY,
     frontendUrl: value.FRONTEND_URL,
+    devResetLinkLog: value.DEV_RESET_LINK_LOG,
+    trustProxy: value.TRUST_PROXY,
     port: value.PORT,
     smtp: value.SMTP_HOST ? {
       host: value.SMTP_HOST,

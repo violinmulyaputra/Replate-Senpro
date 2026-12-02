@@ -4,8 +4,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { clearSession, readSession, type Session } from '../lib/session'
-import OwnerRecommendations from './owner/OwnerRecommendations'
-import MenuShell from './owner/menu/MenuShell'
+import OwnerDashboard from './owner/dashboard/OwnerDashboard'
 
 export default function RoleHome({ role }: { role: Session['role'] }) {
   const router = useRouter()
@@ -19,25 +18,7 @@ export default function RoleHome({ role }: { role: Session['role'] }) {
     else queueMicrotask(() => setSession(current))
   }, [role, router])
 
-  function logout() {
-    clearSession()
-    router.push('/login/')
-  }
-
-  if (role === 'RestaurantOwner') {
-    return (
-      <MenuShell restaurant="" active="dashboard">
-        <header className="menu-header">
-          <div>
-            <small>Dashboard Owner</small>
-            <h1>{session ? `Halo, ${session.name}` : 'Memuat...'}</h1>
-          </div>
-          {session && <button type="button" className="menu-secondary owner-dashboard-logout" onClick={logout}>Keluar Akun</button>}
-        </header>
-        {session && <div className="owner-dashboard-content"><OwnerRecommendations token={session.token} /></div>}
-      </MenuShell>
-    )
-  }
+  if (role === 'RestaurantOwner') return <OwnerDashboard session={session} />
 
   return (
     <main className="auth-page">
@@ -57,7 +38,10 @@ export default function RoleHome({ role }: { role: Session['role'] }) {
             <p>Akun customer Anda sudah aktif.</p>
             <button
               className="auth-submit"
-              onClick={logout}
+              onClick={() => {
+                clearSession()
+                router.push('/login/')
+              }}
             >
               Keluar Akun
             </button>

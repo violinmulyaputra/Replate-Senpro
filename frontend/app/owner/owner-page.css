@@ -1,0 +1,35 @@
+/* Shared owner page content layer (batch 4). Used inside MenuShell's <main>.
+   .op-page       vertical stack of page sections
+   .op-header     page title block: h1 + .op-lead, optional .op-header__actions (buttons right on desktop)
+   .op-card       white surface card (24px radius); .op-card--tint light-green band; .op-card--dark ink panel
+   .op-grid-2/3/4 responsive equal-column grids (stack on mobile)
+   .op-empty      centered empty/no-restaurant block (icon tile, title, text, full-width action) */
+.op-page { display: grid; gap: 24px; min-width: 0; font-family: var(--rp-font); color: var(--rp-ink); }
+.op-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.op-header > div:first-child { display: grid; gap: 8px; min-width: 0; }
+.op-header h1 { margin: 0; font-size: clamp(26px, 3vw, 32px); line-height: 1.2; letter-spacing: -0.02em; }
+.op-lead { margin: 0; color: var(--rp-muted); font-size: 15px; }
+.op-header__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.op-card { background: var(--rp-surface); border-radius: var(--rp-panel-radius); padding: 24px; min-width: 0; }
+.op-card--tint { background: var(--rp-primary-100); }
+.op-card--dark { background: var(--rp-ink); color: white; }
+.op-grid-2, .op-grid-3, .op-grid-4 { display: grid; gap: 16px; }
+.op-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.op-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.op-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.op-empty { display: grid; justify-items: center; text-align: center; gap: 12px; }
+.op-empty__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.op-empty h2 { margin: 4px 0 0; font-size: 20px; }
+.op-empty p { margin: 0; color: var(--rp-muted); font-size: 14px; }
+.op-empty .rp-btn { justify-self: stretch; margin-top: 4px; }
+
+@media (max-width: 900px) {
+  .op-grid-3, .op-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .op-page { gap: 16px; }
+  .op-header { align-items: stretch; }
+  .op-header__actions, .op-header__actions .rp-btn { width: 100%; }
+  .op-card { padding: 20px; }
+  .op-grid-2 { grid-template-columns: minmax(0, 1fr); }
+}

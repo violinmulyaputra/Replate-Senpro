@@ -232,3 +232,67 @@
   .listing-form-bottom { flex-direction: column; }
   .listing-form-bottom button { width: 100%; }
 }
+
+/* Listing pages */
+.listing-page { min-width: 0; color: #202522; }
+.listing-heading { margin: 0 0 28px; }
+.listing-heading h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.2; }
+.listing-heading p { margin: 0; color: #69736d; font-size: 14px; }
+.listing-page .listing-stats { gap: 0; margin-bottom: 28px; border-radius: 24px; background: #ddede5; padding: 24px; }
+.listing-page .listing-stats article { padding: 0; background: none; box-shadow: none; }
+.listing-page .listing-stats strong { font-size: 28px; }
+.listing-filter-card, .listing-item, .listing-page .listing-card, .listing-page .listing-state { margin-bottom: 28px; padding: 24px; border-radius: 24px; background: #fff; box-shadow: none; }
+.listing-filter-card h2, .listing-item h2, .listing-card h2 { margin: 0 0 16px; font-size: 20px; }
+.listing-filter-card label, .listing-card label { display: block; margin: 12px 0 6px; font-size: 14px; font-weight: 600; }
+.listing-filter-card input, .listing-card input:not(.listing-stepper input), .listing-card select, .listing-card textarea { display: block; box-sizing: border-box; width: 100%; min-height: 52px; margin-top: 6px; padding: 12px 16px; border: 1px solid #202522; border-radius: 16px; background: white; color: #202522; font: inherit; }
+.listing-card textarea { min-height: 120px; resize: vertical; }
+.listing-filter-card p { margin: 20px 0 8px; font-size: 14px; font-weight: 600; }
+.listing-page .listing-filters { flex-wrap: wrap; margin: 0 0 20px; gap: 8px; }
+.listing-page .listing-filters button { min-height: 44px; padding: 8px 14px; border: 1px solid #202522; border-radius: 999px; color: #202522; }
+.listing-page .listing-filters .selected { border-color: #1f6b4f; color: #1f6b4f; }
+.listing-primary, .listing-actions a, .listing-actions button { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; width: 100%; padding: 10px 16px; border: 1px solid #202522; border-radius: 999px; background: #1c2320; color: white; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.listing-item-head { display: flex; align-items: center; gap: 14px; }
+.listing-item-head img { width: 64px; height: 64px; object-fit: cover; border-radius: 16px; }
+.listing-item-head h2 { margin: 0 0 8px; font-size: 18px; }
+.listing-page .listing-status { min-height: 34px; align-items: center; padding: 0 14px; font-size: 12px; }
+.listing-page .listing-status.active { background: #1f6b4f; color: white; }
+.listing-page .listing-status.draft { background: white; color: #202522; border: 1px solid #202522; }
+.listing-page .listing-status.closed { background: #202522; color: white; }
+.listing-item-data { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin: 20px 0; }
+.listing-item-data small, .listing-item-data strong, .listing-item-data span { display: block; }
+.listing-item-data small, .listing-item-data span { color: #69736d; font-size: 12px; }
+.listing-item-data strong { margin: 8px 0 4px; }
+.listing-item-data .listing-price { font-size: 24px; }
+.listing-actions { display: flex; gap: 12px; }
+.listing-actions a, .listing-actions button:first-child { background: white; color: #202522; }
+.listing-actions button:disabled { background: #ddede5; border-color: #ddede5; color: #1f6b4f; cursor: not-allowed; }
+.listing-footnote { color: #69736d; font-size: 12px; }
+.listing-page .listing-card { margin-bottom: 24px; }
+.listing-card small { display: block; margin-top: 8px; color: #69736d; font-size: 12px; }
+.listing-card p { color: #69736d; font-size: 13px; line-height: 1.6; }
+.listing-card .listing-price { color: #202522; font-size: 22px; font-weight: 700; }
+.listing-card [aria-invalid="true"] { border: 2px solid #b42318 !important; }
+.listing-card [aria-invalid="true"] + small, .listing-card small:has(+ [aria-invalid="true"]) { color: #b42318; }
+.listing-time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.listing-page .listing-stepper { display: inline-flex; padding: 0; }
+.listing-page .listing-stepper button { width: 44px; height: 44px; border-radius: 50%; background: #ddede5; font-size: 20px; }
+.listing-page .listing-stepper input { width: 50px; height: 44px; }
+.listing-preview-photo { position: relative; height: 180px; overflow: hidden; border-radius: 16px; }
+.listing-preview-photo img { object-fit: cover; }
+.listing-info { padding: 18px; border-radius: 16px; background: #ddede5; color: #1f6b4f; }
+.listing-page .listing-state { padding: 40px 24px; }
+.listing-page .listing-state .listing-primary { margin-top: 24px; color: white; }
+.listing-page .listing-alert { margin: 0 0 20px; border: 1px solid #b42318; }
+.listing-dialog { width: min(600px, calc(100% - 32px)); border: 0; border-radius: 24px; padding: 24px; color: #202522; }
+.listing-dialog::backdrop { background: #0008; }
+.listing-dialog h2 { font-size: 20px; }
+.listing-dialog p { line-height: 1.6; }
+.listing-page :focus-visible, .listing-dialog :focus-visible { outline: 3px solid #1f6b4f; outline-offset: 3px; }
+@media (max-width: 760px) {
+ .listing-heading h1 { font-size: 26px; }
+ .listing-page .listing-stats { grid-template-columns: 1fr; gap: 18px; }
+ .listing-item-data { grid-template-columns: 1fr; gap: 14px; }
+ .listing-item-data strong { margin: 4px 0; }
+ .listing-filter-card, .listing-item, .listing-page .listing-card, .listing-page .listing-state { padding: 20px; }
+ .listing-editor > form > .listing-actions { flex-direction: column; }
+}

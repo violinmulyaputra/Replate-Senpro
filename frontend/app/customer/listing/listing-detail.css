@@ -1,0 +1,57 @@
+.listing-detail .cs-page { gap: 28px; }
+.listing-detail .cs-grid-2 { grid-template-columns: minmax(0, 1fr) minmax(280px, 29%); }
+.listing-detail :is(h2, h3, p) { margin: 0; }
+.listing-detail h2 { font-size: 20px; }
+.listing-detail h3 { font-size: 17px; }
+.listing-detail p { color: var(--rp-muted); font-size: 14px; line-height: 1.55; }
+.listing-toolbar { display: flex; align-items: center; gap: 8px; }
+.listing-toolbar .cs-back { margin-right: auto; }
+.listing-toolbar button { border: 0; color: inherit; background: transparent; min-height: 44px; font: 700 14px var(--rp-font); padding-inline: 8px; }
+.listing-banner { display: flex; align-items: center; gap: 12px; padding: 18px; border-radius: 20px; background: var(--rp-primary-100); color: var(--rp-primary-700); font-size: 14px; font-weight: 700; }
+.listing-banner svg { flex: none; }
+.listing-banner--error { background: white; color: var(--rp-ink); border: 2px solid var(--rp-border); }
+.listing-main { display: grid; gap: 28px; min-width: 0; }
+.listing-main section { display: grid; gap: 12px; }
+.listing-main .listing-title { gap: 8px; }
+.listing-title > strong { color: var(--rp-primary-700); font-size: 14px; }
+.listing-photo { position: relative; min-width: 0; overflow: hidden; height: clamp(240px, 31vw, 400px); border-radius: 24px; background: var(--rp-primary-100); }
+.listing-photo img { object-fit: cover; }
+.listing-extra-photos { display: flex; gap: 12px; margin-top: -12px; }
+.listing-extra-photos .listing-photo { flex: 1; height: 110px; }
+.listing-pickup { background: var(--rp-primary-100); }
+.listing-pickup :is(h2, p) { color: var(--rp-primary-700); }
+.listing-pickup > strong { font-size: 24px; }
+.listing-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.listing-tags li { padding: 6px 12px; font-size: 13px; border-radius: var(--rp-pill); background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.listing-location .listing-photo { height: 200px; }
+.listing-location .listing-photo img { object-fit: contain; padding: 16px; }
+.listing-location a { justify-self: start; }
+.listing-purchase { display: grid; gap: 18px; }
+.listing-purchase > .cs-back { justify-self: center; }
+.listing-quantity { display: flex; align-items: center; gap: 14px; font-weight: 700; }
+.listing-quantity button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--rp-ink); color: white; }
+.listing-quantity button:disabled { background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.listing-quantity output { min-width: 24px; text-align: center; }
+.listing-detail .rp-state { padding: 28px; }
+.listing-detail .rp-skeleton i {
+  min-height: 56px;
+  border: 0;
+  background: linear-gradient(var(--rp-primary-100) 0 0) left center / 56px 56px no-repeat,
+    linear-gradient(var(--rp-primary-100) 0 0) 68px 12px / calc(100% - 68px) 10px no-repeat,
+    linear-gradient(var(--rp-primary-100) 0 0) 68px 32px / min(120px, 32%) 8px no-repeat;
+}
+.listing-detail .rp-state--error { text-align: center; border: 2px solid var(--rp-border); }
+.listing-detail .rp-state--error strong { flex-direction: column; }
+.listing-detail .rp-state--error .rp-state__action > * { width: 100%; }
+.listing-detail :is(.rp-price, output) { font-variant-numeric: tabular-nums; }
+.listing-detail :is(.rp-state--empty, .rp-state--error) strong { font-size: 20px; }
+.listing-detail :is(.rp-state--empty, .rp-state--error) strong svg { width: 56px; height: 56px; padding: 16px; border-radius: 20px; background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.listing-detail .rp-state--error strong svg { width: 24px; height: 24px; padding: 0; background: transparent; color: inherit; border-radius: 0; }
+.listing-detail :is(.rp-state--empty, .rp-state--error) p { margin: 12px 0; }
+@media (max-width: 760px) {
+  .listing-detail .cs-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .listing-detail .cs-page { width: calc(100% - 48px); padding-top: 24px; }
+  .listing-photo { height: 240px; }
+  .listing-extra-photos .listing-photo { height: 86px; }
+  .listing-location .listing-photo { height: 170px; }
+}

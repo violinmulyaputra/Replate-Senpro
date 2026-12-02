@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import express, { type RequestHandler } from 'express'
 import { z } from 'zod'
+import { parseLimit } from './pagination.js'
 
 const photoUrl = z
   .string()
@@ -44,7 +45,7 @@ export type ProductionRecord = ProductionInput & {
   productionDate: string
   recordedAt: Date
 }
-export type ProductionFilters = { menuId?: number; from?: string; to?: string }
+export type ProductionFilters = { menuId?: number; from?: string; to?: string; limit?: number }
 export type MenuStore = {
   list(ownerId: number, restaurantId: number): Promise<MenuRecord[] | null>
   create(
@@ -118,6 +119,8 @@ export function addMenuRoutes(
       dotfiles: 'deny',
       immutable: true,
       maxAge: '1y',
+      // Marketplace images are public and rendered by the separate frontend origin.
+      setHeaders: (response) => response.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
     }),
   )
   app.get(
@@ -227,10 +230,13 @@ export function addMenuRoutes(
       const query = z.object({ menuId: z.string().optional(), from: z.string().optional(), to: z.string().optional() }).safeParse(request.query)
       if (!restaurantId || !query.success) return response.status(400).json({ title: 'Invalid production filters.' })
       const { menuId, from, to } = query.data
+      const limit = parseLimit(request.query.limit)
+      if (limit === null) return response.status(400).json({ title: 'Invalid limit.' })
       if ((menuId !== undefined && !id(menuId)) || (from !== undefined && !date(from)) || (to !== undefined && !date(to)) || (from && to && from > to)) {
         return response.status(400).json({ title: 'Invalid production filters.' })
       }
       const records = await store.productionHistory(response.locals.ownerId as number, restaurantId, {
+        ...(limit !== undefined ? { limit } : {}),
         ...(menuId !== undefined ? { menuId: id(menuId)! } : {}),
         ...(from !== undefined ? { from } : {}),
         ...(to !== undefined ? { to } : {}),

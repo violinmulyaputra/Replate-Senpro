@@ -1,0 +1,48 @@
+.owner-dashboard.op-page { gap: 28px; }
+.owner-dashboard .dashboard-stats { border-radius: 28px; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.dashboard-stats dt, .dashboard-stats small, .dashboard-note, .dashboard-pickup p { color: var(--rp-muted); font-size: 13px; }
+.dashboard-stats dd { margin: 8px 0 0; display: grid; gap: 6px; }
+.dashboard-stats strong { font-size: 28px; line-height: 1.2; }
+.dashboard-note, .dashboard-pickup :is(h2, p) { margin: 0; }
+.dashboard-shortcuts a { display: grid; align-content: start; gap: 10px; text-decoration: none; font-weight: 700; }
+.dashboard-shortcuts a:hover { background: var(--rp-primary-100); }
+.dashboard-shortcuts svg, .owner-dashboard .rp-state--loading svg { color: var(--rp-primary-700); }
+.dashboard-pickup { display: grid; gap: 20px; justify-items: start; }
+.dashboard-pickup h2 { font-size: 20px; }
+.owner-dashboard .rp-state { padding: 24px; }
+@media (max-width: 760px) {
+  .owner-dashboard .op-card { padding: 24px; }
+  .dashboard-shortcuts a.op-card { padding: 20px; }
+}
+
+.owner-recommendations {
+  margin: 20px 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #d7e6dc;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.owner-recommendations h2 { margin: 0 0 8px; font-size: 18px; }
+.owner-recommendations h3 { margin: 0; font-size: 15px; }
+.owner-recommendations p { margin: 6px 0; }
+.owner-recommendations ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.owner-recommendations li { border-top: 1px solid #d7e6dc; padding: 12px 0; }
+.owner-recommendation-filters { display: grid; gap: 10px; margin: 14px 0; }
+.owner-recommendation-filters label { display: grid; gap: 4px; font-weight: 600; }
+@media (min-width: 960px) {
+  .owner-recommendation-filters { grid-template-columns: minmax(240px, 2fr) minmax(180px, 1fr); }
+}
+.owner-recommendation-filters select,
+.owner-recommendation-filters input,
+.owner-recommendations button {
+  min-height: 40px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #d7e6dc;
+  border-radius: 8px;
+  background: #faf8f3;
+  color: inherit;
+  font: inherit;
+}
