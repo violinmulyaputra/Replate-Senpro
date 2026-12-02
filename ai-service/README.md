@@ -241,6 +241,57 @@ Simulasi tidak mereplikasi batas operasional Replate, seperti cap berbasis
 histori produksi dan tambahan buffer untuk stockout. Hasil hanya berlaku
 untuk proksi penjualan pada outlet ini.
 
+### Validasi eksternal pada penjualan POS Indonesia
+
+Sumber berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+adalah Mychael Maoeretz Engel, Ford Lumban Gaol, Aditya Kurniawan, dan Widodo
+Budiharto (2026), *Anonymous Transactional Dataset*, Mendeley Data V2,
+[DOI 10.17632/kcgf45y24m.2](https://doi.org/10.17632/kcgf45y24m.2).
+Unduh kedua CSV asli ke `output/indonesia-sales/`. CLI memverifikasi SHA-256
+dari [metadata file V2](https://data.mendeley.com/public-api/datasets/kcgf45y24m/files?folder_id=root&version=2).
+
+| File sumber | SHA-256 |
+|---|---|
+| [Products.csv](https://data.mendeley.com/public-files/datasets/kcgf45y24m/files/f7bc2906-5c36-4791-b84e-04ad26f7f80d/file_downloaded) | `09e3d91530797fb0c2c5a214f5660a6e2235521b1cf332382343c75e7708d047` |
+| [Transactions.csv](https://data.mendeley.com/public-files/datasets/kcgf45y24m/files/37d9b41e-ef66-4e3d-af99-30e14722cc5e/file_downloaded) | `36f2412969f8241e72b5f3eb395e5af13a7ba042de1e6ecdbe32bee23723ef90` |
+
+Dari folder `ai-service/` dengan environment Python proyek:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.indonesia --input-dir output/indonesia-sales --output-dir output/indonesia-sales
+```
+
+Pipeline mencocokkan nama dan varian yang tercatat pada item struk dengan
+metadata Snacks, memeriksa jumlah item terhadap `TotalItem`, dan menghitung
+setiap kemunculan item sebagai satu unit. `sales-long.csv` berisi 3.849
+observasi harian, sembilan ID produk asli, dan 27 pasangan outlet–produk.
+Hari tanpa transaksi untuk pasangan tersebut tidak diisi nol.
+
+Holdout 6 Agustus–30 September 2025 mencakup 743 observasi. Setiap pasangan
+outlet–produk memakai model, konfigurasi, dan cutoff H−113 sampai H−2 yang
+sama dengan Stuttgart. `forecast-predictions.csv` menyimpan prediksi per
+pasangan dan tanggal. `forecast-metrics.json` memuat metrik keseluruhan,
+per outlet, per produk, dan irisan observasi yang diprediksi ketiga model.
+Dataset sumber dan keluaran lokal ada di folder yang diabaikan Git.
+
+| Model | Prediksi / 743 | MAE pada 647 observasi bersama | RMSE pada 647 observasi bersama |
+|---|---:|---:|---:|
+| Moving Average | 653 | 0,640 | 0,856 |
+| Median | 707 | 0,631 | 0,972 |
+| Ridge | 735 | 0,670 | 0,898 |
+
+Median kembali unggul pada MAE. Moving Average unggul pada RMSE di Indonesia,
+sementara Ridge unggul pada RMSE di Stuttgart. Audit aturan pemilihan pada
+706 pasangan Median/Ridge mempertahankan Median. Ridge mencakup 98,92% label,
+tetapi MAE pada pasangan pembanding tidak turun 10%.
+
+Evaluasi hanya mencakup hari ketika transaksi produk tercatat. Satuannya
+adalah unit item POS tanpa verifikasi konversi ke porsi makanan. Status
+stockout tidak tersedia, sehingga pasangan bebas sensor dan permintaan
+yang tidak terpenuhi belum dapat dinilai. Perbandingan dengan Stuttgart
+menggunakan pola peringkat model karena satuan dan karakteristiknya berbeda.
+
 ## Menjalankan pipeline melalui API
 
 Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.

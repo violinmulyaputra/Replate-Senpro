@@ -61,16 +61,23 @@ def forecasts(menu_sales: pd.DataFrame, target: date) -> dict[str, float | None]
     }
 
 
-def predict_rows(sales: pd.DataFrame, targets: list[date]) -> list[dict]:
+def predict_rows(
+    sales: pd.DataFrame, targets: list[date], *,
+    series_fields: tuple[str, ...] = ("menu_id",), observed_only: bool = False,
+) -> list[dict]:
     rows = []
-    for menu, menu_sales in sales.groupby("menu_id", sort=True):
+    for series, menu_sales in sales.groupby(list(series_fields), sort=True):
+        identity = dict(zip(series_fields, series))
         actuals = menu_sales.set_index("date")["sold_quantity"]
         for target in targets:
+            stamp = pd.Timestamp(target)
+            if observed_only and stamp not in actuals.index:
+                continue
             predictions = forecasts(menu_sales, target)
-            actual = int(actuals.loc[pd.Timestamp(target)])
+            actual = int(actuals.loc[stamp])
             for model, prediction in predictions.items():
                 rows.append({
-                    "menu_id": menu, "date": target.isoformat(), "model": model,
+                    **identity, "date": target.isoformat(), "model": model,
                     "actual": actual, "prediction": prediction,
                 })
     return rows
@@ -91,16 +98,21 @@ def metrics(rows: list[dict]) -> dict:
     }
 
 
-def summarize(rows: list[dict]) -> dict:
+def summarize(
+    rows: list[dict], *, series_fields: tuple[str, ...] = ("menu_id",),
+    breakdowns: tuple[tuple[str, str], ...] = (("per_menu", "menu_id"),),
+) -> dict:
     def key(row):
-        return row["menu_id"], row["date"]
+        return tuple(row[field] for field in series_fields) + (row["date"],)
 
     predicted = {
         model: {key(row) for row in rows if row["model"] == model and row["prediction"] is not None}
         for model in MODELS
     }
     common = set.intersection(*predicted.values())
-    menus = sorted({row["menu_id"] for row in rows})
+    groups = {
+        field: sorted({row[field] for row in rows}) for _, field in breakdowns
+    }
     report = {}
     for scope, subset in (
         ("all_observations", rows),
@@ -111,9 +123,12 @@ def summarize(rows: list[dict]) -> dict:
             model_rows = [row for row in subset if row["model"] == model]
             report[scope][model] = {
                 "overall": metrics(model_rows),
-                "per_menu": {
-                    menu: metrics([row for row in model_rows if row["menu_id"] == menu])
-                    for menu in menus
+                **{
+                    label: {
+                        value: metrics([row for row in model_rows if row[field] == value])
+                        for value in groups[field]
+                    }
+                    for label, field in breakdowns
                 },
             }
 
@@ -135,17 +150,21 @@ def summarize(rows: list[dict]) -> dict:
     return report
 
 
-def evaluate(sales_path: Path, folds_path: Path, output_dir: Path) -> None:
-    sales, targets = load_inputs(sales_path, folds_path)
-    rows = predict_rows(sales, targets)
+def write_forecast_report(rows: list[dict], report: dict, output_dir: Path) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     with (output_dir / "forecast-predictions.csv").open("w", encoding="utf-8", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     with (output_dir / "forecast-metrics.json").open("w", encoding="utf-8", newline="\n") as output:
-        json.dump(summarize(rows), output, indent=2, allow_nan=False)
+        json.dump(report, output, indent=2, allow_nan=False)
         output.write("\n")
+
+
+def evaluate(sales_path: Path, folds_path: Path, output_dir: Path) -> None:
+    sales, targets = load_inputs(sales_path, folds_path)
+    rows = predict_rows(sales, targets)
+    write_forecast_report(rows, summarize(rows), output_dir)
 
 
 if __name__ == "__main__":
