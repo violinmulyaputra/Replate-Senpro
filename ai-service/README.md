@@ -197,6 +197,15 @@ tetap dikirim agar bisa diprofilkan. Respons tidak bisa disimpan di HTTP cache.
 Key hilang/salah menghasilkan `401`, query tidak valid `400`, dan restoran
 tidak ditemukan `404`.
 
+Contoh request
+
+```http
+GET /api/ai/training-data?restaurantId=1&from=2026-11-01&to=2026-11-30
+x-api-key: <service-key>
+```
+
+Contoh respons normal (`200 OK`)
+
 ```json
 {
   "schemaVersion": "1",
@@ -208,6 +217,21 @@ tidak ditemukan `404`.
   "surplusListings": [{ "surplusListingId": 3, "productionRecordId": 10, "rescuePrice": 12000,
     "initialQuantity": 5, "availableQuantity": 1, "pickupStart": "2026-11-01T09:00:00Z",
     "pickupEnd": "2026-11-01T11:00:00Z", "status": "Closed" }]
+}
+```
+
+Contoh respons ketika restoran ada dan histori kosong untuk rentang yang
+diminta (`200 OK`). Menu aktif tetap dikirim. Jika restoran juga tidak punya
+menu aktif, `menus` berisi `[]`.
+
+```json
+{
+  "schemaVersion": "1",
+  "synthetic": false,
+  "exportedAt": "2026-11-22T19:00:00.000Z",
+  "menus": [{ "menuId": 1, "restaurantId": 1, "name": "Nasi Ayam", "normalPrice": 25000, "isActive": true }],
+  "productionRecords": [],
+  "surplusListings": []
 }
 ```
 
