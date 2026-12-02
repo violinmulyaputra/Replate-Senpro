@@ -130,6 +130,9 @@ Bias negatif (lebih sering under-predict) sebagian disebabkan sensor sold-out pa
 
 ## Persiapan benchmark penjualan eksternal (#70)
 
+Ringkasan hasil Stuttgart, simulasi produksi, validasi Indonesia, dan status
+deliverable tersedia di [laporan evaluasi issue #70](../docs/ai-production-recommendation-evaluation.md).
+
 Sumber data adalah Fabian Taigel (2019), *Restaurant Sales Data with Features*,
 Mendeley Data V1, [DOI 10.17632/xv5kp6mxv7.1](https://doi.org/10.17632/xv5kp6mxv7.1),
 berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
