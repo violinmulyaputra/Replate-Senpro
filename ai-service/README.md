@@ -4,8 +4,9 @@ Pipeline Python untuk **AI Production Recommendation**: memprediksi permintaan p
 dan menghasilkan rekomendasi jumlah produksi yang kompatibel dengan model Prisma `ProductionRecommendation`.
 Mengikuti dokumen AI tim (scope, dataset schema, integration architecture — `AI/*.md` di commit `0c5e532`).
 
-> **Status:** pipeline, evaluasi, dan tes selesai secara lokal. Belum ada integrasi backend, dashboard, maupun
-> Azure Functions. Semua angka evaluasi di repo ini berasal dari **data sintetis**, bukan performa dunia nyata.
+> **Status:** CLI Python bisa mengambil histori dan menyimpan rekomendasi
+> langsung melalui backend Express. Owner dapat melihat hasil di dashboard.
+> Angka evaluasi berasal dari data uji dan belum mengukur performa penjualan nyata.
 > AI Food Safety Classifier **tidak** termasuk.
 
 ## Struktur
@@ -23,7 +24,7 @@ ai-service/
     evaluation.py     backtest rolling-origin kronologis + aturan pemilihan model
     synthetic.py      generator data SINTETIS berlabel, deterministik (seed)
     config.py         RecommendationConfig (semua aturan buffer dapat dikonfigurasi)
-    cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend}
+    cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend,run-api,run-batch}
   tests/              pytest (38 tes)
   fixtures/synthetic/training-data.synthetic.json   fixture SINTETIS (seed 42)
 ```
@@ -127,25 +128,145 @@ pembanding, cakupan ≥80%). Ini hanya perilaku pipeline pada data buatan; ulang
 
 Bias negatif (lebih sering under-predict) sebagian disebabkan sensor sold-out pada data sintetis.
 
-## Kontrak integrasi (usulan — perlu konfirmasi tim backend)
+## Menjalankan pipeline melalui API
 
-### Input: `GET /api/ai/training-data` (API key di header, mis. `x-api-key`)
+Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.
+Set `AI_API_BASE_URL` ke origin backend dan `AI_TRAINING_API_KEY` ke nilai
+yang sama dengan konfigurasi backend melalui environment lokal. Origin
+non-loopback harus memakai HTTPS.
+
+```powershell
+$env:PYTHONPATH = 'src'
+$env:AI_API_BASE_URL = 'http://localhost:5000'
+python -m replate_ai run-api --restaurant-id 1 --from 2026-09-01 --to 2026-10-26 --target-date 2026-10-27
+```
+
+Ganti ID dan tanggal sesuai data restoran. Rentang histori inklusif, maksimal
+112 hari, dan berakhir sebelum tanggal target. CLI mengambil histori,
+menjalankan model yang sama dengan command `recommend`, lalu mengirim hasil
+tanpa file perantara. Opsi `--config` menerima file konfigurasi yang sama
+dengan `recommend`. `--generated-at` menetapkan waktu run untuk pengujian.
+Jalankan dengan `--synthetic` jika histori berasal dari fixture
+`ReplateLocal`. Penanda sintetis dari API juga dipertahankan.
+
+Timeout jaringan adalah 15 detik per operasi I/O. POST dicoba ulang sekali
+setelah gangguan koneksi, timeout, atau HTTP 502/503/504 dengan body dan
+`generatedAt` yang sama. CLI mengembalikan exit code `2` untuk kegagalan
+API atau input, dengan pesan tahap yang gagal tanpa memuat kredensial atau
+body error. Jika histori tidak cukup, CLI tetap mengirim daftar `skipped`
+dan melaporkan jumlahnya. Ringkasan sukses menghitung hasil yang diakui API,
+termasuk hasil lama yang diterima tanpa menimpa baris terbaru.
+Jika respons POST hilang, CLI bisa melaporkan kegagalan konfirmasi meski
+backend sempat menyimpan hasil. Mengirim ulang hasil lama memerlukan payload
+asli yang identik, termasuk `generatedAt`. Retry otomatis mengirim ulang body
+yang sama selama eksekusi tersebut.
+
+Menjalankan `run-api` lagi mengambil ulang histori dan menghitung rekomendasi
+baru. Gunakan `generatedAt` baru dengan membiarkan CLI menetapkannya otomatis.
+
+Untuk mengulang verifikasi end-to-end, jalankan backend lokal pada port 5053
+seperti di bawah, lalu dari folder `backend/`:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --run-pipeline
+```
+
+Runner membuat histori uji sintetis terisolasi dan membandingkan hasil CLI
+dengan baris SQL Server. Bukti tersimpan di
+`ai-service/output/pipeline-api.local.synthetic.json`.
+Verifikasi lokal menyimpan satu rekomendasi 24 porsi. Pengiriman identik dan
+pengiriman ulang dari run lama tetap menyisakan satu baris dengan timestamp
+terbaru. Restoran dengan histori tidak cukup menghasilkan satu item
+`skipped` dan nol baris rekomendasi.
+
+## Kontrak integrasi
+
+### Input: `GET /api/ai/training-data`
+
+Endpoint Express membaca histori dari SQL Server melalui Prisma. Isi
+`AI_TRAINING_API_KEY` pada environment backend dengan secret khusus service
+(32–256 karakter ASCII tanpa spasi), lalu kirim nilainya lewat header
+`x-api-key`. Route hanya terdaftar jika key dikonfigurasi.
+
+Query wajib: `restaurantId` (integer positif), `from` dan `to` (tanggal
+`YYYY-MM-DD`). Kedua tanggal inklusif dan maksimal mencakup 112 hari.
+Satu respons berisi menu aktif dari satu restoran, catatan dalam rentang tanggal,
+dan listing surplus yang terhubung ke catatan tersebut. Menu aktif tanpa histori
+tetap dikirim agar bisa diprofilkan. Respons tidak bisa disimpan di HTTP cache.
+Key hilang/salah menghasilkan `401`, query tidak valid `400`, dan restoran
+tidak ditemukan `404`.
 
 ```json
 {
   "schemaVersion": "1",
+  "synthetic": false,
   "exportedAt": "2026-11-22T19:00:00Z",
   "menus": [{ "menuId": 1, "restaurantId": 1, "name": "Nasi Ayam", "normalPrice": 25000, "isActive": true }],
   "productionRecords": [{ "productionRecordId": 10, "menuId": 1, "productionDate": "2026-11-01",
     "producedQuantity": 40, "soldQuantity": 35, "surplusQuantity": 5, "recordedAt": "2026-11-01T15:00:00Z" }],
   "surplusListings": [{ "surplusListingId": 3, "productionRecordId": 10, "rescuePrice": 12000,
-    "initialQuantity": 5, "availableQuantity": 1, "pickupStart": "…", "pickupEnd": "…", "status": "SoldOut" }]
+    "initialQuantity": 5, "availableQuantity": 1, "pickupStart": "2026-11-01T09:00:00Z",
+    "pickupEnd": "2026-11-01T11:00:00Z", "status": "Closed" }]
 }
 ```
 
-Wajib: `menus`, `productionRecords`. `surplusListings` opsional. Backend cukup mengembalikan histori ±16 minggu.
+Parser Python mewajibkan `menus` dan `productionRecords`. Endpoint juga
+mengembalikan `surplusListings` sebagai array, termasuk ketika kosong.
+`synthetic: false` menandai ekspor backend. Kualitas data tetap bergantung
+pada isi database, dan fixture lokal tidak mewakili penjualan nyata.
 
-### Output: `POST /api/ai/recommendations`
+### Verifikasi lokal dengan SQL Server
+
+Gunakan `ReplateLocal` pada port `14339`, dengan migration sudah diterapkan.
+Siapkan `AI_TRAINING_API_KEY` di `backend/.env`. Jalankan backend verifikasi
+dari folder `backend/` pada port terpisah:
+
+```powershell
+$env:PORT = '5053'
+node --env-file=.env --import tsx src/server.ts
+```
+
+Di terminal lain, dari folder `backend/`, jalankan:
+
+```powershell
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts
+```
+
+Runner membuat fixture dengan nama unik dalam satu transaksi dan membiarkannya
+di database lokal agar bisa diperiksa. Runner memeriksa autentikasi, filter,
+isolasi antarrestoran, dan kecocokan respons HTTP dengan nilai di database,
+lalu menyimpan respons API mentah ke `ai-service/output/training-data.local.json`.
+Runner juga membuat `training-data.local.synthetic.json` dengan
+`synthetic: true` agar laporan evaluasi menandai histori buatan tersebut.
+
+Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_ai profile --input output/training-data.local.json --output output/profile.local.json --as-of 2026-10-26
+python -m replate_ai evaluate --input output/training-data.local.synthetic.json --output output/evaluation.local.json --markdown output/evaluation.local.md
+```
+
+Verifikasi lokal menghasilkan 1 menu aktif, 56 catatan produksi, dan 1 listing
+surplus dari endpoint. `profile` menerima 56 dari 56 catatan. `evaluate`
+membandingkan baseline dan Ridge pada 28 catatan uji kronologis. Fixture sengaja
+dibuat untuk membuktikan alur SQL Server → Express → Python, sehingga metriknya
+tidak digunakan untuk memilih model produksi.
+
+### Simpan output: `POST /api/ai/recommendations`
+
+Kirim JSON utuh dari CLI `recommend` dengan `Content-Type: application/json`
+dan header `x-api-key` yang sama dengan endpoint ekspor. Batas request 256 KB,
+dengan maksimum 1.000 item per array `recommendations` dan `skipped`.
+Backend memvalidasi metadata per item, menolak menu duplikat dalam satu run,
+dan mencocokkan setiap pasangan menu/restoran melalui database.
+
+Kontrak `generatedAt` memakai ISO 8601 dengan zona waktu dan maksimal tiga
+digit pecahan detik. CLI mengeluarkan UTC dengan tiga digit dan memotong
+mikrodetik ke milidetik tanpa pembulatan. Backend menolak payload dengan
+presisi lebih tinggi (`400`). Dua run pada milidetik yang sama dianggap
+setara, sehingga baris yang lebih dulu tersimpan dipertahankan.
 
 ```json
 {
@@ -173,39 +294,155 @@ Pemetaan ke Prisma `ProductionRecommendation` (tanpa perubahan schema):
 | `generatedAt` | `GeneratedAt` DateTimeOffset | ISO-8601 dengan offset |
 | `restaurantId` | — | hanya untuk cek kepemilikan, tidak disimpan |
 
-Backend melakukan **upsert** pada `@@unique([menuId, targetDate])` agar pemanggilan ulang aman.
+Backend melakukan upsert pada `@@unique([menuId, targetDate])` dalam satu
+transaksi. UPDATE hanya berlaku jika `generatedAt` yang masuk lebih baru
+daripada nilai tersimpan. Jika belum ada baris, backend membuatnya. Request
+dengan timestamp lebih lama atau sama tetap menerima respons sukses dan
+membiarkan baris yang sudah tersimpan. Jika ada pasangan menu/restoran yang
+salah, seluruh run ditolak.
+Baris `skipped` dengan kode `INSUFFICIENT_DATA` dihitung dalam respons tanpa
+membuat atau menghapus rekomendasi. `config` dan `validationIssues` diterima
+sebagai metadata run. Respons sukses berupa `200` dengan
+`{"saved":1,"skipped":1}`. `saved` menghitung item rekomendasi yang diterima,
+termasuk item dengan timestamp lebih lama atau sama yang tidak mengubah baris.
+Key salah atau hilang menghasilkan `401`,
+payload atau pasangan menu/restoran tidak valid `400`, dan body di atas batas
+`413`. Payload `synthetic: true` hanya diterima oleh backend dengan
+`ReplateLocal` pada alamat loopback port 14339.
 
-### Kebutuhan backend (belum dibuat — milik tim backend)
+Untuk uji lokal, jalankan backend pada port 5053 seperti bagian verifikasi
+ekspor histori. Dari folder `backend/` gunakan Python dari virtual environment
+AI dan jalankan runner:
 
-1. `GET /api/ai/training-data` dan `POST /api/ai/recommendations` dengan API key dari App Settings (bukan di kode).
-2. Endpoint baca untuk dashboard owner, mis. `GET /api/restaurants/:id/production-recommendations?date=YYYY-MM-DD`,
-   dengan cek kepemilikan seperti endpoint production history yang sudah ada.
-
-### Kebutuhan frontend (dashboard owner)
-
-Tampilkan per menu: `predictedDemand`, `recommendedQuantity`, `insight`, `modelVersion`, `generatedAt`,
-dengan label "rekomendasi, bukan keharusan". Menu tanpa baris untuk `targetDate` → tampilkan "Data belum cukup".
-
-### Azure Functions (rencana, belum di-deploy)
-
-Python timer trigger setiap hari 02.00 WIB = **19.00 UTC hari sebelumnya**, NCRONTAB `0 0 19 * * *`
-(gunakan UTC; `WEBSITE_TIME_ZONE` tidak didukung di Linux). Alur: GET training-data → `generate_recommendations()`
-(target = besok WIB) → POST recommendations. App Settings: `REPLATE_API_URL`, `REPLATE_AI_API_KEY`.
-Model dilatih ulang setiap run; tidak ada file model disimpan.
-
-```python
-# function_app.py (sketsa, belum dibuat)
-@app.timer_trigger(schedule="0 0 19 * * *", arg_name="timer")
-def daily_recommendation(timer):
-    data = load_training_data(fetch_json(f"{API}/api/ai/training-data"))
-    run = generate_recommendations(data)  # target = besok WIB
-    post_json(f"{API}/api/ai/recommendations", run.to_json())
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-recommendations-local.ts
 ```
+
+Runner menyiapkan menu uji terisolasi, memakai CLI Python untuk membuat payload
+sintetis, mengirimnya melalui HTTP, dan memeriksa baris SQL Server lewat
+Prisma. Bukti JSON tersimpan di `ai-service/output/` dengan nama berakhiran
+`.local.synthetic.json`.
+
+Pada verifikasi lokal, dua pengiriman serentak masing-masing menerima HTTP
+`200` dan menghasilkan satu baris untuk menu dan tanggal yang sama. Pengiriman
+berikutnya mengubah jumlah dari 27 menjadi 28 dengan ID baris yang sama. Menu
+tanpa histori tidak memiliki baris rekomendasi, dan request dengan pasangan
+menu/restoran yang salah ditolak tanpa mengubah baris yang tersimpan.
+Runner juga memeriksa urutan A → B → retry A, pengiriman dengan timestamp sama
+dan isi berbeda, penolakan presisi submilidetik, serta dua request serentak
+dengan selisih satu milidetik untuk tanggal yang belum memiliki rekomendasi.
+
+### Dashboard owner
+
+`GET /api/owner/restaurants/:restaurantId/production-recommendations?date=YYYY-MM-DD`
+memakai JWT owner dan mengembalikan `404` untuk restoran yang bukan miliknya.
+Respons berisi `targetDate` dan array `menus`. Setiap menu aktif memiliki
+`menuId`, `menuName`, dan `recommendation` yang berisi perkiraan permintaan,
+jumlah produksi, penjelasan, versi model, dan waktu pembuatan. Nilainya
+`null` jika tidak ada baris untuk tanggal itu. Key internal AI hanya dipakai
+oleh pipeline.
+
+Dashboard `/owner/` menampilkan hasil untuk restoran dan tanggal yang dipilih,
+dengan default besok WIB. Tanggal yang sudah berlalu ditandai sebagai arsip.
+Jika menu tidak punya hasil, UI menyatakan rekomendasi belum tersedia dan
+menyebut histori kurang sebagai kemungkinan. Database hanya menyimpan
+rekomendasi yang dihasilkan, sehingga ketiadaan baris tidak membuktikan
+pipeline sudah berjalan dan melewati menu tersebut.
+
+Untuk membuat data demo sintetis, jalankan backend lokal dan runner berikut
+dari folder `backend/` seperti pada verifikasi sebelumnya:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --verify-dashboard
+```
+
+Runner memanggil `run-api` dan memeriksa rekomendasi melalui Prisma dan API
+owner. Bukti tanpa kredensial ada di `ai-service/output/owner-dashboard.local.synthetic.json`.
+Untuk cek browser, masuk dengan akun fixture di
+`ai-service/output/owner-dashboard.session.local.json` atau akun owner dengan
+rekomendasi sendiri. Email fixture baru memakai nomor yang masih tersedia,
+mulai dari `demo1@replate.test`. Pada `/owner/`, pilih **Dapur Demo 1** dan tanggal target
+`2026-10-27` untuk fixture baru. Periksa jumlah porsi dan label arsip, lalu ganti
+ke tanggal yang belum memiliki rekomendasi. Pilih **Dapur Demo 2** untuk melihat
+status histori belum cukup. File sesi
+lokal berisi kredensial dan diabaikan Git.
+
+Verifikasi lokal pada build produksi di Edge (390 px) menampilkan rekomendasi
+24 porsi dari SQL Server dan label arsip. Pengujian juga mencakup loading,
+tanggal kosong, perpindahan restoran, serta error dan coba lagi. API
+mengembalikan `401` tanpa JWT dan `404` untuk owner lain.
+
+### Batch harian dan Azure Functions
+
+`GET /api/ai/restaurants` memakai `x-api-key` dan mengembalikan
+`{"restaurants":[{"restaurantId":1}]}` untuk restoran yang memiliki minimal
+satu menu aktif. Status buka/tutup marketplace tidak menentukan kelayakan.
+Histori diproses satu restoran per giliran, memakai pipeline yang sama dengan
+`run-api`. Batch menggunakan **besok WIB** sebagai target dan paling banyak
+112 hari histori **sampai kemarin WIB** agar data hari berjalan tidak dihitung.
+Seluruh restoran dalam satu batch memakai rentang dan `generatedAt` yang
+sama, dihitung sekali saat batch mulai di zona Asia/Jakarta.
+
+Set `AI_API_BASE_URL` dan `AI_TRAINING_API_KEY` seperti pada `run-api`,
+lalu jalankan dari `ai-service/`:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_ai run-batch
+```
+
+Untuk data uji lokal, pakai `--synthetic` dan batasi batch dengan
+`--restaurant-id <ID>` untuk setiap restoran fixture. CLI menulis progres
+tanpa kredensial ke stderr dan ringkasan JSON ke stdout. Exit code `0` berarti
+batch selesai tanpa kegagalan, `1` berarti ada restoran gagal, dan `2`
+berarti batch tidak bisa dimulai. Histori kurang dihitung sebagai `skipped`.
+Kegagalan per restoran dicatat, lalu batch melanjutkan restoran berikutnya.
+Retry POST memakai payload identik. Jika batch manual bertumpuk dengan
+batch lain, query SQL mempertahankan satu baris per menu/tanggal dan hanya
+menerima perubahan dengan timestamp lebih baru. Rekomendasi yang sudah ada
+tetap tersedia jika run berikutnya melewati menu karena histori kurang.
+
+`function_app.py` mendaftarkan timer Python v2. Konfigurasikan App Settings:
+
+| Setting | Nilai atau fungsi |
+|---|---|
+| `AI_BATCH_SCHEDULE_UTC` | NCRONTAB UTC. Gunakan `0 0 19 * * *` untuk pukul 02.00 WIB setiap hari. |
+| `AI_BATCH_HISTORY_DAYS` | Opsional, 1–112 hari inklusif. Default 112. |
+| `AI_API_BASE_URL`, `AI_TRAINING_API_KEY` | Origin backend dan key internal dari environment. |
+| `AzureWebJobsStorage` | Storage host untuk koordinasi dan pemantauan timer. |
+| `FUNCTIONS_WORKER_RUNTIME` | `python`. |
+
+Timer memakai pemantauan dan lock bawaan host serta tidak berjalan saat
+startup. Pemanggilan timer yang terlambat memakai tanggal WIB saat batch
+mulai, sehingga tidak mengisi ulang tanggal yang terlewat. Untuk mencoba
+timer melalui host lokal, siapkan Azure Functions Core Tools dan Azurite,
+isi App Settings pada `local.settings.json` yang diabaikan Git (gunakan
+`AzureWebJobsStorage=UseDevelopmentStorage=true` untuk Azurite), lalu
+jalankan `func start` dari `ai-service/`. Gunakan database uji terisolasi
+karena timer memproses seluruh restoran yang memenuhi syarat.
+
+Untuk verifikasi end-to-end sintetis tanpa menunggu timer, jalankan backend
+lokal di port 5053 seperti di atas, lalu dari `backend/`:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --verify-batch
+```
+
+Runner membuat data sintetis tersendiri, menjalankan beberapa batch termasuk
+dua proses serentak, dan membandingkan endpoint owner dengan baris SQL Server.
+Bukti: `ai-service/output/batch-api.local.synthetic.json`.
+Verifikasi lokal untuk target 2 Desember 2026 menyimpan 25 porsi untuk
+**Dapur Demo 1** dan melewati satu menu di **Dapur Demo 2**. Edge menampilkan
+keduanya pada tanggal target otomatis. Dua proses serentak mempertahankan
+satu baris dengan timestamp terbaru.
 
 ## Asumsi dan batasan
 
-- Tidak ada data historis nyata yang tersedia saat pengembangan (Docker/SQL lokal tidak ada, tanpa `.env`).
-  Semua hasil berasal dari fixture sintetis.
+- Verifikasi lokal memakai fixture sintetis melalui SQL Server. Akurasi pada
+  histori penjualan nyata belum dievaluasi.
 - Permintaan = penjualan harga normal; hari sold-out merupakan batas bawah (belum dikoreksi secara statistik,
   hanya buffer tambahan dan peringatan di insight).
 - Tidak memakai faktor eksternal (cuaca, libur, event) sesuai scope.

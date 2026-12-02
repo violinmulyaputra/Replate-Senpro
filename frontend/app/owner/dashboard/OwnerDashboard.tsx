@@ -13,6 +13,7 @@ import StateBlock from '../../ui/StateBlock'
 import StatusBadge from '../../ui/StatusBadge'
 import MenuShell from '../menu/MenuShell'
 import OwnerNoRestaurant from '../OwnerNoRestaurant'
+import OwnerRecommendations from '../OwnerRecommendations'
 import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
 
 
@@ -131,6 +132,7 @@ export default function OwnerDashboard({ session }: { session: Session | null })
             </section>}
           </>
         )}
+        {session && status === 'ready' && restaurant && <OwnerRecommendations token={session.token} />}
       </div>
     </MenuShell>
   )

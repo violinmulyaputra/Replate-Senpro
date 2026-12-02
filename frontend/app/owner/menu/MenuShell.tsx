@@ -35,7 +35,7 @@ export default function MenuShell({ restaurant, location, active = 'menu', child
     <aside className="owner-sidebar" id="owner-sidebar" data-open={open}>
       <Link className="owner-sidebar__logo" href="/owner/"><Wordmark/></Link>
       <nav aria-label="Navigasi pemilik restoran">{links.map(([key, href, icon, label]) => <div key={key}>
-        {key === 'settings' && <span className="owner-sidebar__locked" aria-disabled="true"><Icon name="chart"/><span>Insight AI<small>Segera hadir</small></span><Icon name="lock" size={16}/></span>}
+        {key === 'settings' && <Link href="/owner/#production-recommendations" onClick={() => setOpen(false)}><Icon name="chart"/>Insight AI</Link>}
         <Link href={href} aria-current={active === key ? 'page' : undefined} onClick={() => setOpen(false)}><Icon name={icon}/>{label}{active === key && <Icon name="chevron-right" size={16}/>}</Link>
       </div>)}</nav>
       <button type="button" className="owner-sidebar__close" onClick={close}><Icon name="x"/>Tutup</button>

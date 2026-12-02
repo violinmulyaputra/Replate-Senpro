@@ -100,7 +100,7 @@ def generate_recommendations(
     dataset = build_dataset(validation.clean_records, data.menus, data.surplus_listings)
     version = f"{config.model_version_prefix}-v{__version__}"
     run = RecommendationRun(
-        "1", data.synthetic, version, generated.isoformat(), target.isoformat(),
+        "1", data.synthetic, version, generated.astimezone(timezone.utc).isoformat(timespec="milliseconds"), target.isoformat(),
         [], [], validation.issues, asdict(config),
     )
     lookback = max(config.same_weekday_lookback_weeks * 7, config.recent_window_days)

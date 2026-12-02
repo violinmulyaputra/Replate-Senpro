@@ -46,6 +46,27 @@ def test_contract(key: str) -> None:
         load_training_data(source)
 
 
+def test_recommendation_timestamps_use_utc_milliseconds() -> None:
+    source = load_training_data(document(
+        record(1, "2026-11-02"),
+        record(2, "2026-11-09"),
+        record(3, "2026-11-16"),
+    ))
+    timestamps = ("2026-11-22T19:00:00.123100+00:00", "2026-11-23T02:00:00.123900+07:00",
+                  "2026-11-22T19:00:00.124000+00:00")
+    runs = [
+        generate_recommendations(source, "2026-11-23", datetime.fromisoformat(timestamp))
+        for timestamp in timestamps
+    ]
+    assert [run.generatedAt for run in runs] == [
+        "2026-11-22T19:00:00.123+00:00",
+        "2026-11-22T19:00:00.123+00:00",
+        "2026-11-22T19:00:00.124+00:00",
+    ]
+    for run in runs:
+        assert run.recommendations[0]["generatedAt"] == run.generatedAt
+
+
 def test_validation_quarantines_every_issue() -> None:
     source = document(
         {**record(1, "2026-11-01"), "producedQuantity": 8},

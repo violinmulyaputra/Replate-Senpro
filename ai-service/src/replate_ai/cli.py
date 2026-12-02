@@ -1,9 +1,13 @@
 import argparse
+import json
+import logging
 import sys
 from dataclasses import asdict
 from datetime import date, datetime
 from pathlib import Path
 
+from .api_client import AiApiClient
+from .batch import run_batch, run_restaurant
 from .config import RecommendationConfig
 from .contract import load_training_data, write_json
 from .evaluation import backtest, markdown_report
@@ -32,6 +36,17 @@ def main(argv: list[str] | None = None) -> int:
     recommend.add_argument("--target-date", type=date.fromisoformat)
     recommend.add_argument("--generated-at", type=datetime.fromisoformat)
     recommend.add_argument("--config", type=Path)
+    run_api = commands.add_parser("run-api", help="Ambil histori dan simpan rekomendasi melalui API")
+    run_api.add_argument("--restaurant-id", type=int, required=True)
+    run_api.add_argument("--from", dest="history_start", type=date.fromisoformat, required=True)
+    run_api.add_argument("--to", dest="history_end", type=date.fromisoformat, required=True)
+    run_api.add_argument("--target-date", type=date.fromisoformat, required=True)
+    run_api.add_argument("--generated-at", type=datetime.fromisoformat)
+    run_api.add_argument("--config", type=Path)
+    run_api.add_argument("--synthetic", action="store_true", help="Tandai histori buatan yang diekspor dari ReplateLocal")
+    batch = commands.add_parser("run-batch", help="Jalankan rekomendasi batch sekarang")
+    batch.add_argument("--restaurant-id", type=int, action="append", help="Batasi ke ID tertentu, dapat diulang")
+    batch.add_argument("--synthetic", action="store_true", help="Tandai data fixture lokal")
     evaluate = commands.add_parser("evaluate", help="Evaluasi model secara kronologis")
     evaluate.add_argument("--input", type=Path, required=True)
     evaluate.add_argument("--output", type=Path, required=True)
@@ -65,6 +80,24 @@ def main(argv: list[str] | None = None) -> int:
             run = generate_recommendations(data, args.target_date, args.generated_at, config)
             write_json(args.output, asdict(run))
             print(f"{len(run.recommendations)} rekomendasi, {len(run.skipped)} menu dilewati.")
+        elif args.command == "run-api":
+            if not 1 <= args.restaurant_id <= 2_147_483_647:
+                raise ValueError("--restaurant-id harus berupa ID restoran yang valid.")
+            if not (0 <= (args.history_end - args.history_start).days < 112
+                    and args.history_end < args.target_date):
+                raise ValueError("Histori harus mencakup 1–112 hari inklusif dan berakhir sebelum tanggal target.")
+            client = AiApiClient.from_env()
+            config = RecommendationConfig.from_json(args.config) if args.config else None
+            run = run_restaurant(client, args.restaurant_id, args.history_start, args.history_end,
+                                 args.target_date, args.generated_at, config, synthetic=args.synthetic)
+            print(f"API menerima {len(run.recommendations)} rekomendasi, {len(run.skipped)} menu dilewati "
+                  f"karena histori tidak cukup, dan {len(run.validationIssues)} catatan validasi. "
+                  f"Sintetis: {'ya' if run.synthetic else 'tidak'}.")
+        elif args.command == "run-batch":
+            logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+            result = run_batch(AiApiClient.from_env(), restaurant_ids=args.restaurant_id, synthetic=args.synthetic)
+            print(json.dumps(asdict(result)))
+            return 1 if result.failed else 0
         elif args.command == "evaluate":
             data = load_training_data(args.input)
             config = RecommendationConfig.from_json(args.config) if args.config else RecommendationConfig()
