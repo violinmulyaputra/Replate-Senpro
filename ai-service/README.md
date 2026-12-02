@@ -210,6 +210,37 @@ Syarat bahwa pasangan bebas sensor stockout belum bisa diverifikasi.
 Hasil ini belum memvalidasi prediksi permintaan saat stok habis atau
 pengurangan surplus.
 
+### Simulasi kebijakan produksi Stuttgart
+
+Setelah evaluasi forecast, jalankan dari folder `ai-service/`:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.simulate --input output/restaurant-sales/forecast-predictions.csv --output-dir output/restaurant-sales
+```
+
+Simulator memakai ulang prediksi Moving Average, Median, dan Ridge untuk
+392 observasi yang sama. Aturan produksi ditetapkan sebelum simulasi.
+Prediksi positif menghasilkan `ceil(prediksi + max(0.10 × prediksi, 1))`.
+Prediksi nol menghasilkan produksi nol. Penjualan teramati dipakai sebagai
+proksi permintaan. Jumlah terjual simulasi adalah nilai terkecil antara
+produksi dan proksi. Selisih di masing-masing sisi adalah surplus dan kekurangan.
+
+`policy-simulation.csv` berisi hasil per tanggal, menu, dan kebijakan.
+`policy-metrics.json` berisi total dan rate keseluruhan serta per menu.
+Surplus rate memakai total produksi sebagai pembagi. Shortage rate dan
+demand fulfillment rate memakai total proksi permintaan sebagai pembagi.
+Frekuensi menghitung proporsi observasi yang memiliki surplus atau kekurangan.
+Rate atau frekuensi dengan pembagi nol ditulis sebagai `null`.
+
+Pada holdout ini, Median mengurangi surplus simulasi sebanyak 346 porsi
+terhadap Moving Average dan menambah kekurangan sebanyak 73 porsi. Ridge
+mengurangi surplus sebanyak 122 porsi dan menambah kekurangan sebanyak 29
+porsi. Dataset tidak menyediakan histori produksi atau status stockout.
+Simulasi tidak mereplikasi batas operasional Replate, seperti cap berbasis
+histori produksi dan tambahan buffer untuk stockout. Hasil hanya berlaku
+untuk proksi penjualan pada outlet ini.
+
 ## Menjalankan pipeline melalui API
 
 Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.
