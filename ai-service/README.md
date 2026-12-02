@@ -128,6 +128,47 @@ pembanding, cakupan ≥80%). Ini hanya perilaku pipeline pada data buatan; ulang
 
 Bias negatif (lebih sering under-predict) sebagian disebabkan sensor sold-out pada data sintetis.
 
+## Persiapan benchmark penjualan eksternal (#70)
+
+Sumber data adalah Fabian Taigel (2019), *Restaurant Sales Data with Features*,
+Mendeley Data V1, [DOI 10.17632/xv5kp6mxv7.1](https://doi.org/10.17632/xv5kp6mxv7.1),
+berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Unduh [data_preprocessed.csv](https://data.mendeley.com/public-files/datasets/xv5kp6mxv7/files/e5a09515-e549-472b-bf6c-93bd05c59f67/file_downloaded)
+ke `output/restaurant-sales/` dari folder `ai-service/`. Simpan file seperti
+diunduh. Pipeline memverifikasi `sha256_hash` dari
+[metadata file Mendeley V1](https://data.mendeley.com/public-api/datasets/xv5kp6mxv7/files?folder_id=root&version=1)
+sebelum membaca CSV.
+
+```text
+eb7d66f029043e000016015666410ab0b6921d268b20c290a01b1c8949673e8b
+```
+
+Dari folder `ai-service/` dengan Python 3.11 atau lebih baru:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.prepare --input output/restaurant-sales/data_preprocessed.csv --output-dir output/restaurant-sales
+```
+
+- `sales-long.csv` berisi satu baris per restoran–menu–tanggal teramati.
+  ID restoran adalah label dataset untuk satu outlet anonim di Stuttgart.
+  ID menu memakai tujuh nama kolom sumber, tanggal `DEMAND_DATE` diubah
+  dari urutan bulan–hari–tahun ke ISO, dan nilai porsi terjual dipertahankan.
+  Hanya kolom tanggal dan penjualan tujuh menu yang dibaca untuk output.
+- `walk-forward.csv` membekukan 56 tanggal target dari 13 September sampai
+  7 November 2015, inklusif. Untuk target H, gunakan observasi dengan tanggal
+  antara H−113 dan H−2, inklusif (112 hari kalender). Ambil label uji dari
+  tanggal H. Observasi holdout yang lebih awal boleh masuk histori setelah
+  melewati cutoff. Artefak ini hanya mendefinisikan jendela evaluasi.
+- Validasi sumber menghasilkan 760 tanggal teramati dari 4 Oktober 2013
+  sampai 7 November 2015, tujuh menu, 5.320 observasi, 95.429 porsi,
+  dan 392 observasi holdout. Ada 56 nilai nol tercatat yang dipertahankan
+  dan lima tanggal tanpa observasi yang dibiarkan kosong.
+
+Benchmark ini mengukur prediksi **penjualan teramati** dalam porsi. Dataset
+mencakup satu restoran dan tidak menyediakan produksi, surplus, atau status
+stockout. Penjualan bisa lebih rendah daripada permintaan ketika stok habis.
+
 ## Menjalankan pipeline melalui API
 
 Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.
