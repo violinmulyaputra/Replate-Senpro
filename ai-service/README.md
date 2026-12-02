@@ -128,6 +128,173 @@ pembanding, cakupan ≥80%). Ini hanya perilaku pipeline pada data buatan; ulang
 
 Bias negatif (lebih sering under-predict) sebagian disebabkan sensor sold-out pada data sintetis.
 
+## Persiapan benchmark penjualan eksternal (#70)
+
+Ringkasan hasil Stuttgart, simulasi produksi, validasi Indonesia, dan status
+deliverable tersedia di [laporan evaluasi issue #70](../docs/ai-production-recommendation-evaluation.md).
+
+Sumber data adalah Fabian Taigel (2019), *Restaurant Sales Data with Features*,
+Mendeley Data V1, [DOI 10.17632/xv5kp6mxv7.1](https://doi.org/10.17632/xv5kp6mxv7.1),
+berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Unduh [data_preprocessed.csv](https://data.mendeley.com/public-files/datasets/xv5kp6mxv7/files/e5a09515-e549-472b-bf6c-93bd05c59f67/file_downloaded)
+ke `output/restaurant-sales/` dari folder `ai-service/`. Simpan file seperti
+diunduh. Pipeline memverifikasi `sha256_hash` dari
+[metadata file Mendeley V1](https://data.mendeley.com/public-api/datasets/xv5kp6mxv7/files?folder_id=root&version=1)
+sebelum membaca CSV.
+
+```text
+eb7d66f029043e000016015666410ab0b6921d268b20c290a01b1c8949673e8b
+```
+
+Dari folder `ai-service/` dengan Python 3.11 atau lebih baru:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.prepare --input output/restaurant-sales/data_preprocessed.csv --output-dir output/restaurant-sales
+```
+
+- `sales-long.csv` berisi satu baris per restoran–menu–tanggal teramati.
+  ID restoran adalah label dataset untuk satu outlet anonim di Stuttgart.
+  ID menu memakai tujuh nama kolom sumber, tanggal `DEMAND_DATE` diubah
+  dari urutan bulan–hari–tahun ke ISO, dan nilai porsi terjual dipertahankan.
+  Hanya kolom tanggal dan penjualan tujuh menu yang dibaca untuk output.
+- `walk-forward.csv` membekukan 56 tanggal target dari 13 September sampai
+  7 November 2015, inklusif. Untuk target H, gunakan observasi dengan tanggal
+  antara H−113 dan H−2, inklusif (112 hari kalender). Ambil label uji dari
+  tanggal H. Observasi holdout yang lebih awal boleh masuk histori setelah
+  melewati cutoff. Artefak ini hanya mendefinisikan jendela evaluasi.
+- Validasi sumber menghasilkan 760 tanggal teramati dari 4 Oktober 2013
+  sampai 7 November 2015, tujuh menu, 5.320 observasi, 95.429 porsi,
+  dan 392 observasi holdout. Ada 56 nilai nol tercatat yang dipertahankan
+  dan lima tanggal tanpa observasi yang dibiarkan kosong.
+
+Benchmark ini mengukur prediksi **penjualan teramati** dalam porsi. Dataset
+mencakup satu restoran dan tidak menyediakan produksi, surplus, atau status
+stockout. Penjualan bisa lebih rendah daripada permintaan ketika stok habis.
+
+### Evaluasi forecast penjualan Stuttgart
+
+Setelah tahap persiapan, jalankan dari folder `ai-service/` dengan dependency
+yang sama seperti pipeline AI:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.evaluate --input-dir output/restaurant-sales --output-dir output/restaurant-sales
+```
+
+Evaluator memeriksa label dan jendela holdout dari kedua CSV tahap persiapan.
+`forecast-predictions.csv` menyimpan penjualan aktual dan prediksi per menu,
+tanggal, dan model. Prediksi kosong berarti histori tidak cukup.
+`forecast-metrics.json` melaporkan metrik keseluruhan dan per menu, baik memakai
+semua observasi maupun irisan observasi yang diprediksi ketiga model.
+Coverage dihitung terhadap jumlah observasi dalam kelompok tersebut. Mean
+Error adalah prediksi dikurangi aktual. Rate dihitung dari prediksi yang
+tersedia, dengan hasil tepat tidak dihitung sebagai overprediction atau
+underprediction.
+
+Moving Average memakai observasi dalam 14 hari kalender sampai H−2
+(H−15 sampai H−2), minimal lima observasi. Adapter Median dan Ridge
+meneruskan tanggal aktual dan porsi terjual dalam jendela 112 hari ke fungsi
+Replate dengan konfigurasi default. Kedua fungsi dapat memprediksi tanpa data
+produksi. Tidak ada kolom produksi, surplus, atau stockout yang diisi.
+Ridge mempertahankan konstruksi fitur historis yang sudah ada. Saat fitting,
+fitur suatu baris latih boleh memakai observasi sebelum tanggal baris itu
+(termasuk sehari sebelumnya jika tersedia). Saat memprediksi target holdout,
+seluruh input dan fitting tetap dibatasi sampai H−2. Perbedaan ketersediaan
+lag antara baris latih dan target ini merupakan batasan model yang diuji.
+
+Pada 392 observasi Stuttgart, semua model mencapai coverage 100%, sehingga
+hasil pada irisan sama dengan hasil keseluruhan. Median memiliki MAE terendah
+(5,298 porsi) dan Ridge memiliki RMSE terendah (8,071 porsi).
+Jika ambang Replate diterapkan pada penjualan teramati, Ridge memenuhi
+minimal 30 pasangan dan coverage 80%, tetapi tidak menurunkan MAE minimal
+10% terhadap Median. Keputusan benchmark adalah mempertahankan Median.
+Syarat bahwa pasangan bebas sensor stockout belum bisa diverifikasi.
+Hasil ini belum memvalidasi prediksi permintaan saat stok habis atau
+pengurangan surplus.
+
+### Simulasi kebijakan produksi Stuttgart
+
+Setelah evaluasi forecast, jalankan dari folder `ai-service/`:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.simulate --input output/restaurant-sales/forecast-predictions.csv --output-dir output/restaurant-sales
+```
+
+Simulator memakai ulang prediksi Moving Average, Median, dan Ridge untuk
+392 observasi yang sama. Aturan produksi ditetapkan sebelum simulasi.
+Prediksi positif menghasilkan `ceil(prediksi + max(0.10 × prediksi, 1))`.
+Prediksi nol menghasilkan produksi nol. Penjualan teramati dipakai sebagai
+proksi permintaan. Jumlah terjual simulasi adalah nilai terkecil antara
+produksi dan proksi. Selisih di masing-masing sisi adalah surplus dan kekurangan.
+
+`policy-simulation.csv` berisi hasil per tanggal, menu, dan kebijakan.
+`policy-metrics.json` berisi total dan rate keseluruhan serta per menu.
+Surplus rate memakai total produksi sebagai pembagi. Shortage rate dan
+demand fulfillment rate memakai total proksi permintaan sebagai pembagi.
+Frekuensi menghitung proporsi observasi yang memiliki surplus atau kekurangan.
+Rate atau frekuensi dengan pembagi nol ditulis sebagai `null`.
+
+Pada holdout ini, Median mengurangi surplus simulasi sebanyak 346 porsi
+terhadap Moving Average dan menambah kekurangan sebanyak 73 porsi. Ridge
+mengurangi surplus sebanyak 122 porsi dan menambah kekurangan sebanyak 29
+porsi. Dataset tidak menyediakan histori produksi atau status stockout.
+Simulasi tidak mereplikasi batas operasional Replate, seperti cap berbasis
+histori produksi dan tambahan buffer untuk stockout. Hasil hanya berlaku
+untuk proksi penjualan pada outlet ini.
+
+### Validasi eksternal pada penjualan POS Indonesia
+
+Sumber berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+adalah Mychael Maoeretz Engel, Ford Lumban Gaol, Aditya Kurniawan, dan Widodo
+Budiharto (2026), *Anonymous Transactional Dataset*, Mendeley Data V2,
+[DOI 10.17632/kcgf45y24m.2](https://doi.org/10.17632/kcgf45y24m.2).
+Unduh kedua CSV asli ke `output/indonesia-sales/`. CLI memverifikasi SHA-256
+dari [metadata file V2](https://data.mendeley.com/public-api/datasets/kcgf45y24m/files?folder_id=root&version=2).
+
+| File sumber | SHA-256 |
+|---|---|
+| [Products.csv](https://data.mendeley.com/public-files/datasets/kcgf45y24m/files/f7bc2906-5c36-4791-b84e-04ad26f7f80d/file_downloaded) | `09e3d91530797fb0c2c5a214f5660a6e2235521b1cf332382343c75e7708d047` |
+| [Transactions.csv](https://data.mendeley.com/public-files/datasets/kcgf45y24m/files/37d9b41e-ef66-4e3d-af99-30e14722cc5e/file_downloaded) | `36f2412969f8241e72b5f3eb395e5af13a7ba042de1e6ecdbe32bee23723ef90` |
+
+Dari folder `ai-service/` dengan environment Python proyek:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.indonesia --input-dir output/indonesia-sales --output-dir output/indonesia-sales
+```
+
+Pipeline mencocokkan nama dan varian yang tercatat pada item struk dengan
+metadata Snacks, memeriksa jumlah item terhadap `TotalItem`, dan menghitung
+setiap kemunculan item sebagai satu unit. `sales-long.csv` berisi 3.849
+observasi harian, sembilan ID produk asli, dan 27 pasangan outlet–produk.
+Hari tanpa transaksi untuk pasangan tersebut tidak diisi nol.
+
+Holdout 6 Agustus–30 September 2025 mencakup 743 observasi. Setiap pasangan
+outlet–produk memakai model, konfigurasi, dan cutoff H−113 sampai H−2 yang
+sama dengan Stuttgart. `forecast-predictions.csv` menyimpan prediksi per
+pasangan dan tanggal. `forecast-metrics.json` memuat metrik keseluruhan,
+per outlet, per produk, dan irisan observasi yang diprediksi ketiga model.
+Dataset sumber dan keluaran lokal ada di folder yang diabaikan Git.
+
+| Model | Prediksi / 743 | MAE pada 647 observasi bersama | RMSE pada 647 observasi bersama |
+|---|---:|---:|---:|
+| Moving Average | 653 | 0,640 | 0,856 |
+| Median | 707 | 0,631 | 0,972 |
+| Ridge | 735 | 0,670 | 0,898 |
+
+Median kembali unggul pada MAE. Moving Average unggul pada RMSE di Indonesia,
+sementara Ridge unggul pada RMSE di Stuttgart. Audit aturan pemilihan pada
+706 pasangan Median/Ridge mempertahankan Median. Ridge mencakup 98,92% label,
+tetapi MAE pada pasangan pembanding tidak turun 10%.
+
+Evaluasi hanya mencakup hari ketika transaksi produk tercatat. Satuannya
+adalah unit item POS tanpa verifikasi konversi ke porsi makanan. Status
+stockout tidak tersedia, sehingga pasangan bebas sensor dan permintaan
+yang tidak terpenuhi belum dapat dinilai. Perbandingan dengan Stuttgart
+menggunakan pola peringkat model karena satuan dan karakteristiknya berbeda.
+
 ## Menjalankan pipeline melalui API
 
 Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.
@@ -197,6 +364,15 @@ tetap dikirim agar bisa diprofilkan. Respons tidak bisa disimpan di HTTP cache.
 Key hilang/salah menghasilkan `401`, query tidak valid `400`, dan restoran
 tidak ditemukan `404`.
 
+Contoh request
+
+```http
+GET /api/ai/training-data?restaurantId=1&from=2026-11-01&to=2026-11-30
+x-api-key: <service-key>
+```
+
+Contoh respons normal (`200 OK`)
+
 ```json
 {
   "schemaVersion": "1",
@@ -208,6 +384,21 @@ tidak ditemukan `404`.
   "surplusListings": [{ "surplusListingId": 3, "productionRecordId": 10, "rescuePrice": 12000,
     "initialQuantity": 5, "availableQuantity": 1, "pickupStart": "2026-11-01T09:00:00Z",
     "pickupEnd": "2026-11-01T11:00:00Z", "status": "Closed" }]
+}
+```
+
+Contoh respons ketika restoran ada dan histori kosong untuk rentang yang
+diminta (`200 OK`). Menu aktif tetap dikirim. Jika restoran juga tidak punya
+menu aktif, `menus` berisi `[]`.
+
+```json
+{
+  "schemaVersion": "1",
+  "synthetic": false,
+  "exportedAt": "2026-11-22T19:00:00.000Z",
+  "menus": [{ "menuId": 1, "restaurantId": 1, "name": "Nasi Ayam", "normalPrice": 25000, "isActive": true }],
+  "productionRecords": [],
+  "surplusListings": []
 }
 ```
 
