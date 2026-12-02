@@ -169,6 +169,47 @@ Benchmark ini mengukur prediksi **penjualan teramati** dalam porsi. Dataset
 mencakup satu restoran dan tidak menyediakan produksi, surplus, atau status
 stockout. Penjualan bisa lebih rendah daripada permintaan ketika stok habis.
 
+### Evaluasi forecast penjualan Stuttgart
+
+Setelah tahap persiapan, jalankan dari folder `ai-service/` dengan dependency
+yang sama seperti pipeline AI:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.evaluate --input-dir output/restaurant-sales --output-dir output/restaurant-sales
+```
+
+Evaluator memeriksa label dan jendela holdout dari kedua CSV tahap persiapan.
+`forecast-predictions.csv` menyimpan penjualan aktual dan prediksi per menu,
+tanggal, dan model. Prediksi kosong berarti histori tidak cukup.
+`forecast-metrics.json` melaporkan metrik keseluruhan dan per menu, baik memakai
+semua observasi maupun irisan observasi yang diprediksi ketiga model.
+Coverage dihitung terhadap jumlah observasi dalam kelompok tersebut. Mean
+Error adalah prediksi dikurangi aktual. Rate dihitung dari prediksi yang
+tersedia, dengan hasil tepat tidak dihitung sebagai overprediction atau
+underprediction.
+
+Moving Average memakai observasi dalam 14 hari kalender sampai H−2
+(H−15 sampai H−2), minimal lima observasi. Adapter Median dan Ridge
+meneruskan tanggal aktual dan porsi terjual dalam jendela 112 hari ke fungsi
+Replate dengan konfigurasi default. Kedua fungsi dapat memprediksi tanpa data
+produksi. Tidak ada kolom produksi, surplus, atau stockout yang diisi.
+Ridge mempertahankan konstruksi fitur historis yang sudah ada. Saat fitting,
+fitur suatu baris latih boleh memakai observasi sebelum tanggal baris itu
+(termasuk sehari sebelumnya jika tersedia). Saat memprediksi target holdout,
+seluruh input dan fitting tetap dibatasi sampai H−2. Perbedaan ketersediaan
+lag antara baris latih dan target ini merupakan batasan model yang diuji.
+
+Pada 392 observasi Stuttgart, semua model mencapai coverage 100%, sehingga
+hasil pada irisan sama dengan hasil keseluruhan. Median memiliki MAE terendah
+(5,298 porsi) dan Ridge memiliki RMSE terendah (8,071 porsi).
+Jika ambang Replate diterapkan pada penjualan teramati, Ridge memenuhi
+minimal 30 pasangan dan coverage 80%, tetapi tidak menurunkan MAE minimal
+10% terhadap Median. Keputusan benchmark adalah mempertahankan Median.
+Syarat bahwa pasangan bebas sensor stockout belum bisa diverifikasi.
+Hasil ini belum memvalidasi prediksi permintaan saat stok habis atau
+pengurangan surplus.
+
 ## Menjalankan pipeline melalui API
 
 Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.
