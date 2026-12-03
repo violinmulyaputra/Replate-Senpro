@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 const environmentSchema = z.object({
   DATABASE_URL: z.string().min(1),
-  AI_API_KEY: z.string().min(32).optional(),
+  AI_TRAINING_API_KEY: z.string().regex(/^[\x21-\x7e]{32,256}$/).optional(),
   JWT_SECRET: z.string().min(32),
   JWT_ISSUER: z.string().min(1).default('Replate.Api'),
   JWT_AUDIENCE: z.string().min(1).default('Replate.Client'),
@@ -27,7 +27,7 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
   }
   return {
     databaseUrl: value.DATABASE_URL,
-    aiApiKey: value.AI_API_KEY,
+    aiTrainingApiKey: value.AI_TRAINING_API_KEY,
     frontendUrl: value.FRONTEND_URL,
     devResetLinkLog: value.DEV_RESET_LINK_LOG,
     trustProxy: value.TRUST_PROXY,

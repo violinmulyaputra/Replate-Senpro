@@ -2,7 +2,7 @@ import { PrismaMssql } from '@prisma/adapter-mssql'
 import { timingSafeEqual } from 'node:crypto'
 import { DuplicateEmailError, type NewUser, type PasswordResetStore, type UserStore } from './app.js'
 import { Prisma, PrismaClient } from './generated/prisma/client.js'
-import { jakartaDate, type AiStore } from './ai-recommendation.js'
+import type { TrainingDataStore } from './ai-training-data.js'
 import type { ProfileChanges, RestaurantRecord, RestaurantStore } from './restaurant.js'
 import { createPickupCode, type CustomerOrder, type MarketplaceListing, type MarketplaceStore, type OwnerOrder } from './marketplace.js'
 
@@ -463,36 +463,61 @@ export function createDatabase(databaseUrl: string) {
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
     },
   }
-  const ai: AiStore = {
-    async trainingData(since) {
-      const cutoff = new Date(`${since}T00:00:00.000Z`)
-      const today = new Date(`${jakartaDate()}T00:00:00.000Z`)
-      const [menus, records, listings] = await Promise.all([
-        prisma.menu.findMany({ select: { menuId: true, restaurantId: true, name: true, normalPrice: true, isActive: true } }),
-        prisma.productionRecord.findMany({ where: { productionDate: { gte: cutoff, lte: today } } }),
-        prisma.surplusListing.findMany({ where: { productionRecord: { productionDate: { gte: cutoff, lte: today } } } }),
-      ])
+  const aiTraining: TrainingDataStore = {
+    async listRestaurantIds() {
+      const restaurants = await prisma.restaurant.findMany({
+        where: { menus: { some: { isActive: true } } },
+        select: { restaurantId: true },
+        orderBy: { restaurantId: 'asc' },
+      })
+      return restaurants.map(row => row.restaurantId)
+    },
+    async exportHistory({ restaurantId, from, to }) {
+      const restaurant = await prisma.restaurant.findUnique({
+        where: { restaurantId },
+        select: {
+          menus: {
+            where: { isActive: true },
+            orderBy: { menuId: 'asc' },
+            select: {
+              menuId: true, restaurantId: true, name: true, normalPrice: true, isActive: true,
+              productionRecords: {
+                where: { productionDate: { gte: new Date(from), lte: new Date(to) } },
+                orderBy: { productionDate: 'asc' },
+                select: {
+                  productionRecordId: true, menuId: true, productionDate: true, producedQuantity: true,
+                  soldQuantity: true, surplusQuantity: true, recordedAt: true,
+                  surplusListings: {
+                    orderBy: { surplusListingId: 'asc' },
+                    select: {
+                      surplusListingId: true, productionRecordId: true, rescuePrice: true,
+                      initialQuantity: true, availableQuantity: true, pickupStart: true, pickupEnd: true, status: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      })
+      if (!restaurant) return null
       return {
-        menus: menus.map(menu => ({ ...menu, normalPrice: menu.normalPrice.toNumber() })),
-        productionRecords: records.map(productionRecord),
-        surplusListings: listings.map(({ surplusListingId, productionRecordId, rescuePrice, initialQuantity, availableQuantity, pickupStart, pickupEnd, status }) => ({ surplusListingId, productionRecordId, rescuePrice: rescuePrice.toNumber(), initialQuantity, availableQuantity, pickupStart, pickupEnd, status })),
+        menus: restaurant.menus.map(({ productionRecords: _records, normalPrice, ...menu }) => ({
+          ...menu, normalPrice: normalPrice.toNumber(),
+        })),
+        productionRecords: restaurant.menus.flatMap(menu => menu.productionRecords.map(
+          ({ surplusListings: _listings, productionDate, recordedAt, ...record }) => ({
+            ...record, productionDate: productionDate.toISOString().slice(0, 10), recordedAt: recordedAt.toISOString(),
+          }),
+        )),
+        surplusListings: restaurant.menus.flatMap(menu => menu.productionRecords.flatMap(
+          record => record.surplusListings.map(({ rescuePrice, pickupStart, pickupEnd, ...listing }) => ({
+            ...listing, rescuePrice: rescuePrice.toNumber(), pickupStart: pickupStart.toISOString(), pickupEnd: pickupEnd.toISOString(),
+          })),
+        )),
       }
     },
-    async saveRecommendation(item) {
-      if (!await prisma.menu.findFirst({ where: { menuId: item.menuId, restaurantId: item.restaurantId }, select: { menuId: true } })) return false
-      const targetDate = new Date(`${item.targetDate}T00:00:00.000Z`)
-      const data = { predictedDemand: item.predictedDemand, recommendedQuantity: item.recommendedQuantity, insight: item.insight, modelVersion: item.modelVersion, generatedAt: new Date(item.generatedAt) }
-      await prisma.productionRecommendation.upsert({ where: { menuId_targetDate: { menuId: item.menuId, targetDate } }, create: { menuId: item.menuId, targetDate, ...data }, update: data })
-      return true
-    },
-    async ownerRecommendations(ownerId, restaurantId, date) {
-      if (!await prisma.restaurant.findFirst({ where: { restaurantId, ownerId }, select: { restaurantId: true } })) return null
-      const menus = await prisma.menu.findMany({ where: { restaurantId, isActive: true }, orderBy: { name: 'asc' }, include: { photos: { orderBy: { sortOrder: 'asc' }, take: 1 }, productionRecommendations: { where: { targetDate: new Date(`${date}T00:00:00.000Z`) } } } })
-      return menus.map(menu => {
-        const rec = menu.productionRecommendations[0]
-        return { menuId: menu.menuId, name: menu.name, category: menu.category, photoUrl: menu.photos[0]?.url ?? null, isActive: menu.isActive, recommendation: rec ? { predictedDemand: rec.predictedDemand.toNumber(), recommendedQuantity: rec.recommendedQuantity, insight: rec.insight, modelVersion: rec.modelVersion, generatedAt: rec.generatedAt.toISOString() } : null }
-      })
-    },
   }
-  return { prisma, users, passwordResets, restaurants, menus, listings, marketplace, ai }
+
+  return { prisma, users, passwordResets, restaurants, menus, listings, marketplace, aiTraining }
 }

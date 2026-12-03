@@ -39,3 +39,31 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: deploy-vm
+
+    steps:
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+
+      - name: Deploy to VM
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+        run: ssh azureuser@"$VM_HOST" 'cd ~/Replate-Senpro && git pull --ff-only && cd deploy && sudo docker compose up -d --build && sudo docker compose --profile ai build ai'
+
+      - name: Health check
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+        run: curl --fail --retry 12 --retry-delay 10 --retry-all-errors "https://$VM_HOST/api/health"

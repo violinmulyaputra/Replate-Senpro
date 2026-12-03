@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { mediaUrl, ownerRequest, ownerToken } from '../../../lib/menu-api'
+import { recommendationDates, watchWibDay } from '../../../lib/owner-recommendation-date'
 import Icon from '../../ui/Icon'
 import StateBlock from '../../ui/StateBlock'
 import MenuShell from '../menu/MenuShell'
@@ -19,13 +20,12 @@ type Recommendation = {
 }
 type InsightItem = {
   menuId: number
-  name: string
-  category: string
-  photoUrl: string | null
-  isActive: boolean
+  menuName: string
+  category?: string
+  photoUrl?: string | null
   recommendation: Recommendation | null
 }
-type InsightResponse = { targetDate: string; items: InsightItem[] }
+type InsightResponse = { targetDate: string; menus: InsightItem[] }
 
 const subscribeNoop = () => () => {}
 const serverToken = () => null
@@ -38,29 +38,31 @@ export default function InsightDashboard() {
   // Sesi dibaca setelah hidrasi: snapshot server null, jadi render pertama cocok dengan HTML statis.
   const token = useSyncExternalStore(subscribeNoop, ownerToken, serverToken)
   const [date, setDate] = useState('')
+  const [today, setToday] = useState('')
+  useEffect(() => watchWibDay(setToday), [])
+  const targetDate = today ? recommendationDates(today, date).date : ''
   const [retry, setRetry] = useState(0)
   const [result, setResult] = useState<{ key: string; data?: InsightResponse; error?: boolean }>()
   const restaurantId = restaurant?.restaurantId
-  const key = `${restaurantId}:${date}:${retry}`
+  const key = `${restaurantId}:${targetDate}:${retry}`
 
   useEffect(() => {
-    if (status !== 'ready' || !token || !restaurantId) return
+    if (status !== 'ready' || !token || !restaurantId || !targetDate) return
     const controller = new AbortController()
-    const query = date ? `?date=${date}` : ''
+    const query = `?date=${encodeURIComponent(targetDate)}`
     ownerRequest<InsightResponse>(`/api/owner/restaurants/${restaurantId}/production-recommendations${query}`, token, { signal: controller.signal })
       .then((data) => { if (!controller.signal.aborted) setResult({ key, data }) })
       .catch(() => { if (!controller.signal.aborted) setResult({ key, error: true }) })
     return () => controller.abort()
-  }, [status, token, restaurantId, date, key])
+  }, [status, token, restaurantId, targetDate, key])
 
   const current = result?.key === key ? result : undefined
   const data = current?.data
-  const items = data?.items ?? []
+  const items = data?.menus ?? []
   const ready = items.filter((item) => item.recommendation)
   const total = ready.reduce((sum, item) => sum + (item.recommendation?.recommendedQuantity ?? 0), 0)
   const scale = Math.max(1, ...ready.map((item) => item.recommendation!.recommendedQuantity))
   const latest = ready.map((item) => item.recommendation!).sort((a, b) => b.generatedAt.localeCompare(a.generatedAt))[0]
-  const targetDate = data?.targetDate ?? date
 
   return (
     <MenuShell active="insight" restaurant={restaurant?.name ?? ''} location={restaurant?.address}>
@@ -72,7 +74,7 @@ export default function InsightDashboard() {
           </div>
           <div className="insight-date">
             <label htmlFor="insight-date">Tanggal produksi</label>
-            <input id="insight-date" className="rp-input" type="date" value={date || targetDate}
+            <input id="insight-date" className="rp-input" type="date" value={targetDate}
               onChange={(event) => setDate(event.target.value)} />
           </div>
         </header>
@@ -132,8 +134,8 @@ function InsightRow({ item, scale }: { item: InsightItem; scale: number }) {
         : <span className="insight-row__empty" aria-hidden="true"><Icon name="utensils" size={18} /></span>}
       <div className="insight-row__body">
         <div className="insight-row__title">
-          <strong>{item.name}</strong>
-          <span className="op-meta">{item.category}</span>
+          <strong>{item.menuName}</strong>
+          {item.category && <span className="op-meta">{item.category}</span>}
         </div>
         {rec ? <>
           <div className="insight-bars" aria-hidden="true">

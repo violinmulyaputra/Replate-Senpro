@@ -1,0 +1,17 @@
+# Build
+FROM node:24-bookworm-slim AS build
+RUN npm install -g pnpm@10.33.2
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN pnpm install --frozen-lockfile --filter ./frontend
+COPY frontend frontend
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+RUN pnpm --filter ./frontend build
+
+# Serve
+FROM caddy:2
+COPY --from=build /app/frontend/out /srv
+COPY deploy/Caddyfile /etc/caddy/Caddyfile

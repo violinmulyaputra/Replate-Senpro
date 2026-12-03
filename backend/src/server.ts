@@ -2,11 +2,13 @@ import { createApp } from './app.js'
 import { loadConfig } from './config.js'
 import { createDatabase } from './database.js'
 import { selectPasswordResetSender } from './mailer.js'
+import { createRecommendationStore } from './ai-recommendation-store.js'
 import path from 'node:path'
 
 const config = loadConfig()
 const sendPasswordReset = selectPasswordResetSender(config)
-const { prisma, users, passwordResets, restaurants, menus, listings, marketplace, ai } = createDatabase(config.databaseUrl)
+const { prisma, users, passwordResets, restaurants, menus, listings, marketplace, aiTraining } = createDatabase(config.databaseUrl)
+const recommendationStore = createRecommendationStore(prisma)
 const app = createApp({
   users,
   passwordResets,
@@ -16,8 +18,15 @@ const app = createApp({
   menuUploadDir: path.resolve(config.menuUploadDir),
   listings,
   marketplace,
-  ai,
-  aiApiKey: config.aiApiKey,
+  ownerRecommendations: recommendationStore,
+  ...(config.aiTrainingApiKey ? {
+    aiTraining: { store: aiTraining, apiKey: config.aiTrainingApiKey },
+    aiRecommendations: {
+      store: recommendationStore,
+      apiKey: config.aiTrainingApiKey,
+      allowSynthetic: /^sqlserver:\/\/(localhost|127\.0\.0\.1):14339;database=ReplateLocal;/i.test(config.databaseUrl),
+    },
+  } : {}),
   ...(sendPasswordReset ? { sendPasswordReset } : {}),
   jwt: config.jwt,
   frontendUrl: config.frontendUrl,

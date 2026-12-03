@@ -6,9 +6,12 @@ import helmet from 'helmet'
 import { z } from 'zod'
 import { addRestaurantRoutes, type RestaurantStore } from './restaurant.js'
 import { addMenuRoutes, type MenuStore } from './menu-production.js'
-import { addAiRoutes, type AiStore } from './ai-recommendation.js'
 import { addListingRoutes, type ListingStore } from './surplus-listing.js'
 import { addMarketplaceRoutes, type MarketplaceStore } from './marketplace.js'
+import { addTrainingDataRoute, type TrainingDataStore } from './ai-training-data.js'
+import { addRecommendationRoute, type RecommendationStore } from './ai-recommendations.js'
+import { requireAiService } from './ai-service-auth.js'
+import { addOwnerRecommendationRoute, type OwnerRecommendationStore } from './owner-recommendations.js'
 import {
   createToken,
   hashPassword,
@@ -61,8 +64,9 @@ type Dependencies = {
   menuUploadDir?: string
   listings?: ListingStore
   marketplace?: MarketplaceStore
-  ai?: AiStore
-  aiApiKey?: string | undefined
+  aiTraining?: { store: TrainingDataStore; apiKey: string }
+  aiRecommendations?: { store: RecommendationStore; apiKey: string; allowSynthetic: boolean }
+  ownerRecommendations?: OwnerRecommendationStore
 }
 
 const registerSchema = z.object({
@@ -105,7 +109,11 @@ function authResponse(user: User, jwtConfig: JwtConfig) {
   }
 }
 
-export function createApp({ users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl, authRateLimit = 10, checkoutRateLimit = 30, pickupRateLimit = 10, uploadRateLimit = 30, trustProxy = 0, menus, menuUploadDir, listings, marketplace, ai, aiApiKey }: Dependencies) {
+export function createApp({
+  users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl,
+  authRateLimit = 10, checkoutRateLimit = 30, pickupRateLimit = 10, uploadRateLimit = 30, trustProxy = 0,
+  menus, menuUploadDir, listings, marketplace, aiTraining, aiRecommendations, ownerRecommendations,
+}: Dependencies) {
   if (Buffer.byteLength(jwtConfig.secret, 'utf8') < 32) throw new Error('JWT_SECRET must contain at least 32 bytes.')
   if (!jwtConfig.issuer || !jwtConfig.audience || jwtConfig.expiresMinutes < 1 || jwtConfig.expiresMinutes > 1440) {
     throw new Error('JWT issuer, audience, or expiry configuration is invalid.')
@@ -115,7 +123,7 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
   if (trustProxy > 0) app.set('trust proxy', trustProxy)
   app.use(helmet())
   app.use(cors({ origin: frontendUrl }))
-  app.use('/api/ai', express.json({ limit: '1mb' }))
+  if (aiRecommendations) addRecommendationRoute(app, aiRecommendations.store, requireAiService(aiRecommendations.apiKey), aiRecommendations.allowSynthetic)
   app.use(express.json({ limit: '16kb' }))
 
   app.get('/api/health', (_request, response) => response.json({ status: 'ok' }))
@@ -248,9 +256,14 @@ export function createApp({ users, passwordResets, sendPasswordReset, restaurant
   if (menus && menuUploadDir) addMenuRoutes(app, menus, requireRole('RestaurantOwner'), menuUploadDir)
   if (listings) addListingRoutes(app, listings, requireRole('RestaurantOwner'))
   if (marketplace) addMarketplaceRoutes(app, marketplace, requireRole('Customer'), requireRole('RestaurantOwner'))
-  if (ai) addAiRoutes(app, ai, requireRole('RestaurantOwner'), { ...(aiApiKey ? { apiKey: aiApiKey } : {}), limiter: limiter(30) })
+  if (aiTraining) addTrainingDataRoute(app, aiTraining.store, requireAiService(aiTraining.apiKey))
+  if (ownerRecommendations) addOwnerRecommendationRoute(app, ownerRecommendations, requireRole('RestaurantOwner'))
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
+    if (/^\/api\/ai\/recommendations\/?$/i.test(_request.path) && typeof error === 'object' && error !== null &&
+        'type' in error && error.type === 'entity.too.large') {
+      return response.status(413).json(problem(413, 'Recommendation run exceeds 256 KB.'))
+    }
     if (typeof error === 'object' && error !== null && 'status' in error && error.status === 413) {
       return response.status(413).json(problem(413, 'Image exceeds 5 MB.'))
     }

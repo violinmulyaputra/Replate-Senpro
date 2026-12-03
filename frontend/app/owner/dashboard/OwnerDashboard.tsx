@@ -13,6 +13,7 @@ import Icon from '../../ui/Icon'
 import StateBlock from '../../ui/StateBlock'
 import MenuShell from '../menu/MenuShell'
 import OwnerNoRestaurant from '../OwnerNoRestaurant'
+import OwnerRecommendations from '../OwnerRecommendations'
 import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
 
 
@@ -168,6 +169,7 @@ export default function OwnerDashboard({ session }: { session: Session | null })
             </nav>
           </div>
         )}
+        {session && status === 'ready' && restaurant && <OwnerRecommendations token={session.token} />}
       </div>
     </MenuShell>
   )

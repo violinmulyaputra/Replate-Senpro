@@ -4,8 +4,9 @@ Pipeline Python untuk **AI Production Recommendation**: memprediksi permintaan p
 dan menghasilkan rekomendasi jumlah produksi yang kompatibel dengan model Prisma `ProductionRecommendation`.
 Mengikuti dokumen AI tim (scope, dataset schema, integration architecture — `AI/*.md` di commit `0c5e532`).
 
-> **Status:** pipeline, evaluasi, dan tes selesai secara lokal. Belum ada integrasi backend, dashboard, maupun
-> Azure Functions. Semua angka evaluasi di repo ini berasal dari **data sintetis**, bukan performa dunia nyata.
+> **Status:** CLI Python bisa mengambil histori dan menyimpan rekomendasi
+> langsung melalui backend Express. Owner dapat melihat hasil di dashboard.
+> Angka evaluasi berasal dari data uji dan belum mengukur performa penjualan nyata.
 > AI Food Safety Classifier **tidak** termasuk.
 
 ## Struktur
@@ -23,14 +24,14 @@ ai-service/
     evaluation.py     backtest rolling-origin kronologis + aturan pemilihan model
     synthetic.py      generator data SINTETIS berlabel, deterministik (seed)
     config.py         RecommendationConfig (semua aturan buffer dapat dikonfigurasi)
-    cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend}
-  tests/              pytest (38 tes)
+    cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend,run-api,run-batch}
+  tests/              suite pytest
   fixtures/synthetic/training-data.synthetic.json   fixture SINTETIS (seed 42)
 ```
 
 ## Setup
 
-Python 3.11 (sama dengan runtime Python Azure Functions yang didukung).
+Python 3.11, sama dengan runtime image AI pada deployment VM.
 
 ```sh
 cd ai-service
@@ -67,19 +68,6 @@ python -m replate_ai recommend --input fixtures/synthetic/training-data.syntheti
 ```
 
 Exit code `0` sukses, `2` untuk input/kontrak tidak valid. `output/` di-gitignore.
-
-## Menjalankan terhadap backend lokal
-
-```sh
-export PYTHONPATH=src
-export REPLATE_API_URL=http://localhost:3000
-export REPLATE_AI_API_KEY='<api-key>'
-python -m replate_ai run
-```
-
-Gunakan `--dry-run` untuk menghasilkan rekomendasi tanpa POST, dan `--output path.json` untuk menyimpan hasil. Exit code 3 menandakan masalah jaringan atau backend.
-
-Timer Azure tersedia di `function_app.py`, dengan `host.json`, `requirements-azure.txt`, dan contoh `local.settings.example.json`. Belum di-deploy; saat deployment instal dependensi Azure dan atur app settings serta storage Functions. Jangan commit `local.settings.json`.
 
 ## Metode
 
@@ -140,25 +128,336 @@ pembanding, cakupan ≥80%). Ini hanya perilaku pipeline pada data buatan; ulang
 
 Bias negatif (lebih sering under-predict) sebagian disebabkan sensor sold-out pada data sintetis.
 
-## Kontrak integrasi (usulan — perlu konfirmasi tim backend)
+## Persiapan benchmark penjualan eksternal (#70)
 
-### Input: `GET /api/ai/training-data` (API key di header, mis. `x-api-key`)
+Ringkasan hasil Stuttgart, simulasi produksi, validasi Indonesia, dan status
+deliverable tersedia di [laporan evaluasi issue #70](../docs/ai-production-recommendation-evaluation.md).
+
+Sumber data adalah Fabian Taigel (2019), *Restaurant Sales Data with Features*,
+Mendeley Data V1, [DOI 10.17632/xv5kp6mxv7.1](https://doi.org/10.17632/xv5kp6mxv7.1),
+berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Unduh [data_preprocessed.csv](https://data.mendeley.com/public-files/datasets/xv5kp6mxv7/files/e5a09515-e549-472b-bf6c-93bd05c59f67/file_downloaded)
+ke `output/restaurant-sales/` dari folder `ai-service/`. Simpan file seperti
+diunduh. Pipeline memverifikasi `sha256_hash` dari
+[metadata file Mendeley V1](https://data.mendeley.com/public-api/datasets/xv5kp6mxv7/files?folder_id=root&version=1)
+sebelum membaca CSV.
+
+```text
+eb7d66f029043e000016015666410ab0b6921d268b20c290a01b1c8949673e8b
+```
+
+Dari folder `ai-service/` dengan Python 3.11 atau lebih baru:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.prepare --input output/restaurant-sales/data_preprocessed.csv --output-dir output/restaurant-sales
+```
+
+- `sales-long.csv` berisi satu baris per restoran–menu–tanggal teramati.
+  ID restoran adalah label dataset untuk satu outlet anonim di Stuttgart.
+  ID menu memakai tujuh nama kolom sumber, tanggal `DEMAND_DATE` diubah
+  dari urutan bulan–hari–tahun ke ISO, dan nilai porsi terjual dipertahankan.
+  Hanya kolom tanggal dan penjualan tujuh menu yang dibaca untuk output.
+- `walk-forward.csv` membekukan 56 tanggal target dari 13 September sampai
+  7 November 2015, inklusif. Untuk target H, gunakan observasi dengan tanggal
+  antara H−113 dan H−2, inklusif (112 hari kalender). Ambil label uji dari
+  tanggal H. Observasi holdout yang lebih awal boleh masuk histori setelah
+  melewati cutoff. Artefak ini hanya mendefinisikan jendela evaluasi.
+- Validasi sumber menghasilkan 760 tanggal teramati dari 4 Oktober 2013
+  sampai 7 November 2015, tujuh menu, 5.320 observasi, 95.429 porsi,
+  dan 392 observasi holdout. Ada 56 nilai nol tercatat yang dipertahankan
+  dan lima tanggal tanpa observasi yang dibiarkan kosong.
+
+Benchmark ini mengukur prediksi **penjualan teramati** dalam porsi. Dataset
+mencakup satu restoran dan tidak menyediakan produksi, surplus, atau status
+stockout. Penjualan bisa lebih rendah daripada permintaan ketika stok habis.
+
+### Evaluasi forecast penjualan Stuttgart
+
+Setelah tahap persiapan, jalankan dari folder `ai-service/` dengan dependency
+yang sama seperti pipeline AI:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.evaluate --input-dir output/restaurant-sales --output-dir output/restaurant-sales
+```
+
+Evaluator memeriksa label dan jendela holdout dari kedua CSV tahap persiapan.
+`forecast-predictions.csv` menyimpan penjualan aktual dan prediksi per menu,
+tanggal, dan model. Prediksi kosong berarti histori tidak cukup.
+`forecast-metrics.json` melaporkan metrik keseluruhan dan per menu, baik memakai
+semua observasi maupun irisan observasi yang diprediksi ketiga model.
+Coverage dihitung terhadap jumlah observasi dalam kelompok tersebut. Mean
+Error adalah prediksi dikurangi aktual. Rate dihitung dari prediksi yang
+tersedia, dengan hasil tepat tidak dihitung sebagai overprediction atau
+underprediction.
+
+Moving Average memakai observasi dalam 14 hari kalender sampai H−2
+(H−15 sampai H−2), minimal lima observasi. Adapter Median dan Ridge
+meneruskan tanggal aktual dan porsi terjual dalam jendela 112 hari ke fungsi
+Replate dengan konfigurasi default. Kedua fungsi dapat memprediksi tanpa data
+produksi. Tidak ada kolom produksi, surplus, atau stockout yang diisi.
+Ridge mempertahankan konstruksi fitur historis yang sudah ada. Saat fitting,
+fitur suatu baris latih boleh memakai observasi sebelum tanggal baris itu
+(termasuk sehari sebelumnya jika tersedia). Saat memprediksi target holdout,
+seluruh input dan fitting tetap dibatasi sampai H−2. Perbedaan ketersediaan
+lag antara baris latih dan target ini merupakan batasan model yang diuji.
+
+Pada 392 observasi Stuttgart, semua model mencapai coverage 100%, sehingga
+hasil pada irisan sama dengan hasil keseluruhan. Median memiliki MAE terendah
+(5,298 porsi) dan Ridge memiliki RMSE terendah (8,071 porsi).
+Jika ambang Replate diterapkan pada penjualan teramati, Ridge memenuhi
+minimal 30 pasangan dan coverage 80%, tetapi tidak menurunkan MAE minimal
+10% terhadap Median. Keputusan benchmark adalah mempertahankan Median.
+Syarat bahwa pasangan bebas sensor stockout belum bisa diverifikasi.
+Hasil ini belum memvalidasi prediksi permintaan saat stok habis atau
+pengurangan surplus.
+
+### Simulasi kebijakan produksi Stuttgart
+
+Setelah evaluasi forecast, jalankan dari folder `ai-service/`:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.simulate --input output/restaurant-sales/forecast-predictions.csv --output-dir output/restaurant-sales
+```
+
+Simulator memakai ulang prediksi Moving Average, Median, dan Ridge untuk
+392 observasi yang sama. Aturan produksi ditetapkan sebelum simulasi.
+Prediksi positif menghasilkan `ceil(prediksi + max(0.10 × prediksi, 1))`.
+Prediksi nol menghasilkan produksi nol. Penjualan teramati dipakai sebagai
+proksi permintaan. Jumlah terjual simulasi adalah nilai terkecil antara
+produksi dan proksi. Selisih di masing-masing sisi adalah surplus dan kekurangan.
+
+`policy-simulation.csv` berisi hasil per tanggal, menu, dan kebijakan.
+`policy-metrics.json` berisi total dan rate keseluruhan serta per menu.
+Surplus rate memakai total produksi sebagai pembagi. Shortage rate dan
+demand fulfillment rate memakai total proksi permintaan sebagai pembagi.
+Frekuensi menghitung proporsi observasi yang memiliki surplus atau kekurangan.
+Rate atau frekuensi dengan pembagi nol ditulis sebagai `null`.
+
+Pada holdout ini, Median mengurangi surplus simulasi sebanyak 346 porsi
+terhadap Moving Average dan menambah kekurangan sebanyak 73 porsi. Ridge
+mengurangi surplus sebanyak 122 porsi dan menambah kekurangan sebanyak 29
+porsi. Dataset tidak menyediakan histori produksi atau status stockout.
+Simulasi tidak mereplikasi batas operasional Replate, seperti cap berbasis
+histori produksi dan tambahan buffer untuk stockout. Hasil hanya berlaku
+untuk proksi penjualan pada outlet ini.
+
+### Validasi eksternal pada penjualan POS Indonesia
+
+Sumber berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+adalah Mychael Maoeretz Engel, Ford Lumban Gaol, Aditya Kurniawan, dan Widodo
+Budiharto (2026), *Anonymous Transactional Dataset*, Mendeley Data V2,
+[DOI 10.17632/kcgf45y24m.2](https://doi.org/10.17632/kcgf45y24m.2).
+Unduh kedua CSV asli ke `output/indonesia-sales/`. CLI memverifikasi SHA-256
+dari [metadata file V2](https://data.mendeley.com/public-api/datasets/kcgf45y24m/files?folder_id=root&version=2).
+
+| File sumber | SHA-256 |
+|---|---|
+| [Products.csv](https://data.mendeley.com/public-files/datasets/kcgf45y24m/files/f7bc2906-5c36-4791-b84e-04ad26f7f80d/file_downloaded) | `09e3d91530797fb0c2c5a214f5660a6e2235521b1cf332382343c75e7708d047` |
+| [Transactions.csv](https://data.mendeley.com/public-files/datasets/kcgf45y24m/files/37d9b41e-ef66-4e3d-af99-30e14722cc5e/file_downloaded) | `36f2412969f8241e72b5f3eb395e5af13a7ba042de1e6ecdbe32bee23723ef90` |
+
+Dari folder `ai-service/` dengan environment Python proyek:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_benchmark.indonesia --input-dir output/indonesia-sales --output-dir output/indonesia-sales
+```
+
+Pipeline mencocokkan nama dan varian yang tercatat pada item struk dengan
+metadata Snacks, memeriksa jumlah item terhadap `TotalItem`, dan menghitung
+setiap kemunculan item sebagai satu unit. `sales-long.csv` berisi 3.849
+observasi harian, sembilan ID produk asli, dan 27 pasangan outlet–produk.
+Hari tanpa transaksi untuk pasangan tersebut tidak diisi nol.
+
+Holdout 6 Agustus–30 September 2025 mencakup 743 observasi. Setiap pasangan
+outlet–produk memakai model, konfigurasi, dan cutoff H−113 sampai H−2 yang
+sama dengan Stuttgart. `forecast-predictions.csv` menyimpan prediksi per
+pasangan dan tanggal. `forecast-metrics.json` memuat metrik keseluruhan,
+per outlet, per produk, dan irisan observasi yang diprediksi ketiga model.
+Dataset sumber dan keluaran lokal ada di folder yang diabaikan Git.
+
+| Model | Prediksi / 743 | MAE pada 647 observasi bersama | RMSE pada 647 observasi bersama |
+|---|---:|---:|---:|
+| Moving Average | 653 | 0,640 | 0,856 |
+| Median | 707 | 0,631 | 0,972 |
+| Ridge | 735 | 0,670 | 0,898 |
+
+Median kembali unggul pada MAE. Moving Average unggul pada RMSE di Indonesia,
+sementara Ridge unggul pada RMSE di Stuttgart. Audit aturan pemilihan pada
+706 pasangan Median/Ridge mempertahankan Median. Ridge mencakup 98,92% label,
+tetapi MAE pada pasangan pembanding tidak turun 10%.
+
+Evaluasi hanya mencakup hari ketika transaksi produk tercatat. Satuannya
+adalah unit item POS tanpa verifikasi konversi ke porsi makanan. Status
+stockout tidak tersedia, sehingga pasangan bebas sensor dan permintaan
+yang tidak terpenuhi belum dapat dinilai. Perbandingan dengan Stuttgart
+menggunakan pola peringkat model karena satuan dan karakteristiknya berbeda.
+
+## Menjalankan pipeline melalui API
+
+Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.
+Set `AI_API_BASE_URL` ke origin backend dan `AI_TRAINING_API_KEY` ke nilai
+yang sama dengan konfigurasi backend melalui environment lokal. Origin
+non-loopback harus memakai HTTPS.
+
+```powershell
+$env:PYTHONPATH = 'src'
+$env:AI_API_BASE_URL = 'http://localhost:5000'
+python -m replate_ai run-api --restaurant-id 1 --from 2026-09-01 --to 2026-10-26 --target-date 2026-10-27
+```
+
+Ganti ID dan tanggal sesuai data restoran. Rentang histori inklusif, maksimal
+112 hari, dan berakhir sebelum tanggal target. CLI mengambil histori,
+menjalankan model yang sama dengan command `recommend`, lalu mengirim hasil
+tanpa file perantara. Opsi `--config` menerima file konfigurasi yang sama
+dengan `recommend`. `--generated-at` menetapkan waktu run untuk pengujian.
+Jalankan dengan `--synthetic` jika histori berasal dari fixture
+`ReplateLocal`. Penanda sintetis dari API juga dipertahankan.
+
+Timeout jaringan adalah 15 detik per operasi I/O. POST dicoba ulang sekali
+setelah gangguan koneksi, timeout, atau HTTP 502/503/504 dengan body dan
+`generatedAt` yang sama. CLI mengembalikan exit code `2` untuk kegagalan
+API atau input, dengan pesan tahap yang gagal tanpa memuat kredensial atau
+body error. Jika histori tidak cukup, CLI tetap mengirim daftar `skipped`
+dan melaporkan jumlahnya. Ringkasan sukses menghitung hasil yang diakui API,
+termasuk hasil lama yang diterima tanpa menimpa baris terbaru.
+Jika respons POST hilang, CLI bisa melaporkan kegagalan konfirmasi meski
+backend sempat menyimpan hasil. Mengirim ulang hasil lama memerlukan payload
+asli yang identik, termasuk `generatedAt`. Retry otomatis mengirim ulang body
+yang sama selama eksekusi tersebut.
+
+Menjalankan `run-api` lagi mengambil ulang histori dan menghitung rekomendasi
+baru. Gunakan `generatedAt` baru dengan membiarkan CLI menetapkannya otomatis.
+
+Untuk mengulang verifikasi end-to-end, jalankan backend lokal pada port 5053
+seperti di bawah, lalu dari folder `backend/`:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --run-pipeline
+```
+
+Runner membuat histori uji sintetis terisolasi dan membandingkan hasil CLI
+dengan baris SQL Server. Bukti tersimpan di
+`ai-service/output/pipeline-api.local.synthetic.json`.
+Verifikasi lokal menyimpan satu rekomendasi 24 porsi. Pengiriman identik dan
+pengiriman ulang dari run lama tetap menyisakan satu baris dengan timestamp
+terbaru. Restoran dengan histori tidak cukup menghasilkan satu item
+`skipped` dan nol baris rekomendasi.
+
+## Kontrak integrasi
+
+### Input: `GET /api/ai/training-data`
+
+Endpoint Express membaca histori dari SQL Server melalui Prisma. Isi
+`AI_TRAINING_API_KEY` pada environment backend dengan secret khusus service
+(32–256 karakter ASCII tanpa spasi), lalu kirim nilainya lewat header
+`x-api-key`. Route hanya terdaftar jika key dikonfigurasi.
+
+Query wajib: `restaurantId` (integer positif), `from` dan `to` (tanggal
+`YYYY-MM-DD`). Kedua tanggal inklusif dan maksimal mencakup 112 hari.
+Satu respons berisi menu aktif dari satu restoran, catatan dalam rentang tanggal,
+dan listing surplus yang terhubung ke catatan tersebut. Menu aktif tanpa histori
+tetap dikirim agar bisa diprofilkan. Respons tidak bisa disimpan di HTTP cache.
+Key hilang/salah menghasilkan `401`, query tidak valid `400`, dan restoran
+tidak ditemukan `404`.
+
+Contoh request
+
+```http
+GET /api/ai/training-data?restaurantId=1&from=2026-11-01&to=2026-11-30
+x-api-key: <service-key>
+```
+
+Contoh respons normal (`200 OK`)
 
 ```json
 {
   "schemaVersion": "1",
+  "synthetic": false,
   "exportedAt": "2026-11-22T19:00:00Z",
   "menus": [{ "menuId": 1, "restaurantId": 1, "name": "Nasi Ayam", "normalPrice": 25000, "isActive": true }],
   "productionRecords": [{ "productionRecordId": 10, "menuId": 1, "productionDate": "2026-11-01",
     "producedQuantity": 40, "soldQuantity": 35, "surplusQuantity": 5, "recordedAt": "2026-11-01T15:00:00Z" }],
   "surplusListings": [{ "surplusListingId": 3, "productionRecordId": 10, "rescuePrice": 12000,
-    "initialQuantity": 5, "availableQuantity": 1, "pickupStart": "…", "pickupEnd": "…", "status": "SoldOut" }]
+    "initialQuantity": 5, "availableQuantity": 1, "pickupStart": "2026-11-01T09:00:00Z",
+    "pickupEnd": "2026-11-01T11:00:00Z", "status": "Closed" }]
 }
 ```
 
-Wajib: `menus`, `productionRecords`. `surplusListings` opsional. Backend cukup mengembalikan histori ±16 minggu.
+Contoh respons ketika restoran ada dan histori kosong untuk rentang yang
+diminta (`200 OK`). Menu aktif tetap dikirim. Jika restoran juga tidak punya
+menu aktif, `menus` berisi `[]`.
 
-### Output: `POST /api/ai/recommendations`
+```json
+{
+  "schemaVersion": "1",
+  "synthetic": false,
+  "exportedAt": "2026-11-22T19:00:00.000Z",
+  "menus": [{ "menuId": 1, "restaurantId": 1, "name": "Nasi Ayam", "normalPrice": 25000, "isActive": true }],
+  "productionRecords": [],
+  "surplusListings": []
+}
+```
+
+Parser Python mewajibkan `menus` dan `productionRecords`. Endpoint juga
+mengembalikan `surplusListings` sebagai array, termasuk ketika kosong.
+`synthetic: false` menandai ekspor backend. Kualitas data tetap bergantung
+pada isi database, dan fixture lokal tidak mewakili penjualan nyata.
+
+### Verifikasi lokal dengan SQL Server
+
+Gunakan `ReplateLocal` pada port `14339`, dengan migration sudah diterapkan.
+Siapkan `AI_TRAINING_API_KEY` di `backend/.env`. Jalankan backend verifikasi
+dari folder `backend/` pada port terpisah:
+
+```powershell
+$env:PORT = '5053'
+node --env-file=.env --import tsx src/server.ts
+```
+
+Di terminal lain, dari folder `backend/`, jalankan:
+
+```powershell
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts
+```
+
+Runner membuat fixture dengan nama unik dalam satu transaksi dan membiarkannya
+di database lokal agar bisa diperiksa. Runner memeriksa autentikasi, filter,
+isolasi antarrestoran, dan kecocokan respons HTTP dengan nilai di database,
+lalu menyimpan respons API mentah ke `ai-service/output/training-data.local.json`.
+Runner juga membuat `training-data.local.synthetic.json` dengan
+`synthetic: true` agar laporan evaluasi menandai histori buatan tersebut.
+
+Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_ai profile --input output/training-data.local.json --output output/profile.local.json --as-of 2026-10-26
+python -m replate_ai evaluate --input output/training-data.local.synthetic.json --output output/evaluation.local.json --markdown output/evaluation.local.md
+```
+
+Verifikasi lokal menghasilkan 1 menu aktif, 56 catatan produksi, dan 1 listing
+surplus dari endpoint. `profile` menerima 56 dari 56 catatan. `evaluate`
+membandingkan baseline dan Ridge pada 28 catatan uji kronologis. Fixture sengaja
+dibuat untuk membuktikan alur SQL Server → Express → Python, sehingga metriknya
+tidak digunakan untuk memilih model produksi.
+
+### Simpan output: `POST /api/ai/recommendations`
+
+Kirim JSON utuh dari CLI `recommend` dengan `Content-Type: application/json`
+dan header `x-api-key` yang sama dengan endpoint ekspor. Batas request 256 KB,
+dengan maksimum 1.000 item per array `recommendations` dan `skipped`.
+Backend memvalidasi metadata per item, menolak menu duplikat dalam satu run,
+dan mencocokkan setiap pasangan menu/restoran melalui database.
+
+Kontrak `generatedAt` memakai ISO 8601 dengan zona waktu dan maksimal tiga
+digit pecahan detik. CLI mengeluarkan UTC dengan tiga digit dan memotong
+mikrodetik ke milidetik tanpa pembulatan. Backend menolak payload dengan
+presisi lebih tinggi (`400`). Dua run pada milidetik yang sama dianggap
+setara, sehingga baris yang lebih dulu tersimpan dipertahankan.
 
 ```json
 {
@@ -186,39 +485,218 @@ Pemetaan ke Prisma `ProductionRecommendation` (tanpa perubahan schema):
 | `generatedAt` | `GeneratedAt` DateTimeOffset | ISO-8601 dengan offset |
 | `restaurantId` | — | hanya untuk cek kepemilikan, tidak disimpan |
 
-Backend melakukan **upsert** pada `@@unique([menuId, targetDate])` agar pemanggilan ulang aman.
+Backend melakukan upsert pada `@@unique([menuId, targetDate])` dalam satu
+transaksi. UPDATE hanya berlaku jika `generatedAt` yang masuk lebih baru
+daripada nilai tersimpan. Jika belum ada baris, backend membuatnya. Request
+dengan timestamp lebih lama atau sama tetap menerima respons sukses dan
+membiarkan baris yang sudah tersimpan. Jika ada pasangan menu/restoran yang
+salah, seluruh run ditolak.
+Baris `skipped` dengan kode `INSUFFICIENT_DATA` dihitung dalam respons tanpa
+membuat atau menghapus rekomendasi. `config` dan `validationIssues` diterima
+sebagai metadata run. Respons sukses berupa `200` dengan
+`{"saved":1,"skipped":1}`. `saved` menghitung item rekomendasi yang diterima,
+termasuk item dengan timestamp lebih lama atau sama yang tidak mengubah baris.
+Key salah atau hilang menghasilkan `401`,
+payload atau pasangan menu/restoran tidak valid `400`, dan body di atas batas
+`413`. Payload `synthetic: true` hanya diterima oleh backend dengan
+`ReplateLocal` pada alamat loopback port 14339.
 
-### Kebutuhan backend (belum dibuat — milik tim backend)
+Untuk uji lokal, jalankan backend pada port 5053 seperti bagian verifikasi
+ekspor histori. Dari folder `backend/` gunakan Python dari virtual environment
+AI dan jalankan runner:
 
-1. `GET /api/ai/training-data` dan `POST /api/ai/recommendations` dengan API key dari App Settings (bukan di kode).
-2. Endpoint baca untuk dashboard owner, mis. `GET /api/restaurants/:id/production-recommendations?date=YYYY-MM-DD`,
-   dengan cek kepemilikan seperti endpoint production history yang sudah ada.
-
-### Kebutuhan frontend (dashboard owner)
-
-Tampilkan per menu: `predictedDemand`, `recommendedQuantity`, `insight`, `modelVersion`, `generatedAt`,
-dengan label "rekomendasi, bukan keharusan". Menu tanpa baris untuk `targetDate` → tampilkan "Data belum cukup".
-
-### Azure Functions (rencana, belum di-deploy)
-
-Python timer trigger setiap hari 02.00 WIB = **19.00 UTC hari sebelumnya**, NCRONTAB `0 0 19 * * *`
-(gunakan UTC; `WEBSITE_TIME_ZONE` tidak didukung di Linux). Alur: GET training-data → `generate_recommendations()`
-(target = besok WIB) → POST recommendations. App Settings: `REPLATE_API_URL`, `REPLATE_AI_API_KEY`.
-Model dilatih ulang setiap run; tidak ada file model disimpan.
-
-```python
-# function_app.py (sketsa, belum dibuat)
-@app.timer_trigger(schedule="0 0 19 * * *", arg_name="timer")
-def daily_recommendation(timer):
-    data = load_training_data(fetch_json(f"{API}/api/ai/training-data"))
-    run = generate_recommendations(data)  # target = besok WIB
-    post_json(f"{API}/api/ai/recommendations", run.to_json())
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-recommendations-local.ts
 ```
+
+Runner menyiapkan menu uji terisolasi, memakai CLI Python untuk membuat payload
+sintetis, mengirimnya melalui HTTP, dan memeriksa baris SQL Server lewat
+Prisma. Bukti JSON tersimpan di `ai-service/output/` dengan nama berakhiran
+`.local.synthetic.json`.
+
+Pada verifikasi lokal, dua pengiriman serentak masing-masing menerima HTTP
+`200` dan menghasilkan satu baris untuk menu dan tanggal yang sama. Pengiriman
+berikutnya mengubah jumlah dari 27 menjadi 28 dengan ID baris yang sama. Menu
+tanpa histori tidak memiliki baris rekomendasi, dan request dengan pasangan
+menu/restoran yang salah ditolak tanpa mengubah baris yang tersimpan.
+Runner juga memeriksa urutan A → B → retry A, pengiriman dengan timestamp sama
+dan isi berbeda, penolakan presisi submilidetik, serta dua request serentak
+dengan selisih satu milidetik untuk tanggal yang belum memiliki rekomendasi.
+
+### Dashboard owner
+
+`GET /api/owner/restaurants/:restaurantId/production-recommendations?date=YYYY-MM-DD`
+memakai JWT owner dan mengembalikan `404` untuk restoran yang bukan miliknya.
+Respons berisi `targetDate` dan array `menus`. Setiap menu aktif memiliki
+`menuId`, `menuName`, dan `recommendation` yang berisi perkiraan permintaan,
+jumlah produksi, penjelasan, versi model, dan waktu pembuatan. Nilainya
+`null` jika tidak ada baris untuk tanggal itu. Key internal AI hanya dipakai
+oleh pipeline.
+
+Dashboard `/owner/` menampilkan hasil untuk restoran dan tanggal yang dipilih,
+dengan default besok WIB. Tanggal yang sudah berlalu ditandai sebagai arsip.
+Jika menu tidak punya hasil, UI menyatakan rekomendasi belum tersedia dan
+menyebut histori kurang sebagai kemungkinan. Database hanya menyimpan
+rekomendasi yang dihasilkan, sehingga ketiadaan baris tidak membuktikan
+pipeline sudah berjalan dan melewati menu tersebut.
+
+Untuk membuat data demo sintetis, jalankan backend lokal dan runner berikut
+dari folder `backend/` seperti pada verifikasi sebelumnya:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --verify-dashboard
+```
+
+Runner memanggil `run-api` dan memeriksa rekomendasi melalui Prisma dan API
+owner. Bukti tanpa kredensial ada di `ai-service/output/owner-dashboard.local.synthetic.json`.
+Untuk cek browser, masuk dengan akun fixture di
+`ai-service/output/owner-dashboard.session.local.json` atau akun owner dengan
+rekomendasi sendiri. Email fixture baru memakai nomor yang masih tersedia,
+mulai dari `demo1@replate.test`. Pada `/owner/`, pilih **Dapur Demo 1** dan tanggal target
+`2026-10-27` untuk fixture baru. Periksa jumlah porsi dan label arsip, lalu ganti
+ke tanggal yang belum memiliki rekomendasi. Pilih **Dapur Demo 2** untuk melihat
+status histori belum cukup. File sesi
+lokal berisi kredensial dan diabaikan Git.
+
+Verifikasi lokal pada build produksi di Edge (390 px) menampilkan rekomendasi
+24 porsi dari SQL Server dan label arsip. Pengujian juga mencakup loading,
+tanggal kosong, perpindahan restoran, serta error dan coba lagi. API
+mengembalikan `401` tanpa JWT dan `404` untuk owner lain.
+
+### Batch harian
+
+`GET /api/ai/restaurants` memakai `x-api-key` dan mengembalikan
+`{"restaurants":[{"restaurantId":1}]}` untuk restoran yang memiliki minimal
+satu menu aktif. Status buka/tutup marketplace tidak menentukan kelayakan.
+Histori diproses satu restoran per giliran, memakai pipeline yang sama dengan
+`run-api`. Batch menggunakan **besok WIB** sebagai target dan paling banyak
+112 hari histori **sampai kemarin WIB** agar data hari berjalan tidak dihitung.
+Seluruh restoran dalam satu batch memakai rentang dan `generatedAt` yang
+sama, dihitung sekali saat batch mulai di zona Asia/Jakarta.
+
+Backend membaca histori produksi dan data surplus dari SQL Server melalui
+`GET /api/ai/training-data`. AI menghitung rekomendasi porsi per menu dan
+mengirim hasil ke `POST /api/ai/recommendations`. Backend menyimpannya ke
+`ProductionRecommendation` dengan pasangan menu dan tanggal target yang unik.
+Dashboard owner membaca hasil melalui endpoint owner yang dijelaskan di atas.
+
+Set `AI_API_BASE_URL` dan `AI_TRAINING_API_KEY` seperti pada `run-api`,
+lalu jalankan dari `ai-service/`:
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m replate_ai run-batch
+```
+
+Untuk data uji lokal, pakai `--synthetic` dan batasi batch dengan
+`--restaurant-id <ID>` untuk setiap restoran fixture. CLI menulis progres
+tanpa kredensial ke stderr dan ringkasan JSON ke stdout. Exit code `0` berarti
+batch selesai tanpa kegagalan, `1` berarti ada restoran gagal, dan `2`
+berarti batch tidak bisa dimulai. Histori kurang dihitung sebagai `skipped`.
+Kegagalan per restoran dicatat, lalu batch melanjutkan restoran berikutnya.
+Retry POST memakai payload identik. Jika batch manual bertumpuk dengan
+batch lain, query SQL mempertahankan satu baris per menu/tanggal dan hanya
+menerima perubahan dengan timestamp lebih baru. Rekomendasi yang sudah ada
+tetap tersedia jika run berikutnya melewati menu karena histori kurang.
+
+Untuk verifikasi end-to-end sintetis, jalankan backend
+lokal di port 5053 seperti di atas, lalu dari `backend/`:
+
+```powershell
+$env:AI_TEST_PYTHON = (Resolve-Path ../ai-service/.venv/Scripts/python.exe).Path
+node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --verify-batch
+```
+
+Runner membuat data sintetis tersendiri, menjalankan beberapa batch termasuk
+dua proses serentak, dan membandingkan endpoint owner dengan baris SQL Server.
+Bukti: `ai-service/output/batch-api.local.synthetic.json`.
+Verifikasi lokal untuk target 2 Desember 2026 menyimpan 25 porsi untuk
+**Dapur Demo 1** dan melewati satu menu di **Dapur Demo 2**. Edge menampilkan
+keduanya pada tanggal target otomatis. Dua proses serentak mempertahankan
+satu baris dengan timestamp terbaru.
+
+### Deployment AI di Azure VM
+
+Service `ai` di [Docker Compose](../deploy/compose.yml) berjalan sekali per
+batch. Container berbagi jaringan dengan backend sehingga dapat memakai
+`AI_API_BASE_URL=http://localhost:5000`. Compose memasok `AI_TRAINING_API_KEY`
+yang sama ke kedua service dari `deploy/.env`. Batch deployment memakai
+default 112 hari histori. Jika diperlukan, teruskan `AI_BATCH_HISTORY_DAYS`
+secara eksplisit ke container dengan nilai 1–112.
+
+Setelah backend siap, jalankan dari direktori `deploy/` pada VM. Ganti
+`ID_RESTORAN` dengan ID numerik restoran uji, tanpa opsi `--synthetic`.
+
+```sh
+sudo docker compose run --rm -T --build ai python -m replate_ai run-batch --restaurant-id ID_RESTORAN
+```
+
+Untuk menjalankan semua restoran yang memenuhi syarat, gunakan
+`sudo docker compose run --rm -T ai` setelah image AI dibangun. Image perlu
+dibangun ulang saat kode atau dependency AI berubah.
+
+Tim menyepakati cron VM untuk [issue #71](https://github.com/violinmulyaputra/Replate-Senpro/issues/71).
+Timer Azure Functions masih tersedia di [function_app.py](function_app.py).
+Deployment VM menjalankan CLI langsung dan tidak memakai Functions host.
+
+Cron aktif pada VM dengan zona waktu `Etc/UTC`. Entri harian berikut
+terpasang pada crontab `azureuser`.
+
+```cron
+0 19 * * * /home/azureuser/replate-ai/run-batch.sh >> /home/azureuser/replate-ai/cron.log 2>&1
+```
+
+Runner aktual berpindah ke `$HOME/Replate-Senpro/deploy`, mengambil lock
+`$HOME/replate-ai/batch.lock`, lalu menjalankan
+`sudo -n docker compose --profile ai run --rm -T ai </dev/null`. Runner
+mencatat `START` dan `END exit=<kode>` dengan timestamp UTC serta meneruskan
+exit code batch. Saat lock sedang dipakai, runner mencatat `SKIP` dan
+mengembalikan kode 75 tanpa baris `END`.
+
+- `19.00 UTC` sama dengan `02.00 WIB` hari berikutnya.
+  Run 3 Desember pukul 02.00 WIB menargetkan
+  4 Desember dengan histori sampai 2 Desember. Batch memakai tanggal WIB saat
+  mulai dan tidak mengejar jadwal yang terlewat ketika VM mati.
+- Hindari menjalankan batch manual bersamaan dengan cron atau deploy ulang
+  backend. Pastikan akun cron bisa membaca environment dan
+  menulis log. Periksa exit code serta ringkasan `target_date`, `history_to`,
+  `recommendations`, `skipped`, dan `failed`. Exit 0 bisa menghasilkan nol
+  rekomendasi. Rotasi log agar ukurannya terkendali.
+- Dashboard menampilkan status belum tersedia ketika tidak ada hasil untuk
+  menu dan tanggal yang dipilih. Histori yang kurang muncul sebagai `skipped`
+  di batch. Penyimpanan hanya mencatat rekomendasi yang berhasil dibuat, sehingga
+  dashboard belum bisa membedakan histori kurang dari batch yang belum berjalan.
+
+#### Status pengujian issue #71
+
+| Pemeriksaan | Status |
+|---|---|
+| Audit kompatibilitas AI dengan Compose dan suite unit AI | Terverifikasi. Konfigurasi image, koneksi, dan autentikasi sesuai. **90 tes lulus** dengan `python -B -m pytest -p no:cacheprovider` pada virtual environment lokal. |
+| Batch manual dan database Azure | Dua run manual selesai dengan exit code `0`. Dua restoran diproses, menghasilkan dua rekomendasi dan tiga menu dilewati. Pemeriksaan database tidak menemukan duplikasi pasangan `menuId` dan `targetDate`. Nilai `generatedAt` diperbarui setelah batch ulang. |
+| Dashboard Azure | Tanggal default besok WIB, pemilihan tanggal manual, dan kondisi kosong berhasil diuji. Tanggal target, alasan rekomendasi, versi model, dan waktu pembuatan tampil. |
+| Cron Azure | Jadwal sementara berhasil pada 3 Desember 2026 pukul 09.43 UTC (16.43 WIB) dengan `END exit=0`. Entri sementara sudah dihapus. Jadwal harian 02.00 WIB tetap terpasang dan eksekusi pertamanya masih menunggu. |
+| Workflow deployment | Commit [`1a1a6851`](https://github.com/violinmulyaputra/Replate-Senpro/commit/1a1a685101e7e8286cd69eae4097d3d7084a48e2) menambahkan build image AI saat deploy. Job deploy dan health check lulus pada [run #125](https://github.com/violinmulyaputra/Replate-Senpro/actions/runs/47080371588). |
+
+Histori pengujian merupakan data uji yang dimasukkan melalui aplikasi Azure,
+termasuk histori **Dapur Demo AI** pada periode **28 November–2 Desember 2026**.
+Hasil ini menguji alur aplikasi. Akurasi pada data penjualan nyata belum diukur.
+
+- **Burger Bangor · Bangor Sultan** menampilkan rekomendasi 28 porsi dengan
+  prediksi permintaan 25 porsi.
+- **Dapur Demo AI · Nasi Goreng** menampilkan rekomendasi 29 porsi dengan
+  prediksi permintaan 26 porsi.
+- **Ayam Geprek** belum menampilkan rekomendasi. Satu tanggal belum tercatat,
+  sehingga tersedia empat hari histori. Ini konsisten dengan batas minimum
+  model untuk jalur histori terbaru, yaitu lima observasi valid. Penyebab
+  internal pipeline belum diperiksa langsung.
+- **Mie Ayam** belum memiliki histori produksi dan belum menampilkan rekomendasi.
 
 ## Asumsi dan batasan
 
-- Tidak ada data historis nyata yang tersedia saat pengembangan (Docker/SQL lokal tidak ada, tanpa `.env`).
-  Semua hasil berasal dari fixture sintetis.
+- Verifikasi lokal memakai fixture sintetis melalui SQL Server. Akurasi pada
+  histori penjualan nyata belum dievaluasi.
 - Permintaan = penjualan harga normal; hari sold-out merupakan batas bawah (belum dikoreksi secara statistik,
   hanya buffer tambahan dan peringatan di insight).
 - Tidak memakai faktor eksternal (cuaca, libur, event) sesuai scope.
