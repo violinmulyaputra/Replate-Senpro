@@ -61,7 +61,7 @@ jobs:
       - name: Deploy to VM
         env:
           VM_HOST: ${{ secrets.VM_HOST }}
-        run: ssh azureuser@"$VM_HOST" 'cd ~/Replate-Senpro && git pull --ff-only && cd deploy && sudo docker compose up -d --build'
+        run: ssh azureuser@"$VM_HOST" 'cd ~/Replate-Senpro && git pull --ff-only && cd deploy && sudo docker compose up -d --build && sudo docker compose --profile ai build ai'
 
       - name: Health check
         env:
