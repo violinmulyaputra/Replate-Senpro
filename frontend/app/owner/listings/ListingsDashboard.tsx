@@ -1,5 +1,5 @@
 'use client'
-import { wibDate, wibTime } from '../../../lib/format'
+import { pickupWindowLabel } from '../../../lib/format'
 
 import { orderCurrency as rupiah } from '../../../lib/order-api'
 
@@ -24,8 +24,6 @@ import OwnerState from '../OwnerState'
 const statuses: Array<'Semua' | ListingStatus> = ['Semua', 'Active', 'Draft', 'Closed']
 const statusText: Record<ListingStatus, string> = { Active: 'Aktif', Draft: 'Draft', Closed: 'Ditutup' }
 const currency = rupiah
-const shortDate = (value: string) => wibDate.format(new Date(value))
-const time = (value: string) => wibTime.format(new Date(value))
 
 export default function ListingsDashboard() {
   const router = useRouter()
@@ -122,9 +120,10 @@ export default function ListingsDashboard() {
               action={<button type="button" className="rp-pill" onClick={() => { setQuery(''); setStatus('Semua') }}><Icon name="refresh" size={16} />Reset filter</button>} />) : <div className="listing-table-card"><div className="listing-table-head"><span>Menu</span><span>Pengambilan</span><span>Harga</span><span>Stok</span><span>Status</span><span>Tindakan</span></div><ul className="listing-list">{visible.map(item => {
             const menu = menus.find(menu => menu.menuId === item.menuId)
             const photo = menu?.photos[0]
+            const pickup = pickupWindowLabel(item.pickupStart, item.pickupEnd)
             return <li className="listing-table-row" data-status={item.status} key={item.surplusListingId}>
               <div className="listing-table-menu"><div className="listing-table-photo">{photo ? <Image src={mediaUrl(photo)} alt={item.menuName} fill sizes="48px" unoptimized /> : <span className="rp-photo-placeholder" role="img" aria-label="Belum ada foto"><Icon name="utensils" size={20} /></span>}</div><div><strong>{item.menuName}</strong><small>{menu?.category}</small></div></div>
-              <div><strong>{shortDate(item.pickupStart)}</strong><small>{time(item.pickupStart)}–{time(item.pickupEnd)} WIB</small></div>
+              <div><strong>{pickup.date}</strong><small>{pickup.time}</small></div>
               <div className="listing-table-price"><strong>{currency(item.rescuePrice)}</strong>{menu && <small><del>{currency(menu.normalPrice)}</del></small>}</div>
               <div>{item.availableQuantity} dari {item.initialQuantity} porsi</div>
               <div><ListingStatusBadge status={item.status} /></div>
@@ -134,7 +133,7 @@ export default function ListingsDashboard() {
           <p className="listing-footnote">Menutup listing tidak menghapus histori pesanan.</p>
         </>}
       </div>
-      {confirm && <dialog ref={dialog} className="listing-dialog" aria-labelledby="confirm-title" onCancel={event => { event.preventDefault(); if (!closing) setConfirm(null) }} onClose={() => setConfirm(null)}><h2 id="confirm-title">Tutup listing ini? Listing tidak lagi tampil di marketplace.</h2><p>{confirm.menuName} • {shortDate(confirm.pickupStart)} • {time(confirm.pickupStart)}–{time(confirm.pickupEnd)} WIB</p><p>Histori pesanan tetap tersimpan. Pesanan yang sudah dibuat tidak dihapus.</p><div className="listing-form-actions"><button className="rp-btn rp-btn--secondary" disabled={!!closing} onClick={() => setConfirm(null)}>Batal</button><button className="rp-btn rp-btn--primary" disabled={!!closing} onClick={() => void closeListing(confirm.surplusListingId)}>{closing ? 'Menutup…' : 'Tutup listing'}</button></div></dialog>}
+      {confirm && <dialog ref={dialog} className="listing-dialog" aria-labelledby="confirm-title" onCancel={event => { event.preventDefault(); if (!closing) setConfirm(null) }} onClose={() => setConfirm(null)}><h2 id="confirm-title">Tutup listing ini? Listing tidak lagi tampil di marketplace.</h2><p>{confirm.menuName} • {pickupWindowLabel(confirm.pickupStart, confirm.pickupEnd).text}</p><p>Histori pesanan tetap tersimpan. Pesanan yang sudah dibuat tidak dihapus.</p><div className="listing-form-actions"><button className="rp-btn rp-btn--secondary" disabled={!!closing} onClick={() => setConfirm(null)}>Batal</button><button className="rp-btn rp-btn--primary" disabled={!!closing} onClick={() => void closeListing(confirm.surplusListingId)}>{closing ? 'Menutup…' : 'Tutup listing'}</button></div></dialog>}
     </MenuShell>
   )
 }

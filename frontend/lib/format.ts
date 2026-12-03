@@ -25,3 +25,5 @@ export const orderNumber = (orderId: number) => `#RP-${orderId}`
 
 /** Format rupiah tunggal di seluruh aplikasi (Rp15.000); implementasinya di lib/order-api. */
 export { orderCurrency as rupiah } from './order-api'
+
+export { pickupWindowLabel, type PickupWindowLabel } from './pickup-window'
