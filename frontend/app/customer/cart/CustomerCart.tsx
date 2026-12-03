@@ -15,7 +15,6 @@ import CustomerState from '../CustomerState'
 import Icon from '../../ui/Icon'
 import Notice from '../../ui/Notice'
 import Stepper from '../../ui/Stepper'
-import Price from '../../ui/Price'
 import StateBlock from '../../ui/StateBlock'
 import { isMissingListing, isUnavailable } from '../listing/listing-availability'
 
@@ -193,6 +192,7 @@ export default function CustomerCart() {
 }
 
 function ReservationSuccess({ order, warning }: { order: CustomerOrder; warning: string }) {
+  const [copied, setCopied] = useState<'copied' | 'error'>()
   const restaurant = order.restaurant?.name || order.restaurantName
   const address = order.restaurant?.address
   const count = order.items.reduce((sum, item) => sum + item.quantity, 0)
@@ -201,29 +201,58 @@ function ReservationSuccess({ order, warning }: { order: CustomerOrder; warning:
     ? `${time.format(new Date(order.pickupStart))}–${time.format(new Date(order.pickupEnd))} WIB`
     : order.estimatedPickupAt && `${time.format(new Date(order.estimatedPickupAt))} WIB`
 
+  async function copyCode() {
+    if (!code) return
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied('copied')
+      window.setTimeout(() => setCopied(undefined), 2500)
+    } catch {
+      setCopied('error')
+    }
+  }
+
   return <div className="cart-success">
-    <header className="cs-header">
-      <h1>Pesanan Berhasil</h1>
-      <p className="cs-lead" role="status">Makananmu sudah dipesan!</p>
+    <header className="success-head">
+      <span className="success-head__icon" aria-hidden="true"><Icon name="check" size={28} /></span>
+      <div>
+        <h1>Pesanan berhasil</h1>
+        <p role="status">Pesananmu sudah dipesan. Ambil dan bayar langsung di restoran.</p>
+      </div>
     </header>
     {warning && <Notice tone="error">{warning}</Notice>}
-    {code && <>
-      <section className="cs-card cs-card--dark">
-        <h2>Kode Pickup</h2>
-        <strong className="cart-code">{code.match(/.{1,4}/g)?.join(' ')}</strong>
-        <small>{code.length} karakter · Dibaca per 4 karakter</small>
-        {pickup && <p className="cart-pickup-time"><Icon name="clock" size={16} />{pickup}</p>}
-        <p>Ambil sendiri{restaurant ? ` di ${restaurant}` : ''}. Pembayaran dilakukan di restoran.</p>
-      </section>
-      <p>Tunjukkan kode pickup ini ke staf restoran saat mengambil makanan.</p>
-    </>}
-    <section className="cs-card">
-      <h2>Pesanan #{order.orderId} · {count} porsi</h2>
-      {restaurant && <p>{restaurant}{address && ` · ${address}`}</p>}
-      <Price amount={order.totalAmount} />
-      <small>Biaya layanan gratis. Pembayaran di restoran.</small>
-    </section>
-    <Link className="rp-btn rp-btn--primary rp-btn--block" href={`/customer/order/?id=${order.orderId}`}>Lihat Status Pesanan</Link>
-    <Link className="rp-btn rp-btn--secondary rp-btn--block" href="/customer/">Jelajahi makanan lain</Link>
+    <div className="success-grid">
+      {code && <section className="success-code" aria-labelledby="success-code-title">
+        <div className="success-code__top">
+          <h2 id="success-code-title">Kode pengambilan</h2>
+          <span>#{order.orderId}</span>
+        </div>
+        <div className="success-code__row">
+          <strong className="cart-code" aria-label={`Kode pengambilan ${code.split('').join(' ')}`}>{code.match(/.{1,4}/g)?.join(' ')}</strong>
+          <button type="button" className="success-copy" onClick={() => void copyCode()} aria-live="polite">
+            {copied === 'copied' ? 'Disalin' : 'Salin kode'}<Icon name={copied === 'copied' ? 'check' : 'copy'} size={18} />
+          </button>
+        </div>
+        <p>{copied === 'error' ? 'Kode gagal disalin. Salin secara manual.' : 'Tunjukkan kode ini ke staf restoran saat mengambil makanan.'}</p>
+        {pickup && <div className="success-code__time">
+          <Icon name="clock" size={20} />
+          <div><small>Jadwal pengambilan</small><strong>{pickup}</strong></div>
+        </div>}
+      </section>}
+      <aside className="success-summary" aria-labelledby="success-summary-title">
+        <h2 id="success-summary-title">Ringkasan pesanan</h2>
+        <div className="success-summary__order"><strong>Pesanan #{order.orderId}</strong><span>{count} porsi</span></div>
+        {restaurant && <div className="success-summary__place">
+          <Icon name="pin" size={20} />
+          <div><strong>{restaurant}</strong>{address && <span>{address}</span>}</div>
+        </div>}
+        <div className="success-summary__total"><span>Total bayar</span><strong>{rupiah(order.totalAmount)}</strong></div>
+        <p>Bayar di restoran. Tidak ada biaya layanan.</p>
+      </aside>
+    </div>
+    <div className="success-actions">
+      <Link className="cart-pill" href={`/customer/order/?id=${order.orderId}`}>Lihat status pesanan<Icon name="arrow-right" size={16} /></Link>
+      <Link className="success-secondary" href="/customer/">Jelajahi makanan lain</Link>
+    </div>
   </div>
 }
