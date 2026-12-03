@@ -6,6 +6,7 @@ import helmet from 'helmet'
 import { z } from 'zod'
 import { addRestaurantRoutes, type RestaurantStore } from './restaurant.js'
 import { addMenuRoutes, type MenuStore } from './menu-production.js'
+import { addAccountRoutes, type AccountStore } from './account.js'
 import { addListingRoutes, type ListingStore } from './surplus-listing.js'
 import { addMarketplaceRoutes, type MarketplaceStore } from './marketplace.js'
 import { addTrainingDataRoute, type TrainingDataStore } from './ai-training-data.js'
@@ -67,6 +68,7 @@ type Dependencies = {
   aiTraining?: { store: TrainingDataStore; apiKey: string }
   aiRecommendations?: { store: RecommendationStore; apiKey: string; allowSynthetic: boolean }
   ownerRecommendations?: OwnerRecommendationStore
+  accounts?: AccountStore
 }
 
 const registerSchema = z.object({
@@ -112,7 +114,7 @@ function authResponse(user: User, jwtConfig: JwtConfig) {
 export function createApp({
   users, passwordResets, sendPasswordReset, restaurants, uploadDir, jwt: jwtConfig, frontendUrl,
   authRateLimit = 10, checkoutRateLimit = 30, pickupRateLimit = 10, uploadRateLimit = 30, trustProxy = 0,
-  menus, menuUploadDir, listings, marketplace, aiTraining, aiRecommendations, ownerRecommendations,
+  menus, menuUploadDir, listings, marketplace, aiTraining, aiRecommendations, ownerRecommendations, accounts,
 }: Dependencies) {
   if (Buffer.byteLength(jwtConfig.secret, 'utf8') < 32) throw new Error('JWT_SECRET must contain at least 32 bytes.')
   if (!jwtConfig.issuer || !jwtConfig.audience || jwtConfig.expiresMinutes < 1 || jwtConfig.expiresMinutes > 1440) {
@@ -245,6 +247,21 @@ export function createApp({
     }
   }
 
+  // Any signed-in role; used by account self-service.
+  const requireUser: RequestHandler = (request, response, next) => {
+    const [scheme, token] = request.header('Authorization')?.split(' ') ?? []
+    if (scheme !== 'Bearer' || !token) return response.status(401).json(problem(401, 'Unauthorized.'))
+    try {
+      const payload = readToken(token, jwtConfig)
+      const userId = Number(payload.sub)
+      if (!Number.isSafeInteger(userId) || userId < 1) return response.status(401).json(problem(401, 'Unauthorized.'))
+      response.locals.userId = userId
+      next()
+    } catch {
+      return response.status(401).json(problem(401, 'Unauthorized.'))
+    }
+  }
+
   app.get('/api/access/customer', requireRole('Customer'), (_request, response) => {
     response.json({ role: 'Customer' })
   })
@@ -258,6 +275,7 @@ export function createApp({
   if (marketplace) addMarketplaceRoutes(app, marketplace, requireRole('Customer'), requireRole('RestaurantOwner'))
   if (aiTraining) addTrainingDataRoute(app, aiTraining.store, requireAiService(aiTraining.apiKey))
   if (ownerRecommendations) addOwnerRecommendationRoute(app, ownerRecommendations, requireRole('RestaurantOwner'))
+  if (accounts) addAccountRoutes(app, accounts, requireUser, { hash: hashPassword, verify: verifyPassword }, authLimiter)
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
     if (/^\/api\/ai\/recommendations\/?$/i.test(_request.path) && typeof error === 'object' && error !== null &&

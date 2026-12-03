@@ -7,10 +7,11 @@ import path from 'node:path'
 
 const config = loadConfig()
 const sendPasswordReset = selectPasswordResetSender(config)
-const { prisma, users, passwordResets, restaurants, menus, listings, marketplace, aiTraining } = createDatabase(config.databaseUrl)
+const { prisma, users, accounts, passwordResets, restaurants, menus, listings, marketplace, aiTraining } = createDatabase(config.databaseUrl)
 const recommendationStore = createRecommendationStore(prisma)
 const app = createApp({
   users,
+  accounts,
   passwordResets,
   restaurants,
   uploadDir: config.uploadDir,
