@@ -59,7 +59,7 @@ Screenshot dan video database asli **lokal** sekarang tersedia di `docs/evidence
 - Scope: hanya restoran milik owner terautentikasi; menu restoran lain tidak menghasilkan data.
 - Tanggal tidak valid, rentang terbalik, dan menuId tidak valid menghasilkan HTTP 400.
 - Halaman `/owner/production/` menyediakan pilihan restoran, menu, rentang tanggal, reset, retry, loading, empty, dan error state.
-- Form `/owner/menu/` tetap menyimpan melalui endpoint PUT yang ada. Kuantitas integer tidak negatif dan `soldQuantity + surplusQuantity === producedQuantity`, sesuai `AI/ai-dataset-schema-production-recommendation.md`.
+- Form `/owner/menu/` tetap menyimpan melalui endpoint PUT yang ada. Kuantitas integer tidak negatif dan `soldQuantity + surplusQuantity === producedQuantity`, sesuai [`docs/ai/ai-dataset-schema-production-recommendation.md`](ai/ai-dataset-schema-production-recommendation.md).
 - Field API camelCase dipetakan ke kolom Prisma yang sudah ada; tidak ada migration baru. `recordedAt` tetap timestamp pembuatan record; pembaruan menu/tanggal yang sama memakai upsert.
 
 ## Hasil verifikasi lokal

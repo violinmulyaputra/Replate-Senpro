@@ -9,7 +9,7 @@ Replate adalah *food rescue marketplace* yang membantu restoran menjual makanan 
 ## Color palette
 
 <p align="center">
-  <img src="figma-make/Replate-color-palette.png" alt="Color palette Replate" width="700">
+  <img src="docs/assets/Replate-color-palette.png" alt="Color palette Replate" width="700">
 </p>
 
 ## Typography
