@@ -1,10 +1,25 @@
-import Icon from './Icon'
+import Badge, { type BadgeTone } from './Badge'
+import type { IconName } from './Icon'
 
-const statuses = {
-  pending: ['Menunggu Pickup', 'clock'], completed: ['Selesai', 'check'], cancelled: ['Dibatalkan', 'x'],
-  active: ['Aktif', 'check'], draft: ['Draft', 'receipt'], closed: ['Ditutup', 'lock'],
-} as const
-export default function StatusBadge({ status }: { status: keyof typeof statuses }) {
-  const [label, icon] = statuses[status]
-  return <span className={'rp-badge rp-badge--' + status}><Icon name={icon} size={16}/>{label}</span>
+const orderStatuses: Record<string, [string, BadgeTone, IconName]> = {
+  Pending: ['Menunggu diambil', 'pending', 'clock'],
+  Completed: ['Selesai', 'success', 'check'],
+  Cancelled: ['Dibatalkan', 'danger', 'x'],
+  Preparing: ['Disiapkan', 'pending', 'clock'],
+  Ready: ['Siap diambil', 'pending', 'clock'],
+}
+
+/** Status pesanan seragam untuk customer dan owner. `expired` = jadwal ambil sudah lewat tapi belum diambil. */
+export default function StatusBadge({ status, expired, short }: { status: string; expired?: boolean; short?: boolean }) {
+  if (expired && status === 'Pending') return <Badge tone="neutral" icon="alert-circle">{short ? 'Lewat jadwal' : 'Lewat jadwal ambil'}</Badge>
+  const [label, tone, icon] = orderStatuses[status] ?? [status, 'neutral', 'info']
+  return <Badge tone={tone} icon={icon}>{label}</Badge>
+}
+
+const listingStatuses: Record<string, [string, BadgeTone]> = { Active: ['Aktif', 'success'], Draft: ['Draft', 'neutral'], Closed: ['Ditutup', 'neutral'] }
+
+/** Status listing surplus atau menu (aktif/nonaktif). */
+export function ListingStatusBadge({ status }: { status: string }) {
+  const [label, tone] = listingStatuses[status] ?? [status, 'neutral']
+  return <Badge tone={tone}>{label}</Badge>
 }

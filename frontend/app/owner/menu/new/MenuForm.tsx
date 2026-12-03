@@ -6,9 +6,12 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ownerRequest, ownerToken, type Menu, type MenuInput } from '../../../../lib/menu-api'
 import OwnerNoRestaurant from '../../OwnerNoRestaurant'
 import { useOwnerRestaurant } from '../../OwnerRestaurantProvider'
-import StateBlock from '../../../ui/StateBlock'
+import Icon from '../../../ui/Icon'
+import BackLink from '../../../ui/BackLink'
+import Notice from '../../../ui/Notice'
+import OwnerState from '../../OwnerState'
 import MenuShell from '../MenuShell'
-import { MenuEmpty, MenuHeading, MenuLoading } from '../MenuStates'
+import { MenuEmpty, MenuLoading } from '../MenuStates'
 import MenuFields from './MenuFields'
 import MenuPhotos from './MenuPhotos'
 import MenuPreview from './MenuPreview'
@@ -87,12 +90,11 @@ export default function MenuForm() {
     setError('')
   }
 
-  async function uploadBlob(getBlob: () => Blob | Promise<Blob>) {
+  async function uploadPhoto(blob: Blob) {
     if (!token || activity) return
     setActivity('upload')
     setError('')
     try {
-      const blob = await getBlob()
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(blob.type) || blob.size > 5 * 1024 * 1024) {
         throw new Error(formatError)
       }
@@ -110,22 +112,8 @@ export default function MenuForm() {
 
   function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    if (file) void uploadBlob(() => file)
+    if (file) void uploadPhoto(file)
     event.target.value = ''
-  }
-
-  function chooseSample(url: string) {
-    void uploadBlob(async () => (await fetch(url)).blob())
-  }
-
-  function fillExample() {
-    setForm({
-      ...initial, name: 'Veggie Bowl Sehat & Segar', normalPrice: 35000, dietTags: ['Vegetarian'],
-      description: 'Quinoa organik dipadukan dengan alpukat, edamame manis, kubis ungu, tomat ceri panggang, dan dressing tahini wijen gurih.',
-    })
-    setPrice('35000')
-    setInvalid({})
-    chooseSample('/menu/veggie.jpg')
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -163,36 +151,39 @@ export default function MenuForm() {
   }
 
   const noRestaurant = !loading && !loadError && token && !restaurant
-  const title = noRestaurant ? 'Buat profil restoran terlebih dahulu' :
-    missing ? 'Menu tidak ditemukan' : editing ? 'Ubah menu' : 'Tambah menu'
+  const ready = !loading && !loadError && restaurantStatus === 'ready' && Boolean(restaurant) && !missing
+  const title = missing ? 'Menu tidak ditemukan' : editing ? 'Ubah menu' : 'Tambah menu'
+  const actions = <>
+    {activity === 'save' ? <button type="button" className="mf-soft" disabled>Batal</button>
+      : <Link href="/owner/menu/" className="mf-soft">Batal</Link>}
+    <button type="submit" className="mf-primary" disabled={Boolean(activity)}>{activity === 'save' ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Simpan menu'}</button>
+  </>
   return <MenuShell active="menu" restaurant={restaurant?.name ?? ''} location={restaurant?.address}>
-    <div className="op-page rp-owner-menu">
-      <MenuHeading title={title} lead={noRestaurant ? 'Siapkan profil restoran, lalu kelola menu dan produksi' :
-        !loading && restaurant && !missing && !loadError ? 'Lengkapi menu sebelum mencatat produksi dan membuat listing surplus' : undefined}/>
+    <div className="op-page mf-page">
+      <header className="mf-header">
+        <BackLink href="/owner/menu/" label="Menu & produksi" tone="soft" />
+        {!noRestaurant && <h1 className="op-title">{title}</h1>}
+        {ready && <p>Lengkapi detail menu sebelum mencatat produksi atau membuat listing surplus.</p>}
+      </header>
       {restaurantStatus === 'loading' || loading && restaurantStatus !== 'error' ? <MenuLoading>Memuat menu…</MenuLoading>
         : !token && restaurantStatus !== 'error' ? <MenuEmpty title="Masuk sebagai pemilik restoran" href="/login/" action="Masuk"/>
-        : loadError || restaurantStatus === 'error' ? <>
-          <StateBlock variant="error" title="Menu belum dapat dimuat." text={loadError}/>
-          <button className="rp-btn rp-btn--primary" onClick={() => restaurantStatus === 'error' ? void refreshRestaurant() : setRefresh(count => count + 1)}>Coba lagi</button>
-        </>
+        : loadError || restaurantStatus === 'error' ? <OwnerState tone="error" title="Menu belum dapat dimuat" text={loadError || 'Periksa koneksi internet, lalu coba lagi.'}
+          action={<button type="button" className="rp-pill" onClick={() => restaurantStatus === 'error' ? void refreshRestaurant() : setRefresh(count => count + 1)}><Icon name="refresh" size={16}/>Muat ulang</button>}/>
         : !restaurant ? <OwnerNoRestaurant/>
         : missing ? <MenuEmpty title="Menu tidak ditemukan" text="Menu mungkin telah dihapus atau tidak tersedia"
           href="/owner/menu/" action="Kembali ke daftar menu"/>
-        : <form className="op-page" noValidate onSubmit={save} aria-busy={Boolean(activity)}>
-          {error && <div id="menu-form-error"><StateBlock variant="error" title={error}/></div>}
-          <MenuPhotos photos={form.photos} gallery={gallery} busy={Boolean(activity)} uploading={activity === 'upload'}
-            invalid={error === photoRequired || error === formatError} onChange={photos => change('photos', photos)}
-            onUpload={upload} onSample={chooseSample} onExample={fillExample}/>
-          <MenuFields form={form} change={change} invalid={invalid} price={price} onPrice={value => {
-            setPrice(value)
-            change('normalPrice', Number(value))
-          }}/>
-          <MenuPreview form={form} restaurant={restaurant.name} hasPrice={price !== ''}/>
-          <div className="rp-menu-actions">
-            <button className="rp-btn rp-btn--primary" disabled={Boolean(activity)}>{activity === 'save' ? 'Menyimpan…' : 'Simpan'}</button>
-            {activity === 'save' ? <button type="button" className="rp-btn rp-btn--secondary" disabled>Batal</button>
-              : <Link href="/owner/menu/" className="rp-btn rp-btn--secondary">Batal</Link>}
+        : <form className="mf-layout" noValidate onSubmit={save} aria-busy={Boolean(activity)}>
+          <div className="mf-main">
+            {error && <Notice tone="error" id="menu-form-error">{error}</Notice>}
+            <MenuPhotos photos={form.photos} gallery={gallery} busy={Boolean(activity)} uploading={activity === 'upload'}
+              invalid={error === photoRequired || error === formatError} onChange={photos => change('photos', photos)}
+              onUpload={upload}/>
+            <MenuFields form={form} change={change} invalid={invalid} price={price} onPrice={value => {
+              setPrice(value)
+              change('normalPrice', Number(value))
+            }}/>
           </div>
+          <MenuPreview form={form} restaurant={restaurant.name} hasPrice={price !== ''} actions={actions}/>
         </form>}
     </div>
   </MenuShell>

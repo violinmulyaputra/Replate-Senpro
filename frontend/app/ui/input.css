@@ -1,0 +1,30 @@
+/* Gaya kolom isian tunggal untuk halaman owner dan customer (halaman login punya gaya sendiri).
+   Tanpa border; fokus hanya mempertegas bayangan, tanpa garis/cincin tambahan. */
+:where(.owner-shell, .customer-app) .rp-field { display: grid; gap: 8px; min-width: 0; }
+:where(.owner-shell, .customer-app) .rp-field__label { color: var(--rp-ink); font-size: 13px; font-weight: 800; }
+:where(.owner-shell, .customer-app) .rp-input {
+  width: 100%; min-width: 0; height: 46px; padding: 0 14px;
+  border: 0; border-radius: 10px; background: var(--rp-surface);
+  box-shadow: 0 1px 5px rgba(32, 37, 34, 0.09);
+  color: var(--rp-ink); font: 600 14px/1.5 var(--font-manrope), var(--rp-font);
+  transition: box-shadow 0.16s ease;
+}
+:where(.owner-shell, .customer-app) .rp-input::placeholder { color: #8f988f; font-weight: 500; }
+:where(.owner-shell, .customer-app) .rp-input:hover:not(:disabled):not(:focus) { box-shadow: 0 2px 8px rgba(32, 37, 34, 0.11); }
+:where(.owner-shell, .customer-app) .rp-input:focus { outline: 0; box-shadow: 0 2px 4px rgba(32, 37, 34, 0.06), 0 8px 22px rgba(32, 37, 34, 0.12); }
+:where(.owner-shell, .customer-app) .rp-input[aria-invalid='true'] { box-shadow: 0 0 0 2px #c2410c; }
+:where(.owner-shell, .customer-app) .rp-input:disabled { background: #f3f1ec; color: var(--rp-muted); cursor: not-allowed; }
+:where(.owner-shell, .customer-app) textarea.rp-input { height: auto; min-height: 92px; padding: 11px 14px; resize: vertical; }
+:where(.owner-shell, .customer-app) input[type='number'].rp-input { font-variant-numeric: tabular-nums; appearance: textfield; }
+:where(.owner-shell, .customer-app) input[type='number'].rp-input::-webkit-inner-spin-button,
+:where(.owner-shell, .customer-app) input[type='number'].rp-input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+:where(.owner-shell, .customer-app) .rp-field__hint,
+:where(.owner-shell, .customer-app) .rp-field__count { color: var(--rp-muted-design); font-size: 12px; font-weight: 600; line-height: 1.5; }
+:where(.owner-shell, .customer-app) .rp-field__error { display: inline-flex; align-items: center; gap: 6px; color: #b23b18; font-size: 12px; font-weight: 700; }
+
+/* Awalan/akhiran di dalam kolom (Rp … / … porsi) */
+.rp-field__control.has-prefix .rp-input { padding-left: 40px; }
+.rp-field__control.has-suffix .rp-input { padding-right: 60px; }
+.rp-field__prefix, .rp-field__suffix { position: absolute; top: 50%; translate: 0 -50%; color: var(--rp-muted-design); font-size: 13px; font-weight: 700; pointer-events: none; }
+.rp-field__prefix { left: 14px; }
+.rp-field__suffix { right: 14px; font-weight: 600; }

@@ -1,0 +1,10 @@
+/* Peta statis OpenStreetMap (OsmMap) yang dipakai di detail menu dan halaman restoran. */
+.osm-map { position: relative; display: block; overflow: hidden; height: 192px; border-radius: 12px; background: #e8e4dc; isolation: isolate; }
+.osm-map img { position: absolute; max-width: none; width: 256px; height: 256px; user-select: none; }
+.osm-map__pin { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 40px; height: 40px; translate: -50% -50%; border: 3px solid white; border-radius: 50%; background: var(--rp-primary-700); color: white; box-shadow: 0 4px 12px rgb(32 37 34 / 0.25); }
+.osm-map:focus-visible { outline: 3px solid var(--rp-accent); outline-offset: 2px; }
+.osm-map-credit { color: var(--rp-muted-design); font-size: 11px; font-weight: 700; }
+.osm-map-link { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--rp-pill); background: var(--rp-primary-100); color: var(--rp-primary-700); font-size: 13px; font-weight: 800; text-decoration: none; }
+.osm-map-link:hover { background: #d2e6db; }
+.osm-map-link:focus-visible { outline: 3px solid var(--rp-accent); outline-offset: 2px; }
+@media (max-width: 760px) { .osm-map { height: 158px; } }

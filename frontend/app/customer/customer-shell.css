@@ -9,15 +9,55 @@
 .cs-header { display: grid; gap: 8px; }
 .cs-header h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
 .cs-lead { margin: 0; color: var(--rp-muted); font-size: 15px; }
-.cs-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--rp-primary-700); font-weight: 700; font-size: 14px; text-decoration: none; }
-.cs-back:hover { text-decoration: underline; }
+
 .cs-card { background: var(--rp-surface); border-radius: var(--rp-panel-radius); padding: 24px; }
 .cs-card--dark { background: var(--rp-ink); color: white; }
-.cs-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 32px; align-items: start; }
 
 @media (max-width: 760px) {
   .customer-app { padding-bottom: 120px; }
   .cs-page { width: calc(100% - 32px); padding-top: 16px; gap: 24px; }
   .cs-card { padding: 20px; }
-  .cs-grid-2 { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+
+}
+
+
+/* ── Animasi halus halaman customer ─────────────────────────────────────────
+   Hanya saat elemen muncul (fill-mode backwards: tidak ada transform tersisa setelah selesai,
+   jadi elemen sticky/fixed tetap normal). Dimatikan untuk prefers-reduced-motion. */
+@keyframes cs-rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes cs-fade { from { opacity: 0; } }
+@keyframes cs-pop { from { opacity: 0; scale: 0.9; } }
+:root { --cs-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Bagian-bagian halaman muncul bertahap dari bawah */
+.customer-app .cs-page > * { animation: cs-rise 0.42s var(--cs-ease) backwards; }
+.customer-app .cs-page > :nth-child(2) { animation-delay: 50ms; }
+.customer-app .cs-page > :nth-child(3) { animation-delay: 100ms; }
+.customer-app .cs-page > :nth-child(4) { animation-delay: 150ms; }
+.customer-app .cs-page > :nth-child(n + 5) { animation-delay: 200ms; }
+
+/* Kartu menu dan daftar muncul berurutan */
+.customer-app :is(.rp-market__grid, .rv-grid, .ld-layout, .cart-items, .orders-active-list, .orders-history) > * { animation: cs-rise 0.4s var(--cs-ease) backwards; }
+.customer-app :is(.rp-market__grid, .rv-grid, .cart-items, .orders-active-list, .orders-history) > :nth-child(2) { animation-delay: 40ms; }
+.customer-app :is(.rp-market__grid, .rv-grid, .cart-items, .orders-active-list, .orders-history) > :nth-child(3) { animation-delay: 80ms; }
+.customer-app :is(.rp-market__grid, .rv-grid, .cart-items, .orders-active-list, .orders-history) > :nth-child(4) { animation-delay: 120ms; }
+.customer-app :is(.rp-market__grid, .rv-grid, .cart-items, .orders-active-list, .orders-history) > :nth-child(5) { animation-delay: 160ms; }
+.customer-app :is(.rp-market__grid, .rv-grid, .cart-items, .orders-active-list, .orders-history) > :nth-child(n + 6) { animation-delay: 200ms; }
+.customer-app .ld-layout > :nth-child(2) { animation-delay: 60ms; }
+.customer-app .ld-layout > :nth-child(3) { animation-delay: 120ms; }
+
+/* Status kosong & pemberitahuan: ikon sedikit "pop", kotak cukup memudar */
+.customer-app .rp-empty-state__icon { animation: cs-pop 0.4s var(--cs-ease) 0.08s backwards; }
+.customer-app .rp-notice { animation: cs-fade 0.3s ease backwards; }
+
+/* Foto memudar halus saat tampil */
+.customer-app :is(.rp-listing-card__photo, .ld-photo, .rv-card__photo, .rv-hero__cover) img { animation: cs-fade 0.5s ease backwards; }
+
+/* Respons sentuhan: tombol sedikit mengecil saat ditekan */
+.customer-app :is(.rp-pill, .ld-add, .rp-btn, .rp-stepper button, .rp-chip, .ld-chip, .favorite-button, .osm-map-link):active:not(:disabled) { scale: 0.97; }
+.customer-app :is(.rp-pill, .ld-add, .rp-btn, .rp-stepper button, .ld-chip, .favorite-button, .osm-map-link) { transition: background-color 0.16s ease, scale 0.12s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-app *, .customer-app *::before, .customer-app *::after { animation: none !important; }
+  .customer-app :is(.rp-pill, .ld-add, .rp-btn, .rp-stepper button, .rp-chip, .ld-chip, .favorite-button, .osm-map-link):active { scale: none; }
 }

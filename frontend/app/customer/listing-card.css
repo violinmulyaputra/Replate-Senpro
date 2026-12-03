@@ -1,4 +1,4 @@
-/* Kartu listing marketplace, sama dengan kartu penawaran di landing: putih, radius 16, aksen hijau.
+/* Kartu listing marketplace, sama dengan kartu penawaran di landing: putih tanpa garis tepi, radius 16, aksen hijau.
    Hover hanya menampilkan bayangan netral tipis, tanpa mengangkat kartu atau zoom foto. */
 .rp-listing-card {
   display: flex;
@@ -8,13 +8,10 @@
   border-radius: 16px;
   background: var(--rp-surface);
   color: var(--rp-ink);
-  box-shadow: 0 0 0 1px rgba(32, 37, 34, 0.06);
   transition: box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rp-listing-card:hover {
-  box-shadow:
-    0 0 0 1px rgba(32, 37, 34, 0.08),
-    0 8px 24px rgba(32, 37, 34, 0.06);
+  box-shadow: 0 8px 24px rgba(32, 37, 34, 0.06);
 }
 .rp-listing-card__photo {
   position: relative;
@@ -63,6 +60,16 @@
   margin: 0;
   color: var(--rp-muted);
   font-size: 14px;
+}
+.rp-listing-card__distance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--rp-primary-700);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .rp-listing-card .rp-price {
   display: flex;
@@ -145,6 +152,7 @@
 .rp-listing-card__actions button:active:not(:disabled) {
   scale: 0.98;
 }
+.rp-listing-card__actions .rp-stepper button { min-height: 0; padding: 0; }
 .rp-listing-card .favorite-button {
   border-radius: 10px;
   background: var(--rp-background);

@@ -1,7 +1,5 @@
 .rs-page { gap: 28px; }
-.rs-page .op-header > div:first-child { gap: 12px; }
-.rs-page .op-header h1 { font-size: 30px; letter-spacing: normal; }
-.rs-page .op-lead { font-size: 14px; line-height: 24px; }
+
 .rs-form, .rs-form fieldset { display: grid; gap: 24px; min-inline-size: 0; }
 .rs-form fieldset { margin: 0; padding: 0; border: 0; }
 .rs-form fieldset:disabled { opacity: .65; }
@@ -32,31 +30,9 @@
 }
 .rs-upload input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .rs-upload:focus-within { outline: 2px solid var(--rp-primary-700); outline-offset: 3px; }
-.rs-field { display: grid; gap: 8px; min-width: 0; }
-.rs-field label, .rs-toggle { font-size: 14px; font-weight: 600; }
-.rs-control { position: relative; }
-.rs-control :is(input, textarea) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 52px;
-  margin: 0;
-  padding: 13px 15px;
-  border: 1px solid var(--rp-ink);
-  border-radius: 18px;
-  background: var(--rp-surface);
-  color: var(--rp-ink);
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.65;
-}
-.rs-control textarea { resize: vertical; }
-.rs-control #description { min-height: 128px; }
-.rs-control .rs-address { field-sizing: content; }
-.rs-control [aria-invalid=true] { border-width: 2px; padding-right: 42px; }
-.rs-control > svg { position: absolute; inset: 16px 14px auto auto; pointer-events: none; }
-.rs-field > small { color: var(--rp-ink); }
-.rs-count { text-align: right; margin-top: -10px; }
+
+.rs-toggle { font-size: 14px; font-weight: 600; }
+
 .rs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .rs-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .rs-tags button, .rs-toggle-pill {
@@ -83,31 +59,6 @@
 .rs-text-button { border: 0; padding: 0; background: transparent; font-family: inherit; cursor: pointer; text-decoration: underline; }
 .rs-save { border-color: transparent; background: var(--rp-ink); color: white; }
 .rs-save:disabled { background: var(--rp-primary-100); color: var(--rp-primary-700); cursor: wait; }
-.rs-page .op-empty { justify-items: start; text-align: left; }
-.rs-page .op-empty__icon { display: none; }
-.rs-page .op-empty a { border: 1px solid var(--rp-ink); background: var(--rp-surface); color: var(--rp-ink); }
-.rs-alert {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 16px;
-  min-height: 56px;
-  border: 1px solid var(--rp-ink);
-  border-radius: 16px;
-  background: var(--rp-surface);
-  font-size: 14px;
-  font-weight: 600;
-}
-.rs-alert svg, .rs-loading svg { flex: none; }
-.rs-alert[data-success=true] { border-color: transparent; background: var(--rp-primary-100); color: var(--rp-primary-700); }
-.rs-loading { display: grid; gap: 18px; }
-.rs-loading p { display: flex; gap: 10px; align-items: center; margin: 0; }
-.rs-loading svg { color: var(--rp-primary-700); }
-.rs-skeleton { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: repeat(2, 1fr); gap: 6px 12px; align-items: center; }
-.rs-skeleton span { height: 10px; border-radius: 999px; background: var(--rp-primary-100); }
-.rs-skeleton span:first-child { grid-row: span 2; height: 56px; border-radius: 12px; }
-.rs-skeleton span:last-child { width: 52%; }
 
 @media (max-width: 760px) {
   .rs-page .op-card { padding: 24px; }
@@ -115,7 +66,6 @@
   .rs-cover { height: 166px; }
 }
 .rs-button { width:auto; justify-self:start; border-color:rgba(32,37,34,.14); border-radius:12px; font-weight:600; }
-.rs-control :is(input, textarea) { border-color:rgba(32,37,34,.14); border-radius:12px; }
 .rs-toggle input { position:absolute; opacity:0; width:1px; height:1px; }
 .rs-toggle-pill, .rs-tags button, .rs-reset, .rs-text-button { font-weight:600; }
 .rs-save { justify-self:start; }
@@ -123,3 +73,93 @@
 .rs-toggle-pill { min-width:110px; justify-content:center; }
 .rs-toggle-pill::before { content:""; width:28px; height:16px; border-radius:999px; background:currentColor; opacity:.45; }
 .rs-toggle-pill[data-checked=true]::before { opacity:1; }
+
+/* Pratinjau profil seperti halaman restoran di sisi pembeli: sampul, logo, nama dan status buka */
+
+/* Kartu dua kolom: judul dan penjelasan di kiri, isian di kanan */
+.owner-shell .rs-card { grid-template-columns: minmax(200px, 0.36fr) minmax(0, 1fr); gap: 20px 40px; padding: 28px 32px; }
+.rs-card__intro { display: grid; align-content: start; gap: 6px; }
+.rs-card__intro p { margin: 0; color: var(--rp-muted); font-size: 14px; line-height: 1.5; }
+.rs-card__fields { display: grid; gap: 20px; min-width: 0; }
+
+.owner-shell .rs-toggle { font-weight: 500; }
+.owner-shell .rs-button { border: 0; box-shadow: inset 0 0 0 1px rgba(32, 37, 34, 0.16); }
+.owner-shell .rs-button:hover { background: var(--rp-background); }
+.owner-shell .rs-media { grid-template-columns: 140px minmax(0, 1fr); }
+.owner-shell .rs-media .rs-logo { width: 120px; height: 120px; }
+.owner-shell .rs-cover { height: 160px; }
+
+/* Bar simpan menempel di bawah layar agar selalu terjangkau */
+.rs-actions { position: sticky; bottom: 16px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 12px 12px 20px; border-radius: 16px; background: var(--rp-surface); box-shadow: 0 0 0 1px rgba(32, 37, 34, 0.08), 0 12px 32px rgba(32, 37, 34, 0.1); }
+.rs-actions .op-meta { flex: 1; }
+.rs-actions[data-dirty='true'] .op-meta { color: #8a4a12; }
+.rs-actions .rs-text-button { order: 1; padding: 0 12px; text-decoration: none; }
+.rs-actions .rs-save { order: 2; }
+.owner-shell .rs-save { background: var(--rp-primary-700); }
+@media (max-width: 900px) {
+  .owner-shell .rs-card { grid-template-columns: minmax(0, 1fr); padding: 24px; }
+}
+@media (max-width: 760px) {
+
+
+
+
+
+  .owner-shell .rs-card { padding: 20px; }
+  .owner-shell .rs-media { grid-template-columns: minmax(0, 1fr); }
+  .rs-actions { bottom: 12px; }
+  .rs-actions .op-meta { flex-basis: 100%; }
+  .rs-actions .rs-save { flex: 1; }
+}
+/* Bar hanya menempel saat ada perubahan yang belum disimpan */
+.rs-actions:not([data-dirty='true']) { position: static; padding: 0; background: transparent; box-shadow: none; }
+.rs-page { gap:24px; }
+.rs-summary { display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:14px; background:#DDEDE5; min-width:0; }
+.rs-summary img,.rs-summary__avatar { width:44px; height:44px; border-radius:10px; object-fit:cover; flex:none; }
+.rs-summary__avatar { display:grid; place-items:center; background:#1F6B4F; color:white; font-weight:800; }
+.rs-summary strong { color:#1F6B4F; font-size:20px; }
+.rs-summary p { margin:3px 0 0; font-size:13px; }
+.rs-summary__status { margin-left:auto; padding:6px 10px; border-radius:8px; background:white; color:#1F6B4F; font-size:12px; font-weight:800; }
+.owner-shell .rs-card { grid-template-columns:228px minmax(0,1fr); gap:40px; padding:22px; border:0; border-radius:14px; background:white; }
+.rs-card h2 { font-size:20px; font-weight:800; }
+.rs-card__fields { gap:13px; }
+.owner-shell .rs-media { grid-template-columns:150px minmax(0,1fr); gap:26px; }
+.rs-media > div { gap:7px; }
+.rs-media strong { font-size:13px; font-weight:800; }
+.owner-shell .rs-media .rs-logo { width:68px; height:68px; border-radius:10px; }
+.owner-shell .rs-cover { height:112px; border-radius:10px; }
+.owner-shell .rs-button,.rs-reset { min-height:44px; padding:0 13px; border:0; border-radius:10px; background:#DDEDE5; box-shadow:none; color:#1F6B4F; font-size:13px; font-weight:800; text-decoration:none; }
+
+.rs-toggle { min-height:46px; font-weight:400; }
+.rs-toggle-pill,.rs-toggle-pill[data-checked=false] { flex-direction:row-reverse; min-width:0; min-height:0; padding:0; border:0; background:none; color:#69736D; font-weight:800; }
+.rs-toggle-pill[data-checked=true] { color:#1F6B4F; }
+.rs-toggle-pill::before { width:40px; height:24px; background:radial-gradient(circle at 12px 12px, white 0 9px, transparent 9.5px), #7A857E; opacity:1; }
+.rs-toggle-pill[data-checked=true]::before { background:radial-gradient(circle at 28px 12px, white 0 9px, transparent 9.5px), #1F6B4F; }
+.rs-actions:not([data-dirty='true']) { border-top:1px solid #D9E1DA; padding:12px 0 0; border-radius:0; }
+@media (max-width:900px) { .owner-shell .rs-card { grid-template-columns:minmax(0,1fr); gap:14px; padding:16px; } }
+@media (max-width:760px) { .rs-summary { flex-wrap:wrap; } .rs-summary strong { font-size:16px; } .rs-summary__status { margin-left:0; } .owner-shell .rs-media { grid-template-columns:minmax(0,1fr); gap:14px; } .rs-coordinates { grid-template-columns:repeat(2,minmax(0,1fr)); } .rs-actions { bottom:80px; } .rs-actions .rs-save { width:100%; } }
+
+/* Penyesuaian akhir mengikuti desain pen.dev */
+.owner-shell .rs-card { box-shadow: none; border-radius: 16px; }
+.rs-summary__status { display: inline-flex; align-items: center; gap: 6px; }
+.rs-summary__status:not(.is-open) { color: var(--rp-muted); }
+.owner-shell .rs-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--rp-primary-100); color: var(--rp-primary-700); box-shadow: none; font-size: 14px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.owner-shell .rs-button:hover:not(:disabled) { background: #cfe5d9; }
+.owner-shell .rs-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.owner-shell .rs-reset { justify-self: start; align-self: start; min-height: 44px; }
+.rs-card__fields { align-content: start; }
+.rs-tag-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.rs-card__fields > small, .rs-media small { color: var(--rp-muted); font-size: 12px; font-weight: 600; }
+@media (max-width: 760px) {
+  .rs-contact { grid-template-columns: minmax(0, 1fr); }
+}
+/* Pratinjau logo setinggi sampul supaya kedua kolom sejajar */
+.owner-shell .rs-media { grid-template-columns: auto minmax(0, 1fr); gap: 24px; }
+.owner-shell .rs-media .rs-logo { width: 112px; height: 112px; padding: 10px; border-radius: 10px; object-fit: contain; }
+.owner-shell .rs-media .rs-upload { width: max-content; white-space: nowrap; }
+.owner-shell .rs-media .rs-upload span { white-space: nowrap; }
+/* Pratinjau banner dengan rasio yang sama seperti di halaman restoran (~1,9 : 1) */
+.owner-shell .rs-media .rs-cover { width: 213px; max-width: 100%; height: 112px; border-radius: 10px; object-fit: cover; }
+.rs-cover--empty { display: grid; place-content: center; justify-items: center; gap: 6px; background: var(--rp-primary-100); color: var(--rp-primary-700); font-size: 12px; font-weight: 700; }
+.owner-shell .rs-media > div:last-child small { max-width: 420px; line-height: 1.5; }
+@media (max-width: 760px) { .owner-shell .rs-media { grid-template-columns: minmax(0, 1fr); } }

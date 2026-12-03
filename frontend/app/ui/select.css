@@ -7,3 +7,4 @@
 .rp-select__list { position:absolute; z-index:10; top:calc(100% + 4px); left:0; right:0; max-height:240px; overflow:auto; background:white; border:1px solid var(--rp-ink); border-radius:16px; padding:4px; }
 .rp-select__list [role=option] { min-height:44px; display:flex; align-items:center; padding:8px 12px; border-radius:12px; cursor:pointer; overflow-wrap:anywhere; }
 .rp-select__list .is-active, .rp-select__list [role=option]:hover { background:var(--rp-primary-100); }
+.rp-select__chevron { display:grid; place-items:center; flex:none; width:20px; height:20px; color:var(--rp-muted); }

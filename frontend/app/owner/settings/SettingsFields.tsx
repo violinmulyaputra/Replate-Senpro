@@ -1,29 +1,14 @@
-import type { InputHTMLAttributes, ReactNode } from 'react'
-import Icon from '../../ui/Icon'
+import type { ReactNode } from 'react'
 
-export function Card({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="op-card rs-card"><h2>{title}</h2>{children}</section>
+export function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  return <section className="op-card rs-card">
+    <div className="rs-card__intro"><h2>{title}</h2>{description && <p>{description}</p>}</div>
+    <div className="rs-card__fields">{children}</div>
+  </section>
 }
 
-export function Field({ id, label, error, children, ...input }: InputHTMLAttributes<HTMLInputElement> & {
-  id: string
-  label: string
-  error?: string
-  children?: ReactNode
-}) {
-  return (
-    <div className="rs-field">
-      <label htmlFor={id}>{label}</label>
-      <div className="rs-control">
-        {children ?? (
-          <input id={id} {...input} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} />
-        )}
-        {error && <Icon name="alert-circle" size={18} />}
-      </div>
-      {error && <small id={`${id}-error`}>{error}</small>}
-    </div>
-  )
-}
+/** Kolom isian Pengaturan memakai Field bersama (app/ui/Field). */
+export { default as Field } from '../../ui/Field'
 
 export function Toggle({ label, checked, onChange }: {
   label: string

@@ -1,0 +1,26 @@
+/* Status kosong bersama (EmptyState) dan tombol pil (.rp-pill) untuk customer dan owner */
+.rp-empty-state { display: grid; justify-items: center; align-content: center; gap: 8px; padding: 24px 12px 40px; text-align: center; font-family: var(--font-manrope), var(--rp-font); }
+.rp-empty-state--section { min-height: clamp(300px, 46vh, 440px); }
+/* Tinggi = layar dikurangi 2x jarak header halaman, supaya isi jatuh di tengah layar */
+.rp-empty-state--fill { min-height: max(320px, calc(100dvh - 216px)); padding: 24px 12px; }
+.rp-empty-state--compact { min-height: 0; padding: 48px 12px; }
+.rp-empty-state__icon { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 10px; border-radius: 50%; background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.rp-empty-state h2 { margin: 0; color: var(--rp-ink); font-size: clamp(20px, 2.2vw, 26px); font-weight: 800; letter-spacing: -0.02em; }
+.rp-empty-state p { max-width: 440px; margin: 0; color: var(--rp-muted); font-size: 15px; font-weight: 600; line-height: 1.5; }
+.rp-empty-state__action { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+
+.rp-pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--rp-pill); background: var(--rp-primary-700); color: white; font: 800 14px var(--font-manrope), var(--rp-font); text-decoration: none; cursor: pointer; transition: background-color 0.16s ease; }
+.rp-pill:hover { background: #174e39; }
+.rp-pill svg { transition: translate 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.rp-pill:hover svg { translate: 3px 0; }
+.rp-pill:disabled { opacity: 0.6; cursor: progress; }
+.rp-pill:focus-visible { outline: 3px solid var(--rp-accent); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .rp-empty-state--fill { min-height: max(280px, calc(100dvh - 344px)); }
+  .rp-empty-state--compact { padding: 36px 12px; }
+  .rp-empty-state p { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-pill, .rp-pill svg { transition: none; }
+}

@@ -1,5 +1,5 @@
-/* Marketplace customer, setema landing: kartu hero hijau muda, aksen hijau, kartu putih radius 16.
-   Radius mengikuti ukuran: kontrol 12, chip kategori pil, kartu 16, panel 24. */
+/* Marketplace customer, mengikuti desain pen.dev "Marketplace": latar krem, judul polos, aksen hijau.
+   Radius: kontrol 10, chip kategori pil, kartu dan kotak kosong 16. */
 .customer-app.rp-market {
   --mk-gutter: clamp(20px, 3.2vw, 56px);
   --mk-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -7,70 +7,67 @@
 }
 .rp-market .rp-market__page {
   width: min(1760px, 100%);
-  padding: 24px var(--mk-gutter) 0;
-  gap: 48px;
+  padding: 36px var(--mk-gutter) 0;
+  gap: 40px;
 }
 
-/* Kartu hero: judul + pencarian + filter */
-.rp-market__hero {
+/* Bagian atas mengikuti desain pen.dev: judul polos, baris pencarian + lokasi, chip kategori berikon. */
+.rp-market__top {
   display: grid;
-  gap: 28px;
-  padding: 44px 48px 36px;
-  border-radius: 24px;
-  background: var(--rp-primary-100);
+  gap: 24px;
 }
-.rp-market .cs-header {
-  gap: 12px;
-}
-.rp-market .cs-header h1 {
-  color: var(--rp-primary-700);
-  font-size: clamp(34px, 3.6vw, 52px);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-.rp-market .cs-lead {
+.rp-market__top h1 {
+  margin: 0;
   color: var(--rp-ink);
-  font-size: 16px;
+  font-size: clamp(28px, 2.6vw, 36px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 .rp-market__filters,
 .rp-market__results {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
 }
-.rp-market__location,
-.rp-market__categories {
+.rp-market__results {
+  gap: 16px;
+}
+/* Pencarian dan lokasi digabung dalam satu pil putih tanpa garis; lokasi jadi pil hijau muda di dalamnya. */
+.rp-market__search {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-.rp-market__location {
-  gap: 12px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: var(--rp-pill);
+  background: var(--rp-surface);
+  box-shadow: 0 1px 2px rgba(32, 37, 34, 0.04), 0 6px 20px rgba(32, 37, 34, 0.05);
 }
 .rp-market__field {
   display: flex;
+  flex: 1;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding-inline: 16px;
-  border-radius: 12px;
-  background: var(--rp-surface);
-  color: var(--rp-primary-700);
-  box-shadow: 0 1px 2px rgba(32, 37, 34, 0.05);
+  padding-inline: 14px 8px;
+  border-radius: var(--rp-pill);
+  color: var(--rp-muted);
 }
 .rp-market__field svg {
   flex: none;
 }
-.rp-market__field:focus-within {
-  outline: 3px solid var(--rp-accent);
-  outline-offset: 2px;
+/* Fokus di kolom cari tanpa garis; pil hanya sedikit terangkat lewat bayangan. */
+.rp-market__search {
+  transition: box-shadow 0.18s var(--mk-ease);
 }
-.rp-market__field :is(input, select) {
+.rp-market__search:has(.rp-market__field input:focus) {
+  box-shadow: 0 2px 4px rgba(32, 37, 34, 0.05), 0 10px 28px rgba(32, 37, 34, 0.09);
+}
+.rp-market__field input {
   width: 100%;
   min-width: 0;
-  min-height: 56px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   outline: 0;
@@ -78,56 +75,156 @@
   color: var(--rp-ink);
   font: inherit;
   font-size: 15px;
+  font-weight: 600;
 }
 .rp-market__field input::placeholder {
   color: var(--rp-muted);
 }
-.rp-market__categories button,
-.rp-market__reset {
+.rp-market__location {
+  flex: none;
+  width: 240px;
+}
+.rp-market__location .rp-select > button {
   min-height: 44px;
   border: 0;
-  font-family: inherit;
+  border-radius: 22px;
+  background: var(--rp-primary-100);
   font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
+  font-weight: 700;
+}
+.rp-market__location .rp-select > button > svg {
+  flex: none;
+  color: var(--rp-primary-700);
+}
+/* Dropdown lokasi menyatu dengan pil hijau: sudut bawah pil jadi siku saat terbuka dan daftar
+   turun dari bawahnya dengan lebar yang sama. */
+.rp-market__location .rp-select > button {
+  transition: border-radius 0.18s var(--mk-ease);
+}
+.rp-market__location .rp-select > button[aria-expanded='true'] {
+  border-radius: 22px 22px 0 0;
+}
+.rp-market__location .rp-select__chevron {
+  color: var(--rp-primary-700);
+}
+.rp-market__location .rp-select > button > span:last-child {
+  transition: rotate 0.2s var(--mk-ease);
+}
+.rp-market__location .rp-select > button[aria-expanded='true'] > span:last-child {
+  rotate: 180deg;
+}
+.rp-market__location .rp-select__list {
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 4px 6px 8px;
+  border: 0;
+  border-radius: 0 0 22px 22px;
+  background: var(--rp-primary-100);
+  box-shadow: 0 12px 24px rgba(32, 37, 34, 0.08);
+  transform-origin: top;
+  animation: rp-market-drop 0.22s var(--mk-ease);
+}
+.rp-market__location .rp-select__list [role='option'] {
+  min-height: 40px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rp-market__location .rp-select__list :is(.is-active, [role='option']:hover) {
+  background: rgba(255, 255, 255, 0.7);
+}
+.rp-market__location .rp-select__list [aria-selected='true'] {
+  color: var(--rp-primary-700);
+}
+@keyframes rp-market-drop {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    clip-path: inset(0 0 -40px 0);
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+/* Chip kategori selalu satu baris; kalau tidak muat, digeser ke samping (desktop maupun mobile).
+   Tepi kanan memudar sebagai tanda masih ada chip lain. */
+.rp-market__categories {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline: calc(var(--mk-gutter) * -1);
+  padding: 6px var(--mk-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--mk-gutter);
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+}
+.rp-market__categories {
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.rp-market__categories[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.rp-market__categories::-webkit-scrollbar {
+  display: none;
 }
 /* Chip kategori tetap berbentuk pil: ini tag filter, beda dari tombol aksi. */
 .rp-market__categories button {
-  padding: 0 20px;
+  flex: none;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
   border-radius: var(--rp-pill);
-  background: var(--rp-surface);
+  background: #edefe9;
   color: var(--rp-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
   transition:
     background-color 0.16s var(--mk-ease),
     color 0.16s var(--mk-ease);
 }
 .rp-market__categories button:hover {
+  background: var(--rp-primary-100);
   color: var(--rp-primary-700);
 }
 .rp-market__categories button[aria-pressed='true'] {
   background: var(--rp-primary-700);
   color: white;
 }
-.rp-market__location .rp-select {
-  width: min(100%, 420px);
+.rp-market__categories button:focus-visible,
+.rp-market__reset:focus-visible {
+  outline: 3px solid var(--rp-accent);
+  outline-offset: 2px;
 }
-.rp-market__location .rp-select > button {
-  min-height: 48px;
-  border: 0;
-  border-radius: 12px;
-  font-size: 14px;
-}
-.rp-market__location .rp-select__list {
-  border: 0;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(32, 37, 34, 0.08);
-}
+
 .rp-market__reset {
+  min-height: 44px;
   padding: 0 4px;
+  border: 0;
   background: transparent;
   color: var(--rp-primary-700);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 /* Tombol utama di marketplace memakai hijau seperti landing */
@@ -145,18 +242,24 @@
 /* Judul section */
 .rp-market__page h2 {
   margin: 0;
-  font-size: clamp(26px, 2.4vw, 32px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(20px, 1.8vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 .rp-market__results-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
 }
-.rp-market__results-head > span {
+.rp-market__results-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.rp-market__results-meta > span {
+  font-weight: 700;
   color: var(--rp-muted);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
@@ -182,7 +285,7 @@
   gap: 24px;
 }
 
-/* Status: memuat, kosong, gagal, sukses */
+/* Status: memuat, gagal, sukses */
 .rp-market .rp-state {
   padding: 32px;
   border: 0;
@@ -224,18 +327,90 @@
   width: auto;
   min-width: 200px;
 }
-.rp-market .rp-skeleton {
-  display: grid;
-  gap: 20px;
-  margin-top: 16px;
+
+/* Bar keranjang melayang di bawah layar: jumlah porsi dan total, klik untuk ke keranjang. */
+.rp-cartbar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(calc(100% - 32px), 560px);
+  padding: 10px 10px 10px 14px;
+  border-radius: var(--rp-pill);
+  background: var(--rp-primary-700);
+  color: white;
+  text-decoration: none;
+  box-shadow: 0 14px 36px rgba(31, 107, 79, 0.28);
+  translate: -50% 0;
+  animation: rp-cartbar-in 0.32s var(--mk-ease);
 }
-.rp-market .rp-skeleton i {
-  height: 56px;
-  border: 0;
-  background:
-    linear-gradient(var(--rp-primary-100), var(--rp-primary-100)) 0 0 / 56px 100% no-repeat,
-    linear-gradient(var(--rp-primary-100), var(--rp-primary-100)) 72px 25% / calc(100% - 72px) 12px no-repeat,
-    linear-gradient(var(--rp-primary-100), var(--rp-primary-100)) 72px 75% / 20% 10px no-repeat;
+.rp-cartbar:hover { background: #174e39; }
+.rp-cartbar:focus-visible { outline: 3px solid var(--rp-accent); outline-offset: 3px; }
+.rp-cartbar__icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+.rp-cartbar__icon b {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--rp-pill);
+  background: var(--rp-accent);
+  color: var(--rp-ink);
+  font-size: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  animation: rp-cartbar-bump 0.36s var(--mk-ease);
+}
+.rp-cartbar__text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+.rp-cartbar__text strong { overflow: hidden; font-size: 15px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.rp-cartbar__text small {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rp-cartbar__cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--rp-pill);
+  background: white;
+  color: var(--rp-primary-700);
+  font-size: 14px;
+  font-weight: 800;
+}
+.rp-cartbar__cta svg { transition: translate 0.2s var(--mk-ease); }
+.rp-cartbar:hover .rp-cartbar__cta svg { translate: 3px 0; }
+.customer-app.rp-market:has(.rp-cartbar) { padding-bottom: 120px; }
+.rp-market:has(.rp-cartbar) .rp-toast-region { bottom: 100px; }
+@keyframes rp-cartbar-in {
+  from { opacity: 0; translate: -50% 24px; }
+  to { opacity: 1; translate: -50% 0; }
+}
+@keyframes rp-cartbar-bump {
+  0% { scale: 1; }
+  40% { scale: 1.3; }
+  100% { scale: 1; }
 }
 
 @media (max-width: 1100px) {
@@ -247,39 +422,55 @@
   .customer-app.rp-market {
     padding-bottom: 120px;
   }
+  /* Mobile: bar keranjang di atas tab bar bawah */
+  .rp-cartbar {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    gap: 10px;
+    padding: 8px 8px 8px 10px;
+  }
+  .rp-cartbar__icon { width: 40px; height: 40px; }
+  .rp-cartbar__text strong { font-size: 14px; }
+  .rp-cartbar__long { display: none; }
+  .rp-cartbar__cta { padding: 0 14px; font-size: 13px; }
+  .customer-app.rp-market:has(.rp-cartbar) { padding-bottom: 190px; }
+  .rp-market:has(.rp-cartbar) .rp-toast-region { bottom: calc(166px + env(safe-area-inset-bottom)); }
   .rp-market .rp-market__page {
-    padding-top: 16px;
-    gap: 32px;
+    padding-top: 20px;
+    gap: 28px;
   }
-  .rp-market__hero {
+  .rp-market__top {
     gap: 20px;
-    padding: 28px 20px 24px;
-    border-radius: 20px;
   }
-  .rp-market .cs-lead {
-    font-size: 15px;
-    line-height: 1.55;
+  .rp-market__search {
+    gap: 4px;
+    padding: 4px;
   }
-  .rp-market__location .rp-select {
-    flex: 1 1 100%;
-    width: 100%;
+  /* Di layar sempit ikon cari disembunyikan supaya placeholder muat di samping pil lokasi. */
+  .rp-market__field {
+    padding-inline: 14px 0;
   }
-  /* Chip kategori jadi satu baris yang bisa digeser, bukan bertumpuk beberapa baris. */
-  .rp-market__categories {
-    flex-wrap: nowrap;
-    margin-inline: -20px;
-    padding-inline: 20px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 20px;
-    scrollbar-width: none;
-  }
-  .rp-market__categories::-webkit-scrollbar {
+  .rp-market__field svg {
     display: none;
   }
+  .rp-market__field input {
+    font-size: 14px;
+  }
+  .rp-market__location {
+    width: auto;
+    max-width: 46%;
+  }
+  .rp-market__location .rp-select > button {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  /* Di mobile chip lebih ringkas dan tanpa ikon. */
   .rp-market__categories button {
-    flex: none;
-    scroll-snap-align: start;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  .rp-market__categories button svg {
+    display: none;
   }
   .rp-market__grid {
     grid-template-columns: minmax(0, 1fr);
@@ -287,7 +478,17 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .rp-cartbar,
+  .rp-cartbar__icon b {
+    animation: none;
+  }
+  .rp-market__location .rp-select__list {
+    animation: none;
+  }
+  .rp-market__location .rp-select > button,
+  .rp-market__location .rp-select > button > span:last-child,
   .rp-market__categories button {
     transition: none;
   }
 }
+.rp-market__geo { justify-self: start; }

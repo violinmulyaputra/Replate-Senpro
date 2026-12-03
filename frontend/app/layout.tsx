@@ -3,6 +3,8 @@ import { Geist } from 'next/font/google'
 import type { ReactNode } from 'react'
 import './ui/tokens.css'
 import './ui/ui.css'
+import './ui/input.css'
+import './ui/panel.css'
 import './auth.css'
 
 const geist = Geist({

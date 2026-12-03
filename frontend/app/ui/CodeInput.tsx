@@ -11,7 +11,7 @@ export default function CodeInput({ onChange, disabled }: { onChange: (value: st
   return <div className="code-input" role="group" aria-label="Kode pickup" aria-describedby="pickup-help">
     {groups.map((group, index) => <input key={index} ref={element => { inputs.current[index] = element }}
       aria-label={`Karakter ${index * 4 + 1}–${index * 4 + 4}`} value={group} disabled={disabled}
-      required pattern="[A-F0-9]{4}" minLength={4} maxLength={4} autoComplete="off" spellCheck={false}
+      placeholder="····" required pattern="[A-F0-9]{4}" minLength={4} maxLength={4} autoComplete="off" spellCheck={false}
       onChange={event => {
         const value = normalizeCode(event.target.value).slice(0, 4)
         const next = [...groups]; next[index] = value; update(next)

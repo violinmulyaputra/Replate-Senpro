@@ -7,9 +7,14 @@ import OwnerNoRestaurant from '../OwnerNoRestaurant'
 import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
 
 import MenuShell from './MenuShell'
-import MenuCatalog, { MenuControls, MenuMetrics } from './MenuCatalog'
-import { MenuEmpty, MenuHeading, MenuLoading } from './MenuStates'
+import MenuCatalog, { MenuControls, MenuCategories } from './MenuCatalog'
+import { MenuEmpty, MenuLoading } from './MenuStates'
+import Link from 'next/link'
+import OwnerPageHeader from '../OwnerPageHeader'
+import OwnerStats from '../OwnerStats'
+import Icon from '../../ui/Icon'
 import ProductionForm from './ProductionForm'
+import OwnerState from '../OwnerState'
 
 function today() {
   const parts = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts()
@@ -75,38 +80,41 @@ export default function MenuDashboard() {
 
   return <MenuShell active="menu" restaurant={restaurant?.name ?? ''} location={restaurant?.address}>
     <div className="op-page rp-owner-menu">
-      <MenuHeading title={noRestaurant ? 'Buat profil restoran terlebih dahulu' : 'Menu & produksi'}
-        lead={noRestaurant ? 'Siapkan profil restoran, lalu kelola menu dan produksi' :
-          menus.length > 0 && !loading && !error ? 'Catat jumlah produksi harian dan kelola menu restoran' : undefined}/>
+      <OwnerPageHeader title="Menu & produksi"
+        action={menus.length > 0 && !loading && !error ? <Link className="rp-btn rp-btn--primary" href="/owner/menu/new/"><Icon name="plus" />Tambah menu</Link> : undefined}/>
       {message && !error && <StateBlock variant="success" title={message}/>}
       {restaurantStatus === 'loading' || loading && restaurantStatus !== 'error' ? <MenuLoading>Memuat menu dan produksi…</MenuLoading>
         : !token && restaurantStatus !== 'error' ? <MenuEmpty title="Masuk sebagai pemilik restoran" href="/login/" action="Masuk"/>
         : error || restaurantStatus === 'error' ? <>
-          <StateBlock variant="error" title="Menu dan produksi belum dapat dimuat." text={error}/>
-          <button className="rp-btn rp-btn--primary" onClick={reload}>Coba lagi</button>
+          <OwnerState tone="error" title="Menu dan produksi belum dapat dimuat" text={error || 'Periksa koneksi internet, lalu coba lagi.'}
+            action={<button type="button" className="rp-pill" onClick={reload}><Icon name="refresh" size={16} />Muat ulang</button>} />
         </>
         : noRestaurant ? <OwnerNoRestaurant/>
         : menus.length === 0 ? <MenuEmpty title="Belum ada menu" text="Tambahkan menu sebelum mulai mencatat produksi harian."
           href="/owner/menu/new/" action="Tambah menu pertama"/>
         : <>
-          <div className="op-card op-card--tint rp-menu-summary"><MenuMetrics items={[
-            ['Menu aktif', menus.filter(menu => menu.isActive).length, 'menu'],
-            ['Diproduksi', totals.produced, 'porsi'],
-            ['Terjual reguler', totals.sold, 'porsi'],
-            ['Surplus', totals.surplus, 'porsi'],
-          ]}/></div>
-          <MenuControls date={date} search={search} category={category} categories={[...new Set(menus.map(menu => menu.category))]} disabled={busy}
+          <MenuControls date={date} search={search} disabled={busy}
             onDate={value => { setEditing(null); setMessage(''); setDate(value) }}
-            onSearch={setSearch} onCategory={setCategory} onReload={reload}/>
-          {editing && token && <ProductionForm key={editing.menuId} menu={editing} date={date} token={token}
-            record={production.find(item => item.menuId === editing.menuId)} onBusy={setBusy}
-            onClose={() => { setEditing(null); productionTrigger.current?.focus() }} onSaved={() => {
-              setEditing(null)
-              setMessage('Catatan produksi tersimpan.')
-              reload()
-            }}/>}
-          <MenuCatalog menus={visible} production={production} busy={busy} onRecord={(menu, trigger) => {
+            onSearch={setSearch} onReload={reload}/>
+          <OwnerStats size="md" stats={[
+            { label: 'Menu aktif', value: menus.filter(menu => menu.isActive).length, unit: 'menu' },
+            { label: 'Diproduksi', value: totals.produced, unit: 'porsi' },
+            { label: 'Terjual reguler', value: totals.sold, unit: 'porsi' },
+            { label: 'Surplus', value: totals.surplus, unit: 'porsi', accent: true },
+          ]}/>
+          <MenuCatalog menus={visible} production={production} busy={busy} editingId={editing?.menuId}
+            onReset={() => { setSearch(''); setCategory('') }}
+            form={editing && token ? <ProductionForm key={`production-form-${editing.menuId}`} menu={editing} date={date} token={token}
+              record={production.find(item => item.menuId === editing.menuId)} onBusy={setBusy}
+              onClose={() => { setEditing(null); productionTrigger.current?.focus() }} onSaved={() => {
+                setEditing(null)
+                setMessage('Catatan produksi tersimpan.')
+                reload()
+              }}/> : undefined}
+            filters={<MenuCategories category={category} categories={[...new Set(menus.map(menu => menu.category))]} onCategory={setCategory}/>}
+            onRecord={(menu, trigger) => {
             productionTrigger.current = trigger
+            if (editing?.menuId === menu.menuId) { setEditing(null); return }
             setEditing(menu)
             setMessage('')
             requestAnimationFrame(() => document.querySelector<HTMLInputElement>('#production-producedQuantity')?.focus())

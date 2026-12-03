@@ -2,5 +2,6 @@ export const metadata = { title: 'Tambah Surplus · Replate', description: 'Tamb
 
 import ListingForm from '../ListingForm'
 import '../listing.css'
+import '../../owner-form.css'
 
 export default function Page() { return <ListingForm /> }

@@ -4,14 +4,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { publicRequest, type MarketplaceListing } from '../../lib/customer-api'
-import { wibTime } from '../../lib/format'
+import { wibTime, rupiah } from '../../lib/format'
 import { mediaUrl } from '../../lib/menu-api'
-import { fallbackPhoto } from '../customer/marketplace/listings'
 import Icon from './Icon'
 
 const OFFER_LIMIT = 3
 const SKELETON_COUNT = 3
-const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
 const wibDay = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })
 const wibDateKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' })
 
@@ -29,7 +27,7 @@ function pickupLabel(start: string, end: string): string {
 }
 
 function OfferCard({ listing }: { listing: MarketplaceListing }): React.JSX.Element {
-  const photo = listing.photos[0] ? mediaUrl(listing.photos[0]) : fallbackPhoto(listing.category)
+  const photo = listing.photos[0] ? mediaUrl(listing.photos[0]) : null
   const hasDiscount = listing.normalPrice > listing.rescuePrice
   const href = `/customer/listing/?id=${listing.surplusListingId}`
   return (
@@ -51,10 +49,10 @@ function OfferCard({ listing }: { listing: MarketplaceListing }): React.JSX.Elem
           {pickupLabel(listing.pickupStart, listing.pickupEnd)} · Sisa {listing.availableQuantity}
         </span>
         <div className="offer-price">
-          <strong>{rupiah.format(listing.rescuePrice)}</strong>
+          <strong>{rupiah(listing.rescuePrice)}</strong>
           {hasDiscount && (
-            <s aria-label={`Harga normal ${rupiah.format(listing.normalPrice)}`}>
-              {rupiah.format(listing.normalPrice)}
+            <s aria-label={`Harga normal ${rupiah(listing.normalPrice)}`}>
+              {rupiah(listing.normalPrice)}
             </s>
           )}
           <Link href={href} className="offer-link" aria-label={`Lihat ${listing.menuName}`}>

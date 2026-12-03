@@ -1,0 +1,30 @@
+/* Stepper bersama (app/ui/Stepper.tsx) */
+.rp-stepper { display: inline-flex; flex: none; align-items: center; gap: 4px; font-family: var(--font-manrope), var(--rp-font); }
+.rp-stepper button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #edefe9; color: var(--rp-ink); cursor: pointer; transition: background-color 0.16s ease; }
+.rp-stepper button:last-child { background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.rp-stepper button:hover:not(:disabled) { background: #d2e6db; }
+.rp-stepper button:disabled { opacity: 0.45; cursor: not-allowed; }
+.rp-stepper button:focus-visible { outline: 3px solid var(--rp-accent); outline-offset: 2px; }
+.rp-stepper :is(output, input) { min-width: 24px; color: inherit; font: 800 15px var(--font-manrope), var(--rp-font); text-align: center; font-variant-numeric: tabular-nums; }
+.rp-stepper input { width: 40px; padding: 0; border: 0; border-radius: 8px; background: transparent; appearance: textfield; }
+.rp-stepper input::-webkit-inner-spin-button, .rp-stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.rp-stepper input:focus { outline: 0; box-shadow: 0 0 0 2px var(--rp-primary-700); }
+.rp-stepper input[aria-invalid="true"] { box-shadow: 0 0 0 2px #c2410c; }
+.rp-stepper--sm button { width: 40px; height: 40px; }
+
+/* plain: tombol transparan di dalam pil putih (keranjang) */
+.rp-stepper--plain { gap: 2px; border-radius: 10px; background: var(--rp-surface); }
+.rp-stepper--plain button, .rp-stepper--plain button:last-child { border-radius: 10px; background: transparent; color: var(--rp-ink); }
+.rp-stepper--plain button:hover:not(:disabled) { background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.rp-stepper--plain button:disabled { opacity: 1; color: #b5c1b9; }
+
+/* inverse: putih di atas hijau (kartu marketplace) */
+.rp-stepper--inverse { gap: 2px; border-radius: 10px; background: var(--rp-primary-700); color: white; animation: rp-stepper-in 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+.rp-stepper--inverse button, .rp-stepper--inverse button:last-child { border-radius: 10px; background: transparent; color: inherit; }
+.rp-stepper--inverse button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.rp-stepper--inverse :is(output, input) { min-width: 20px; }
+@keyframes rp-stepper-in { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .rp-stepper button { transition: none; }
+  .rp-stepper--inverse { animation: none; }
+}
