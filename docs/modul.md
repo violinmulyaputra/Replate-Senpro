@@ -1,5 +1,7 @@
 # Replate
 
+> Dokumen ini berisi jawaban Modul 1 dan 2, yaitu rancangan awal Replate. Sebagian rancangan sudah berubah selama pengembangan: aplikasi kini berjalan di satu Azure Virtual Machine dengan Docker Compose, sedangkan AI Food Safety Risk Classifier, dashboard keuangan, dan notifikasi real-time belum diimplementasikan. Kolom **Status** pada tabel rancangan fitur menunjukkan kondisi aplikasi saat ini. Ringkasan terbaru ada di [halaman utama proyek](./).
+
 ## Nama Kelompok
 Kelompok 19
 
@@ -9,7 +11,7 @@ Kelompok 19
 - Diaz Amantajati Susilo - 24/545483/TK/60678
 
 ## Project Senior Project TI
-Departemen Teknologi Elektro dan Teknologi Informasi
+Departemen Teknik Elektro dan Teknologi Informasi
 Fakultas Teknik, Universitas Gadjah Mada
 
 ## Jawaban Modul 1
@@ -45,20 +47,20 @@ Selain sebagai marketplace, Replate dilengkapi dengan sistem penilaian risiko ke
 
 #### Rancangan Fitur Solusi:
 
-| Fitur | Keterangan |
-|---|---|
-| Authentication & Role Management | Registrasi, login, dan pembagian hak akses antara Customer dan Restaurant Owner. |
-| Restaurant Management | Restaurant Owner mengelola profil restoran, lokasi, dan informasi usaha. |
-| Listing Makanan Surplus | Restoran membuat listing makanan surplus beserta harga, stok, waktu produksi, dan batas pengambilan. |
-| Marketplace & Search | Customer melihat, mencari, dan memfilter makanan surplus yang tersedia. |
-| Shopping Cart & Checkout | Customer menyimpan makanan ke keranjang dan melakukan reservasi. |
-| Automatic Stock Management | Stok diperbarui otomatis setelah reservasi dan listing ditutup jika stok habis. |
-| Pickup Code & Verification | Sistem memberikan kode pickup yang diverifikasi saat makanan diambil. |
-| AI Food Safety Risk Classifier | Menganalisis risiko keamanan makanan berdasarkan karakteristik makanan, waktu, dan kondisi penyimpanan. |
-| Production Record | Menyimpan data produksi, penjualan, dan surplus sebagai data historis restoran. |
-| AI Surplus Analytics & Production Recommender | Menganalisis pola surplus dan memberikan rekomendasi jumlah produksi. |
-| Dashboard Analitik Restoran | Menampilkan data penjualan, surplus, performa listing, dan rekomendasi produksi. |
-| Notifikasi & Status Real-Time | Memberikan pembaruan status pesanan dan stok secara real-time. |
+| Fitur | Keterangan | Status |
+|---|---|---|
+| Authentication & Role Management | Registrasi, login, dan pembagian hak akses antara Customer dan Restaurant Owner. | Tersedia |
+| Restaurant Management | Restaurant Owner mengelola profil restoran, lokasi, dan informasi usaha. | Tersedia |
+| Listing Makanan Surplus | Restoran membuat listing makanan surplus beserta harga, stok, waktu produksi, dan batas pengambilan. | Tersedia |
+| Marketplace & Search | Customer melihat, mencari, dan memfilter makanan surplus yang tersedia. | Tersedia |
+| Shopping Cart & Checkout | Customer menyimpan makanan ke keranjang dan melakukan reservasi. | Tersedia |
+| Automatic Stock Management | Stok diperbarui otomatis setelah reservasi dan listing ditutup jika stok habis. | Tersedia |
+| Pickup Code & Verification | Sistem memberikan kode pickup yang diverifikasi saat makanan diambil. | Tersedia |
+| AI Food Safety Risk Classifier | Menganalisis risiko keamanan makanan berdasarkan karakteristik makanan, waktu, dan kondisi penyimpanan. | Belum tersedia |
+| Production Record | Menyimpan data produksi, penjualan, dan surplus sebagai data historis restoran. | Tersedia |
+| AI Surplus Analytics & Production Recommender | Menganalisis pola surplus dan memberikan rekomendasi jumlah produksi. | Tersedia (rekomendasi berbasis median penjualan) |
+| Dashboard Analitik Restoran | Menampilkan data penjualan, surplus, performa listing, dan rekomendasi produksi. | Sebagian (dashboard ringkas tanpa grafik dan data keuangan) |
+| Notifikasi & Status Real-Time | Memberikan pembaruan status pesanan dan stok secara real-time. | Belum tersedia |
 
 ### Analisis Kompetitor
 #### Kompetitor 1: 
@@ -210,11 +212,13 @@ Functional requirements Replate disusun berdasarkan use case yang telah dirancan
 | | FR-21 | Sistem harus menampilkan dashboard analitik visual yang menyajikan grafik tren kerugian porsi dan akumulasi makanan yang terselamatkan (View Surplus Dashboard). |
 | | FR-22 | Sistem harus menampilkan dashboard keuangan yang memperlihatkan total pendapatan pemulihan (revenue recovery) hasil penjualan makanan surplus (View Financial Dashboard). |
 
+> Status saat ini: FR-08 tersedia sebagai status dan riwayat pesanan, tetapi belum diperbarui secara real-time. Informasi kelayakan makanan pada FR-05 belum tersedia karena AI Food Safety Risk Classifier belum diimplementasikan. FR-21 tersedia sebagai dashboard ringkas tanpa grafik tren, dan FR-22 belum diimplementasikan.
+
 ### Entity Relationship Diagram
    
 ![Entity Relationship Diagram](Raplate_ERD.png)
 
-Diagram gambar ini adalah ERD awal. Lihat [tambahan ERD foto menu](../diagram/Menu_Photo_ERD.mmd) untuk tabel `MenuPhotos` dan relasinya dengan menu, catatan produksi, serta listing surplus.
+Diagram gambar ini adalah ERD awal. Lihat [tambahan ERD foto menu](https://github.com/violinmulyaputra/Replate-Senpro/blob/main/diagram/Menu_Photo_ERD.mmd) untuk tabel `MenuPhotos` dan relasinya dengan menu, catatan produksi, serta listing surplus.
    
 ### Low-Fidelity Wireframe
    
