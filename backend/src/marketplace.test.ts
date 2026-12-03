@@ -33,6 +33,10 @@ it('lists public listings and scopes checkout and order history to the customer'
   const store: MarketplaceStore = {
     listListings: async (filter) => filter.category && filter.category !== listing.category ? [] : [listing],
     getListing: async (listingId) => listingId === listing.surplusListingId ? listing : null,
+    getRestaurant: async (restaurantId) => restaurantId === 1 ? {
+      restaurantId: 1, name: 'Dapur Pagi', description: 'Masakan rumahan', address: 'Jl. Pagi', latitude: null, longitude: null,
+      logoUrl: null, coverUrl: null, tags: ['Nasi'], pickupDirections: null, isOpen: true, listings: [listing],
+    } : null,
     createOrder: async (customerId, items, _now, restaurantNote) => customerId === 1 && items.every((item) => [3, 4].includes(item.surplusListingId) && item.quantity <= 3)
       ? { ...order, restaurantNote: restaurantNote ?? null, totalAmount: items.reduce((sum, item) => sum + item.quantity * listing.rescuePrice, 0), items: items.map((item) => ({ ...order.items[0]!, quantity: item.quantity, subtotal: item.quantity * listing.rescuePrice })) }
       : null,
@@ -62,6 +66,12 @@ it('lists public listings and scopes checkout and order history to the customer'
   expect(list.status).toBe(200)
   expect(list.body[0]).toMatchObject({ menuName: 'Veggie Bowl', discountPercent: 50, pickupInstructions: 'Bawa tas sendiri' })
   expect((await request(app).get('/api/marketplace/listings/999')).status).toBe(404)
+  const restaurant = await request(app).get('/api/marketplace/restaurants/1')
+  expect(restaurant.status).toBe(200)
+  expect(restaurant.body).toMatchObject({ name: 'Dapur Pagi', coverUrl: null, listings: [{ surplusListingId: 3 }] })
+  expect(restaurant.body).not.toHaveProperty('phone')
+  expect((await request(app).get('/api/marketplace/restaurants/99')).status).toBe(404)
+  expect((await request(app).get('/api/marketplace/restaurants/abc')).status).toBe(400)
   expect((await request(app).post('/api/customer/orders').send({ surplusListingId: 3, quantity: 1 })).status).toBe(401)
   expect((await request(app).post('/api/customer/orders').set('Authorization', auth(2, 'RestaurantOwner')).send({ surplusListingId: 3, quantity: 1 })).status).toBe(403)
   expect((await request(app).post('/api/customer/orders').set('Authorization', auth(1, 'Customer')).send({ items: [{ surplusListingId: 3, quantity: 0 }] })).status).toBe(400)

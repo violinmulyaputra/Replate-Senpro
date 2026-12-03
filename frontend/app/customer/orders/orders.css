@@ -16,42 +16,6 @@
   white-space: nowrap;
 }
 
-.order-history,
-.order-history-card,
-.customer-order-items {
-  display: grid;
-  gap: 24px;
-}
-
-.order-history-card { gap: 16px; }
-.order-history-card > header,
-.order-history-card > footer {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.order-history-card > footer { align-items: flex-end; }
-.order-history-card > footer .rp-btn { min-width: 240px; }
-.order-history-card h2 { margin: 6px 0; font-size: 20px; }
-
-.order-history-card time,
-.order-history-card small,
-.customer-order-item small,
-.customer-order-total small {
-  display: block;
-  color: var(--rp-muted);
-  font-size: 13px;
-}
-
-.customer-order-items {
-  list-style: none;
-  gap: 16px;
-  padding: 0;
-  margin: 0;
-}
-
 .customer-order-item { display: flex; align-items: center; gap: 12px; }
 .customer-order-item small { margin-top: 4px; }
 .customer-order-item img {
@@ -61,48 +25,8 @@
   background: var(--rp-primary-100);
 }
 
-.order-history-schedule {
-  display: grid;
-  gap: 4px;
-  border-radius: var(--rp-radius);
-  background: var(--rp-primary-100);
-  color: var(--rp-primary-700);
-  padding: 16px;
-}
-
-.customer-order-total { display: grid; gap: 4px; }
-.customer-order-total .rp-price strong { font-size: 24px; }
 .customer-orders-page > .rp-state { padding: 24px; }
 .customer-orders-page > .rp-state--loading strong svg { color: var(--rp-primary-700); }
-.customer-orders-page .rp-skeleton i {
-  min-height: 56px;
-  border: 0;
-  border-radius: 0;
-  padding-left: 68px;
-  background: none;
-  position: relative;
-  display: grid;
-  align-content: center;
-  gap: 10px;
-}
-
-.customer-orders-page .rp-skeleton i::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 56px;
-  border-radius: var(--rp-radius);
-  background: var(--rp-primary-100);
-}
-
-.customer-orders-page .rp-skeleton i::after {
-  content: '';
-  height: 22px;
-  background:
-    linear-gradient(var(--rp-primary-100), var(--rp-primary-100)) top left / 100% 8px,
-    linear-gradient(var(--rp-primary-100), var(--rp-primary-100)) bottom left / 48% 8px;
-  background-repeat: no-repeat;
-}
 
 .customer-orders-page > :is(.rp-state--empty, .rp-state--error) {
   text-align: center;
@@ -132,8 +56,348 @@
 
 @media (max-width: 760px) {
   .customer-orders-page { width: calc(100% - 48px); }
-  .order-history-card { padding: 24px; gap: 18px; }
-  .order-history-card > header,
-  .order-history-card > footer { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .order-history-card > footer .rp-btn { width: 100%; min-width: 0; }
+}
+
+/* Halaman "Pesanan saya" mengikuti desain pen.dev: pesanan aktif sebagai panel hijau muda dengan jadwal
+   ambil di kanan, riwayat sebagai baris berpemisah tipis. */
+.orders-list-page {
+  width: min(1152px, calc(100% - 48px));
+  padding-top: 40px;
+  gap: 36px;
+}
+.orders-header h1 {
+  font-size: clamp(29px, 3.2vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.orders-header .cs-lead {
+  font-size: 16px;
+  font-weight: 600;
+}
+.orders-section {
+  display: grid;
+  gap: 12px;
+}
+.orders-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.orders-section__head h2 {
+  margin: 0;
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.orders-section__head span {
+  color: var(--rp-muted);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.orders-active-list {
+  display: grid;
+  gap: 12px;
+}
+.orders-none {
+  margin: 0;
+  color: var(--rp-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.orders-none a {
+  color: var(--rp-primary-700);
+  font-weight: 700;
+}
+
+/* Kartu pesanan aktif */
+.order-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  align-items: center;
+  gap: 30px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--rp-primary-100);
+}
+.order-active__info {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.order-active__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.order-active__number {
+  color: var(--rp-primary-700);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.order-active__menu {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.order-active__menu img,
+.order-row img {
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--rp-surface);
+}
+.order-active__menu > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.order-active__menu h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.order-active__menu p {
+  margin: 0;
+  font-weight: 600;
+}
+.order-active__total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+.order-active__total span {
+  color: var(--rp-primary-700);
+  font-size: 13px;
+  font-weight: 700;
+}
+.order-active__total strong {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.order-active__side {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0 4px 24px;
+  border-left: 1px solid rgba(31, 107, 79, 0.2);
+}
+.order-active__pickup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rp-primary-700);
+}
+.order-active__pickup svg {
+  flex: none;
+}
+.order-active__pickup div {
+  display: grid;
+  gap: 3px;
+}
+.order-active__pickup span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.order-active__pickup strong {
+  color: var(--rp-ink);
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.order-active__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--rp-pill);
+  background: var(--rp-primary-700);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 0.16s;
+}
+.order-active__cta:hover {
+  background: #174e39;
+}
+.order-active__cta svg {
+  transition: translate 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.order-active__cta:hover svg {
+  translate: 3px 0;
+}
+
+/* Riwayat */
+.orders-history {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.order-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0;
+  border-top: 1px solid #d9e1da;
+}
+.order-row:last-child {
+  border-bottom: 1px solid #d9e1da;
+}
+.order-row img {
+  width: 58px;
+  height: 58px;
+}
+.order-row__info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.order-row__info h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.order-row__info p {
+  margin: 0;
+  color: var(--rp-muted);
+  font-weight: 600;
+}
+.order-row__meta {
+  font-size: 12px;
+}
+.order-row__summary {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  min-width: 120px;
+}
+.order-row__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--rp-primary-700);
+  font-size: 12px;
+  font-weight: 800;
+}
+.order-row__status.is-cancelled {
+  color: #a1402a;
+}
+.order-row__summary strong {
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.order-row__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-left: 16px;
+  color: var(--rp-primary-700);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.order-row__link:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:is(.order-active__cta, .order-row__link, .orders-none a):focus-visible {
+  outline: 3px solid var(--rp-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .order-active {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+  .order-active__side {
+    padding: 14px 0 0;
+    border-top: 1px solid rgba(31, 107, 79, 0.2);
+    border-left: 0;
+  }
+  .order-active__cta {
+    justify-self: stretch;
+  }
+}
+@media (max-width: 760px) {
+  .orders-list-page {
+    width: calc(100% - 40px);
+    padding-top: 20px;
+    gap: 26px;
+  }
+  .orders-header .cs-lead {
+    font-size: 14px;
+  }
+  .order-active__info {
+    gap: 14px;
+  }
+  .order-active__menu {
+    gap: 12px;
+  }
+  .order-active__menu img {
+    width: 60px;
+    height: 60px;
+  }
+  .order-active__menu h3 {
+    font-size: 16px;
+  }
+  .order-active__menu p {
+    font-size: 12px;
+  }
+  .order-active__total strong {
+    font-size: 17px;
+  }
+  .order-active__pickup strong {
+    font-size: 18px;
+  }
+  /* Mobile: seluruh baris jadi tautan ke detail, tanpa label "Lihat detail" dan nama restoran. */
+  .order-row {
+    position: relative;
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .order-row img {
+    width: 50px;
+    height: 50px;
+  }
+  .order-row__info h3,
+  .order-row__summary strong {
+    font-size: 14px;
+  }
+  .order-row__restaurant,
+  .order-row__time {
+    display: none;
+  }
+  .order-row__summary {
+    min-width: 0;
+  }
+  .order-row__link {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+  }
+  .order-row__link > * {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-active__cta,
+  .order-active__cta svg {
+    transition: none;
+  }
 }

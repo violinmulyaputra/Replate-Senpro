@@ -27,6 +27,22 @@ export type MarketplaceListing = {
   pickupInstructions?: string | null
 }
 
+/** Profil publik restoran beserta listing yang masih bisa dipesan (GET /api/marketplace/restaurants/:id). */
+export type MarketplaceRestaurant = {
+  restaurantId: number
+  name: string
+  description: string | null
+  address: string
+  latitude: number | null
+  longitude: number | null
+  logoUrl: string | null
+  coverUrl: string | null
+  tags: string[]
+  pickupDirections: string | null
+  isOpen: boolean
+  listings: MarketplaceListing[]
+}
+
 export type CustomerOrder = {
   orderId: number
   restaurantId?: number
@@ -45,16 +61,23 @@ export type CustomerOrder = {
 }
 
 export const customerRequest = ownerRequest
+/** Marketplace listing endpoints are public on the backend, so guests can browse without a token. */
+export const publicRequest = <T>(path: string): Promise<T> => ownerRequest<T>(path, null)
 export function customerToken() {
   const session = readSession()
   return session?.role === 'Customer' ? session.token : null
 }
 
-export const cartStorageKey = 'replate-cart-v1'
+export function cartStorageKey() {
+  const session = readSession()
+  return session?.role === 'Customer' ? `replate-cart-v1:${session.userId}` : null
+}
 export type CartLine = { surplusListingId: number; quantity: number }
 export function readCart(): CartLine[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(cartStorageKey) ?? '[]')
+    const key = cartStorageKey()
+    if (!key) return []
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
     if (!Array.isArray(value)) return []
     return value.filter((item): item is CartLine =>
       typeof item?.surplusListingId === 'number' && Number.isSafeInteger(item.surplusListingId) && item.surplusListingId > 0 &&
@@ -65,6 +88,7 @@ export function readCart(): CartLine[] {
   }
 }
 
-export function saveCart(items: CartLine[]) {
-  localStorage.setItem(cartStorageKey, JSON.stringify(items))
+export function saveCart(items: CartLine[], key = cartStorageKey()) {
+  if (!key) throw new Error('Masuk sebagai pembeli untuk mengubah keranjang.')
+  localStorage.setItem(key, JSON.stringify(items))
 }

@@ -3,6 +3,8 @@ import { timingSafeEqual } from 'node:crypto'
 import { DuplicateEmailError, type NewUser, type PasswordResetStore, type UserStore } from './app.js'
 import { Prisma, PrismaClient } from './generated/prisma/client.js'
 import type { TrainingDataStore } from './ai-training-data.js'
+import type { AccountStore } from './account.js'
+import type { Role } from './auth.js'
 import type { ProfileChanges, RestaurantRecord, RestaurantStore } from './restaurant.js'
 import { createPickupCode, type CustomerOrder, type MarketplaceListing, type MarketplaceStore, type OwnerOrder } from './marketplace.js'
 
@@ -171,6 +173,27 @@ export function createDatabase(databaseUrl: string) {
         }
         throw error
       }
+    },
+  }
+  const accounts: AccountStore = {
+    async find(userId) {
+      const user = await prisma.user.findUnique({ where: { userId } })
+      return user ? { userId: user.userId, name: user.name, email: user.email, phone: user.phone, role: user.role as Role, passwordHash: user.passwordHash } : null
+    },
+    async updateProfile(userId, changes) {
+      try {
+        const user = await prisma.user.update({ where: { userId }, data: changes })
+        return { userId: user.userId, name: user.name, email: user.email, phone: user.phone, role: user.role as Role }
+      } catch (error) {
+        const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null
+        if (code === 'P2002') return 'duplicate-email'
+        if (code === 'P2025') return null
+        throw error
+      }
+    },
+    async updatePassword(userId, passwordHash) {
+      const result = await prisma.user.updateMany({ where: { userId }, data: { passwordHash } })
+      return result.count === 1
     },
   }
   const passwordResets: PasswordResetStore = {
@@ -365,6 +388,33 @@ export function createDatabase(databaseUrl: string) {
       })
       return row ? marketplaceListing(row) : null
     },
+    async getRestaurant(restaurantId, now) {
+      const restaurant = await prisma.restaurant.findUnique({
+        where: { restaurantId },
+        select: {
+          restaurantId: true, name: true, description: true, address: true, latitude: true, longitude: true,
+          logoUrl: true, coverUrl: true, tagsJson: true, pickupDirections: true, isOpen: true,
+        },
+      })
+      if (!restaurant) return null
+      const rows = restaurant.isOpen ? await prisma.surplusListing.findMany({
+        where: {
+          status: 'Active', availableQuantity: { gt: 0 }, pickupStart: { gt: now }, pickupEnd: { gt: now },
+          productionRecord: { menu: { isActive: true, restaurantId } },
+        },
+        include: marketplaceListingInclude,
+        orderBy: { pickupStart: 'asc' },
+        take: 100,
+      }) : []
+      const { tagsJson, latitude, longitude, ...profile } = restaurant
+      return {
+        ...profile,
+        latitude: latitude?.toNumber() ?? null,
+        longitude: longitude?.toNumber() ?? null,
+        tags: JSON.parse(tagsJson) as string[],
+        listings: rows.map(marketplaceListing),
+      }
+    },
     async createOrder(customerId, items, now, restaurantNote) {
       try {
         return await prisma.$transaction(async (tx) => {
@@ -519,5 +569,5 @@ export function createDatabase(databaseUrl: string) {
     },
   }
 
-  return { prisma, users, passwordResets, restaurants, menus, listings, marketplace, aiTraining }
+  return { prisma, users, accounts, passwordResets, restaurants, menus, listings, marketplace, aiTraining }
 }

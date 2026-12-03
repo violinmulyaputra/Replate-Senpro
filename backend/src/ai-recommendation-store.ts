@@ -12,7 +12,8 @@ export function createRecommendationStore(prisma: PrismaClient): RecommendationS
             where: { isActive: true },
             orderBy: [{ name: 'asc' }, { menuId: 'asc' }],
             select: {
-              menuId: true, name: true,
+              menuId: true, name: true, category: true,
+              photos: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
               productionRecommendations: {
                 where: { targetDate: new Date(targetDate) },
                 select: { predictedDemand: true, recommendedQuantity: true, insight: true, modelVersion: true, generatedAt: true },
@@ -21,9 +22,11 @@ export function createRecommendationStore(prisma: PrismaClient): RecommendationS
           },
         },
       })
-      return restaurant?.menus.map(({ menuId, name, productionRecommendations: [row] }) => ({
+      return restaurant?.menus.map(({ menuId, name, category, photos, productionRecommendations: [row] }) => ({
         menuId,
         menuName: name,
+        category,
+        photoUrl: photos[0]?.url ?? null,
         recommendation: row ? {
           ...row, predictedDemand: row.predictedDemand.toNumber(), generatedAt: row.generatedAt.toISOString(),
         } : null,

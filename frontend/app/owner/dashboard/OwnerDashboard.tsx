@@ -1,6 +1,6 @@
 'use client'
 
-import { wibTime as timeLabel, orderNumber } from '../../../lib/format'
+import { wibTime as timeLabel, orderNumber, wibDateLong } from '../../../lib/format'
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -9,24 +9,26 @@ import { ownerRequest, type Production } from '../../../lib/menu-api'
 import { orderDate, type OwnerOrder } from '../../../lib/order-api'
 import type { Session } from '../../../lib/session'
 import Icon from '../../ui/Icon'
+import Badge from '../../ui/Badge'
 import StateBlock from '../../ui/StateBlock'
-import StatusBadge from '../../ui/StatusBadge'
 import MenuShell from '../menu/MenuShell'
+import OwnerPageHeader from '../OwnerPageHeader'
+import OwnerStats from '../OwnerStats'
 import OwnerNoRestaurant from '../OwnerNoRestaurant'
 import OwnerRecommendations from '../OwnerRecommendations'
 import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
+import OwnerState from '../OwnerState'
 
 
 const shortcuts = [
-  ['/owner/settings/', 'settings', 'Pengaturan'],
-  ['/owner/menu/', 'utensils', 'Menu & Produksi'],
-  ['/owner/listings/', 'box', 'Listing Surplus'],
-  ['/owner/orders/', 'receipt', 'Pesanan & Pickup'],
+  ['/owner/menu/', 'utensils', 'Menu & produksi', 'Catat produksi harian'],
+  ['/owner/listings/', 'box', 'Listing surplus', 'Terbitkan sisa produksi'],
+  ['/owner/orders/', 'receipt', 'Pesanan', 'Verifikasi kode pickup'],
+  ['/owner/settings/', 'settings', 'Pengaturan', 'Profil dan jam buka'],
 ] as const
 const dateKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', dateStyle: 'short' })
-const dateLabel = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'long' })
 const pickupTime = (order: OwnerOrder) => order.estimatedPickupAt ?? order.pickupStart ?? ''
-type Summary = { active: number; pending: number; surplus: number; pickup?: OwnerOrder; date: string }
+type Summary = { active: number; pending: number; surplus: number; pickup?: OwnerOrder; overdue: boolean; date: string }
 
 export default function OwnerDashboard({ session }: { session: Session | null }) {
   const { restaurant, status, refresh } = useOwnerRestaurant()
@@ -66,7 +68,8 @@ export default function OwnerDashboard({ session }: { session: Session | null })
           pending: pending.length,
           surplus: production.reduce((sum, record) => sum + record.surplusQuantity, 0),
           pickup,
-          date: dateLabel.format(now),
+          overdue: pickup ? !stillOpen(pickup) : false,
+          date: wibDateLong.format(now),
         })
       } catch {
         if (!options.signal.aborted) setError(true)
@@ -79,59 +82,75 @@ export default function OwnerDashboard({ session }: { session: Session | null })
   }, [session, attempt, status, restaurant])
 
   const pickup = summary?.pickup
-  const pickupWindow = pickup && (pickup.pickupStart && pickup.pickupEnd
-    ? `${dateLabel.format(new Date(pickup.pickupStart))}, ${timeLabel.format(new Date(pickup.pickupStart))}–${timeLabel.format(new Date(pickup.pickupEnd))} WIB`
-    : orderDate(pickupTime(pickup)))
-  const firstName = session?.name.trim().split(/\s+/)[0]
+  const pickupRange = pickup?.pickupStart && pickup.pickupEnd
+    ? `${timeLabel.format(new Date(pickup.pickupStart))}–${timeLabel.format(new Date(pickup.pickupEnd))}`
+    : null
+  const pickupDay = pickup && (pickup.pickupStart ? wibDateLong.format(new Date(pickup.pickupStart)) : orderDate(pickupTime(pickup)))
   const stats = summary && [
-    ['Listing aktif', summary.active, 'listing'],
-    ['Menunggu pickup', summary.pending, 'pesanan'],
-    ['Surplus tercatat', summary.surplus, 'porsi'],
-  ] as const
+    { label: 'Menunggu diambil', value: summary.pending, unit: 'pesanan', icon: 'clock' as const },
+    { label: 'Listing aktif', value: summary.active, unit: 'listing', icon: 'box' as const },
+    { label: 'Surplus tercatat', value: summary.surplus, unit: 'porsi', icon: 'leaf' as const },
+  ]
+  const ready = !loading && !error && status === 'ready'
+  const overdue = summary?.overdue ?? false
 
   return (
     <MenuShell active="dashboard" restaurant={restaurant?.name ?? ''} location={restaurant?.address}>
       <div className="op-page owner-dashboard">
-        <header className="op-header"><div>
-          <h1>{loading || error || !firstName ? 'Dashboard' : `Halo, ${firstName}`}</h1>
-          {!loading && !error && <p className="op-lead">{restaurant
-            ? `Kelola surplus hari ini di ${restaurant.name}.`
-            : 'Siapkan profil restoran, lalu kelola menu dan produksi.'}</p>}
-        </div></header>
-        {status === 'loading' || loading && status !== 'error' ? <StateBlock variant="loading" title="Memuat dashboard..." /> : error || status === 'error' ? (
-          <>
-            <StateBlock variant="error" title="Dashboard belum dapat dimuat." />
-            <button className="rp-btn rp-btn--primary" type="button" onClick={() => {
+        <OwnerPageHeader title="Ringkasan hari ini" action={ready && summary && <span className="dash-date"><Icon name="calendar" size={17} />{summary.date}</span>} />
+        {ready && restaurant && stats && <OwnerStats stats={stats} size="lg" />}
+        {status === 'loading' || loading && status !== 'error' ? <StateBlock variant="loading" title="Memuat dashboard…" /> : error || status === 'error' ? (
+          <OwnerState tone="error" title="Dashboard belum dapat dimuat" text="Periksa koneksi internet, lalu coba lagi." action={
+            <button className="rp-pill" type="button" onClick={() => {
               if (status === 'error') void refresh()
               setError(false)
               setLoading(true)
               setAttempt((value) => value + 1)
-            }}>Coba Lagi</button>
-          </>
+            }}><Icon name="refresh" size={16} />Muat ulang</button>
+          } />
         ) : !restaurant ? (
           <OwnerNoRestaurant text="Profil restoran diperlukan sebelum menambahkan menu, listing, dan menerima pesanan." />
-        ) : summary && stats && (
-          <>
-            <dl className="op-card op-card--tint dashboard-stats">
-              {stats.map(([label, value, unit]) => <div key={label}>
-                <dt>{label}</dt><dd><strong>{value.toLocaleString('id-ID')}</strong><small>{unit}</small></dd>
-              </div>)}
-            </dl>
-            <p className="dashboard-note">Ringkasan dari catatan produksi dan pesanan {summary.date}. Bukan prediksi.</p>
-            <nav className="op-grid-4 dashboard-shortcuts" aria-label="Akses cepat">
-              {shortcuts.map(([href, icon, label]) => (
-                <Link className="op-card" href={href} key={href}><Icon name={icon} size={24} />{label}</Link>
+        ) : summary && (
+          <div className="dash-grid">
+            <section className="dash-pickup" aria-labelledby="pickup-title">
+              <div className="dash-section-head">
+                <h2 id="pickup-title">Pengambilan berikutnya</h2>
+                {pickup && <Badge tone={overdue ? 'neutral' : 'pending'} icon={overdue ? 'alert-circle' : 'clock'}>{overdue ? 'Lewat jadwal' : 'Menunggu diambil'}</Badge>}
+              </div>
+              {pickup ? <>
+                <div className="dash-pickup__when">
+                  {pickupRange && <strong className="dash-time">{pickupRange}<small>WIB</small></strong>}
+                  <span>{pickupDay}</span>
+                </div>
+                <p className="dash-pickup__who"><strong>{orderNumber(pickup.orderId)}</strong> · {pickup.customerName}</p>
+                <ul className="dash-items">
+                  {pickup.items.map((item, index) => <li key={`${item.menuName}-${index}`}>
+                    <span className="dash-items__empty" aria-hidden="true"><Icon name="utensils" size={18} /></span>
+                    <span>{item.menuName}</span>
+                    <span className="dash-items__qty">{item.quantity} porsi</span>
+                  </li>)}
+                </ul>
+                <Link className="dash-primary" href="/owner/orders/">Verifikasi pengambilan<Icon name="arrow-right" size={18} /></Link>
+                {summary.pending > 1 && <span className="dash-other">{summary.pending - 1} pesanan lain menunggu</span>}
+              </> : <div className="dash-empty">
+                <strong>Belum ada pickup yang menunggu</strong>
+                <p>Pesanan muncul di sini setelah customer memesan listing yang aktif</p>
+                <Link className="dash-primary" href="/owner/listings/">Lihat listing surplus<Icon name="arrow-right" size={18} /></Link>
+              </div>}
+            </section>
+            <nav className="dash-shortcuts" aria-label="Akses cepat">
+              <h2>Pintasan operasional</h2>
+              {shortcuts.map(([href, icon, label, hint]) => (
+                <Link key={href} href={href} className="dash-tile">
+                  <span className="dash-tile__icon"><Icon name={icon} size={18} /></span>
+                  <span className="dash-tile__text"><strong>{label}</strong><small>{hint}</small></span>
+                  <span className="dash-tile__arrow" aria-hidden="true"><Icon name="chevron-right" size={16} /></span>
+                </Link>
               ))}
             </nav>
-            {pickup && <section className="op-card dashboard-pickup">
-              <h2>Pickup berikutnya</h2>
-              <strong>{orderNumber(pickup.orderId)} • {pickup.customerName}</strong>
-              <p>{pickup.items.reduce((sum, item) => sum + item.quantity, 0).toLocaleString('id-ID')} porsi • {pickupWindow}</p>
-              <StatusBadge status="pending" />
-              <Link className="rp-btn rp-btn--primary rp-btn--block" href="/owner/orders/">Kelola Pesanan &amp; Pickup</Link>
-            </section>}
-          </>
+          </div>
         )}
+        {ready && restaurant && summary && <p className="dash-note"><Icon name="info" size={16} />Dihitung dari catatan produksi dan pesanan, bukan prediksi</p>}
         {session && status === 'ready' && restaurant && <OwnerRecommendations token={session.token} />}
       </div>
     </MenuShell>

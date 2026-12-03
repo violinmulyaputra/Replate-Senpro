@@ -1,4 +1,5 @@
 'use client'
+import { wibDate, wibTime } from '../../../lib/format'
 
 import { orderCurrency as rupiah } from '../../../lib/order-api'
 
@@ -10,14 +11,21 @@ import { mediaUrl, ownerRequest, ownerToken, type Menu } from '../../../lib/menu
 import type { ListingStatus, SurplusListing } from '../../../lib/listing-api'
 import MenuShell from '../menu/MenuShell'
 import OwnerNoRestaurant from '../OwnerNoRestaurant'
+import OwnerPageHeader from '../OwnerPageHeader'
+import OwnerStats from '../OwnerStats'
+import Icon from '../../ui/Icon'
+import { ListingStatusBadge } from '../../ui/StatusBadge'
+import Notice from '../../ui/Notice'
+import StateBlock from '../../ui/StateBlock'
 import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
+import OwnerState from '../OwnerState'
 
 
 const statuses: Array<'Semua' | ListingStatus> = ['Semua', 'Active', 'Draft', 'Closed']
 const statusText: Record<ListingStatus, string> = { Active: 'Aktif', Draft: 'Draft', Closed: 'Ditutup' }
 const currency = rupiah
-const shortDate = (value: string) => new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value))
-const time = (value: string) => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(value))
+const shortDate = (value: string) => wibDate.format(new Date(value))
+const time = (value: string) => wibTime.format(new Date(value))
 
 export default function ListingsDashboard() {
   const router = useRouter()
@@ -73,6 +81,7 @@ export default function ListingsDashboard() {
     `${listing.menuName} ${listing.status}`.toLowerCase().includes(query.toLowerCase()),
   ), [listings, query, status])
   const active = listings.filter((listing) => listing.status === 'Active')
+  const ready = restaurantStatus === 'ready' && !loading && !loadError && Boolean(restaurant)
 
   async function closeListing(listingId: number) {
     if (!token) return
@@ -93,23 +102,39 @@ export default function ListingsDashboard() {
   return (
     <MenuShell restaurant={restaurant?.name ?? ''} active="listing">
       <div className="listing-page">
-        <header className="listing-heading"><h1>Listing Surplus</h1><p>Kelola surplus yang ditawarkan dari catatan produksi.</p></header>
-        {restaurantStatus === 'loading' || loading && restaurantStatus !== 'error' ? <div className="listing-state" role="status">Memuat listing…</div> : loadError || restaurantStatus === 'error' ? <><p className="listing-alert" role="alert">⚠ {error}</p><button className="listing-primary" onClick={() => restaurantStatus === 'error' ? void refreshRestaurant() : token && void load(token)}>Coba Lagi</button></> : !restaurant ? <OwnerNoRestaurant text="Buat profil restoran sebelum mempublikasikan surplus." /> : <>
-          <section className="listing-stats" aria-label="Ringkasan listing">
-            <article><small>Listing aktif</small><strong>{active.length}</strong><span>tayang di marketplace</span></article>
-            <article><small>Porsi tersedia</small><strong>{active.reduce((sum, item) => sum + item.availableQuantity, 0)}</strong><span>dari listing Aktif</span></article>
-            <article><small>Rata-rata harga / listing</small><strong>{listings.length ? currency(listings.reduce((sum, item) => sum + item.rescuePrice, 0) / listings.length) : '—'}</strong><span>dari semua {listings.length} listing</span></article>
+        <OwnerPageHeader title="Listing surplus" action={ready ? <Link className="rp-btn rp-btn--primary" href="/owner/listings/new/"><Icon name="plus" size={18} /> Buat listing</Link> : undefined} />
+        {ready && <OwnerStats size="md" stats={[
+          { label: 'Listing aktif', value: active.length },
+          { label: 'Porsi tersedia', value: active.reduce((sum, item) => sum + item.availableQuantity, 0), unit: 'porsi' },
+          { label: 'Rata-rata harga', value: listings.length ? currency(listings.reduce((sum, item) => sum + item.rescuePrice, 0) / listings.length) : '—' },
+        ]} />}
+        {restaurantStatus === 'loading' || loading && restaurantStatus !== 'error' ? <StateBlock variant="loading" title="Memuat listing…" /> : loadError || restaurantStatus === 'error' ? <OwnerState tone="error" title="Listing belum dapat dimuat" text={error || 'Periksa koneksi internet, lalu coba lagi.'} action={<button type="button" className="rp-pill" onClick={() => restaurantStatus === 'error' ? void refreshRestaurant() : token && void load(token)}><Icon name="refresh" size={16} />Muat ulang</button>} /> : !restaurant ? <OwnerNoRestaurant text="Buat profil restoran sebelum mempublikasikan surplus." /> : <>
+          <div className="listing-panel-heading"><h2>Daftar listing</h2><p>{visible.length} listing</p></div>
+          <section className="listing-toolbar" aria-label="Cari dan filter listing">
+            <label className="listing-search-label"><span className="sr-only">Cari nama menu</span><input className="rp-input" value={query} onChange={event => setQuery(event.target.value)} placeholder="Cari nama menu" /></label>
+            <div className="listing-filters" role="group" aria-label="Filter status listing">{statuses.map(item => <button key={item} aria-pressed={status === item} className="op-chip" onClick={() => setStatus(item)} type="button">{item === 'Semua' ? 'Semua' : statusText[item]}</button>)}</div>
           </section>
-          <section className="listing-filter-card"><h2>Cari &amp; filter listing</h2><label>Nama menu<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Cari nama menu..." /></label><p>Status listing</p><div className="listing-filters" role="group" aria-label="Filter status listing">{statuses.map(item => <button key={item} aria-pressed={status === item} className={status === item ? 'selected' : ''} onClick={() => setStatus(item)} type="button">{status === item ? '◉' : '○'}　{item === 'Semua' ? 'Semua Listing' : statusText[item]}</button>)}</div><Link className="listing-primary" href="/owner/listings/new/">Buat Listing Baru</Link></section>
-          {error && <p className="listing-alert" role="alert">⚠ {error}</p>}
-          {visible.length === 0 ? <div className="listing-state"><h2>{query || status !== 'Semua' ? 'Tidak ada listing yang cocok' : 'Belum ada listing surplus'}</h2><p>{query || status !== 'Semua' ? 'Coba kata pencarian atau filter lain.' : 'Buat listing dari catatan produksi agar pelanggan dapat memesan.'}</p>{listings.length === 0 ? <Link className="listing-primary" href="/owner/listings/new/">Buat Listing Pertama</Link> : <button className="listing-primary" onClick={() => { setQuery(''); setStatus('Semua') }}>Reset filter</button>}</div> : visible.map(item => {
-            const photo = menus.find(menu => menu.menuId === item.menuId)?.photos[0]
-            return <article className="listing-item" key={item.surplusListingId}><div className="listing-item-head"><Image src={photo ? mediaUrl(photo) : '/menu/veggie.jpg'} alt={item.menuName} width={64} height={64} unoptimized /><div><h2>{item.menuName}</h2><span className={`listing-status ${item.status.toLowerCase()}`}>{statusText[item.status]}</span></div></div><div className="listing-item-data"><div><small>Harga surplus</small><strong className="listing-price">{currency(item.rescuePrice)}</strong></div><div><small>Porsi tersedia / awal</small><strong>{item.availableQuantity} dari {item.initialQuantity} porsi</strong></div><div><small>Jadwal pickup</small><strong>{shortDate(item.pickupStart)}</strong><span>{time(item.pickupStart)}–{time(item.pickupEnd)} WIB</span></div></div><div className="listing-actions"><Link href={`/owner/listings/new/?edit=${item.surplusListingId}`}>Ubah</Link><button disabled={item.status === 'Closed'} onClick={() => setConfirm(item)}>Tutup</button></div></article>
-          })}
+          {error && <Notice tone="error">{error}</Notice>}
+          {visible.length === 0 ? (listings.length === 0
+            ? <OwnerState icon="box" title="Belum ada listing surplus" text="Buat listing dari catatan produksi agar pelanggan dapat memesan."
+              action={<Link className="rp-pill" href="/owner/listings/new/"><Icon name="plus" size={16} />Buat listing pertama</Link>} />
+            : <OwnerState compact icon="search" title="Tidak ada listing yang cocok" text="Coba kata pencarian atau filter lain."
+              action={<button type="button" className="rp-pill" onClick={() => { setQuery(''); setStatus('Semua') }}><Icon name="refresh" size={16} />Reset filter</button>} />) : <div className="listing-table-card"><div className="listing-table-head"><span>Menu</span><span>Pengambilan</span><span>Harga</span><span>Stok</span><span>Status</span><span>Tindakan</span></div><ul className="listing-list">{visible.map(item => {
+            const menu = menus.find(menu => menu.menuId === item.menuId)
+            const photo = menu?.photos[0]
+            return <li className="listing-table-row" data-status={item.status} key={item.surplusListingId}>
+              <div className="listing-table-menu"><div className="listing-table-photo">{photo ? <Image src={mediaUrl(photo)} alt={item.menuName} fill sizes="48px" unoptimized /> : <span className="rp-photo-placeholder" role="img" aria-label="Belum ada foto"><Icon name="utensils" size={20} /></span>}</div><div><strong>{item.menuName}</strong><small>{menu?.category}</small></div></div>
+              <div><strong>{shortDate(item.pickupStart)}</strong><small>{time(item.pickupStart)}–{time(item.pickupEnd)} WIB</small></div>
+              <div className="listing-table-price"><strong>{currency(item.rescuePrice)}</strong>{menu && <small><del>{currency(menu.normalPrice)}</del></small>}</div>
+              <div>{item.availableQuantity} dari {item.initialQuantity} porsi</div>
+              <div><ListingStatusBadge status={item.status} /></div>
+              <div className="listing-table-actions"><Link className="rp-btn rp-btn--secondary" href={`/owner/listings/new/?edit=${item.surplusListingId}`}>Ubah</Link><button disabled={item.status === 'Closed'} onClick={() => setConfirm(item)}>{item.status === 'Closed' ? 'Ditutup' : 'Tutup listing'}</button></div>
+            </li>
+          })}</ul></div>}
           <p className="listing-footnote">Menutup listing tidak menghapus histori pesanan.</p>
         </>}
       </div>
-      {confirm && <dialog ref={dialog} className="listing-dialog" aria-labelledby="confirm-title" onCancel={event => { event.preventDefault(); if (!closing) setConfirm(null) }} onClose={() => setConfirm(null)}><h2 id="confirm-title">Tutup listing ini? Listing tidak lagi tampil di marketplace.</h2><p>{confirm.menuName} • {shortDate(confirm.pickupStart)} • {time(confirm.pickupStart)}–{time(confirm.pickupEnd)} WIB</p><p>Histori pesanan tetap tersimpan. Pesanan yang sudah dibuat tidak dihapus.</p><div className="listing-actions"><button disabled={!!closing} onClick={() => setConfirm(null)}>Batal</button><button disabled={!!closing} onClick={() => void closeListing(confirm.surplusListingId)}>{closing ? 'Menutup…' : 'Tutup Listing'}</button></div></dialog>}
+      {confirm && <dialog ref={dialog} className="listing-dialog" aria-labelledby="confirm-title" onCancel={event => { event.preventDefault(); if (!closing) setConfirm(null) }} onClose={() => setConfirm(null)}><h2 id="confirm-title">Tutup listing ini? Listing tidak lagi tampil di marketplace.</h2><p>{confirm.menuName} • {shortDate(confirm.pickupStart)} • {time(confirm.pickupStart)}–{time(confirm.pickupEnd)} WIB</p><p>Histori pesanan tetap tersimpan. Pesanan yang sudah dibuat tidak dihapus.</p><div className="listing-form-actions"><button className="rp-btn rp-btn--secondary" disabled={!!closing} onClick={() => setConfirm(null)}>Batal</button><button className="rp-btn rp-btn--primary" disabled={!!closing} onClick={() => void closeListing(confirm.surplusListingId)}>{closing ? 'Menutup…' : 'Tutup listing'}</button></div></dialog>}
     </MenuShell>
   )
 }

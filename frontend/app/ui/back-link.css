@@ -1,0 +1,11 @@
+/* Tautan kembali bersama (BackLink) */
+.rp-back { display: inline-flex; align-items: center; justify-self: start; gap: 8px; width: fit-content; min-height: 44px; padding: 0; border: 0; background: none; color: var(--rp-primary-700); font: 800 13px var(--font-manrope), var(--rp-font); text-decoration: none; cursor: pointer; }
+.rp-back--plain:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rp-back--soft { padding: 0 16px; border-radius: 10px; background: var(--rp-primary-100); transition: background-color 0.16s ease; }
+.rp-back--soft:hover { background: #d2e6db; }
+.rp-back:focus-visible { outline: 3px solid var(--rp-accent); outline-offset: 2px; }
+.rp-back__short { display: none; }
+@media (max-width: 760px) {
+  .rp-back__long { display: none; }
+  .rp-back__short { display: inline; }
+}

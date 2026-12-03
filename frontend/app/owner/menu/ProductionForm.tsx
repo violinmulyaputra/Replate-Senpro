@@ -1,18 +1,25 @@
+import { calendarDate } from '../../../lib/format'
 import { useState, type FormEvent } from 'react'
 import { ownerRequest, type Menu, type Production } from '../../../lib/menu-api'
+import Icon from '../../ui/Icon'
+import Notice from '../../ui/Notice'
 import Field from '../../ui/Field'
-import StateBlock from '../../ui/StateBlock'
 
-const fields = [
+type QuantityKey = 'producedQuantity' | 'soldQuantity' | 'surplusQuantity'
+const fields: ReadonlyArray<readonly [QuantityKey, string]> = [
   ['producedQuantity', 'Diproduksi'],
   ['soldQuantity', 'Terjual reguler'],
-  ['surplusQuantity', 'Surplus', 'Jumlah porsi yang belum terjual.'],
-] as const
-const mismatch = 'Terjual + surplus harus sama dengan jumlah diproduksi.'
+  ['surplusQuantity', 'Surplus'],
+]
+const mismatch = 'Terjual reguler + surplus harus sama dengan jumlah diproduksi.'
 
-export default function ProductionForm({ menu, record, date, token, onClose, onSaved, onBusy }: {
-  menu: Menu; record?: Production; date: string; token: string; onClose: () => void; onSaved: () => void; onBusy: (busy: boolean) => void
-}) {
+type ProductionFormProps = {
+  menu: Menu; record?: Production; date: string; token: string
+  onClose: () => void; onSaved: () => void; onBusy: (busy: boolean) => void
+}
+
+/** Form catat/ubah produksi harian, tampil tepat di bawah baris menunya (desain pen.dev "Ubah Catatan Produksi"). */
+export default function ProductionForm({ menu, record, date, token, onClose, onSaved, onBusy }: ProductionFormProps) {
   const [quantities, setQuantities] = useState({
     producedQuantity: record?.producedQuantity ?? 0,
     soldQuantity: record?.soldQuantity ?? 0,
@@ -46,23 +53,30 @@ export default function ProductionForm({ menu, record, date, token, onClose, onS
       onBusy(false)
     }
   }
-  const label = date ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' }).format(new Date(date)) : 'Tanggal belum dipilih'
-  return <form className="op-card rp-menu-stack" onSubmit={save} aria-busy={busy} onKeyDown={event => {
+
+  return <form className="pf-form" onSubmit={save} aria-busy={busy} aria-labelledby="pf-title" noValidate onKeyDown={event => {
     if (event.key === 'Escape' && !busy) onClose()
   }}>
-    <h2>Catat produksi • {menu.name}</h2>
-    <p>{label} • Satu catatan per menu per tanggal.</p>
-    {error && <StateBlock variant="error" title={error === mismatch ? 'Periksa jumlah produksi.' : error}/>}
-    {fields.map(([key, name, hint]) => <Field key={key} id={`production-${key}`} label={name} hint={hint}
-      type="number" required min={0} step={1} disabled={busy} value={quantities[key]}
-      error={key === 'surplusQuantity' && error === mismatch ? mismatch : undefined}
-      onChange={event => {
-        setQuantities(current => ({ ...current, [key]: Number(event.target.value) }))
-        setError('')
-      }}
-    />)}
-    <small>{quantities.producedQuantity} diproduksi {balanced ? '=' : '≠'} {quantities.soldQuantity} terjual reguler + {quantities.surplusQuantity} surplus. Simpan ulang memperbarui catatan.</small>
-    <button className="rp-btn rp-btn--primary" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan Catatan'}</button>
-    <button className="rp-btn rp-btn--secondary" type="button" disabled={busy} onClick={onClose}>Batal</button>
+    <header className="pf-head">
+      <h3 id="pf-title">{record ? 'Ubah catatan produksi' : 'Catat produksi'}</h3>
+      <p>{menu.name}</p>
+      <small><Icon name="calendar" size={14} />{date ? calendarDate(date) : 'Tanggal belum dipilih'}</small>
+    </header>
+    <div className="pf-fields">
+      {fields.map(([key, label]) => <Field key={key} id={`production-${key}`} label={label} suffix="porsi" type="number" inputMode="numeric"
+        required min={0} step={1} disabled={busy} value={quantities[key]} aria-invalid={key === 'surplusQuantity' && error === mismatch} aria-describedby="pf-balance"
+        onChange={event => {
+          setQuantities(current => ({ ...current, [key]: Number(event.target.value) }))
+          setError('')
+        }} />)}
+    </div>
+    <Notice id="pf-balance" tone={balanced ? 'success' : 'warning'} role={null} live>
+      {quantities.producedQuantity} diproduksi {balanced ? '=' : '≠'} {quantities.soldQuantity} terjual reguler + {quantities.surplusQuantity} surplus
+    </Notice>
+    {error && <Notice tone="error">{error}</Notice>}
+    <div className="pf-actions">
+      <button className="pf-cancel" type="button" disabled={busy} onClick={onClose}>Batal</button>
+      <button className="pf-save" type="submit" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan catatan'}</button>
+    </div>
   </form>
 }

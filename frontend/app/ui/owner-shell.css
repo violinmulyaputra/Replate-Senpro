@@ -1,42 +1,735 @@
-.menu-layout.owner-shell { display:grid; grid-template-columns:260px minmax(0,1fr); gap:24px 32px; padding:24px; align-items:start; align-content:start; font:14px var(--rp-font); min-height:100vh; background:var(--rp-background); color:var(--rp-ink); }
-.owner-shell__bar, .owner-sidebar { border-radius:24px; padding:20px; }
-.owner-shell__bar { grid-column:1/-1; min-height:64px; display:flex; align-items:center; justify-content:space-between; background:white; padding:16px 20px; }
-.owner-shell__bar small { color:var(--rp-muted); }
-.owner-sidebar { border-radius:28px; background:var(--rp-ink); color:white; display:grid; gap:16px; }
-.owner-sidebar__store { display:grid; gap:4px; overflow-wrap:anywhere; }
-.owner-sidebar small { display:block; color:var(--rp-primary-100); font-size:12px; }
-.owner-sidebar__store strong { font-size:20px; }
-.owner-sidebar nav { display:grid; gap:8px; }
-.owner-sidebar svg { flex:none; }
-.owner-shell > .menu-main { min-width:0; }
-.owner-shell__context { display:none; }
-.owner-sidebar a,.owner-sidebar__locked,.owner-sidebar button,.owner-shell__bar button { display:flex; align-items:center; gap:12px; min-height:48px; padding:10px 16px; border-radius:20px; font:inherit; color:inherit; text-decoration:none; }
-.owner-sidebar a[aria-current=page] { color:var(--rp-primary-700); background:var(--rp-primary-100); font-weight:700; }
-.owner-sidebar a:hover { text-decoration:underline; }
-.owner-sidebar a svg:last-child:not(:first-child),.owner-sidebar__locked > svg:last-child { margin-left:auto; }
-.owner-sidebar__locked { color:#c4d0c8; margin-bottom:8px; }
-.owner-sidebar button,.owner-shell__bar button { background:transparent; border:1px solid currentColor; justify-content:center; }
-.owner-sidebar :focus-visible { outline-color:var(--rp-primary-500); }
-.owner-shell__bar button,.owner-sidebar .owner-sidebar__close { display:none; }
-@media(max-width:760px) {
-  .menu-layout.owner-shell { grid-template-columns:minmax(0,1fr); }
-  .owner-shell__bar small,.owner-sidebar:not([data-open=true]) { display:none; }
-  .owner-shell__bar button,.owner-sidebar .owner-sidebar__close { display:flex; }
-  .owner-shell__bar button { border:0; padding:0; min-height:44px; gap:8px; }
-  .owner-shell__context { display:grid; gap:6px; padding:20px; background:var(--rp-ink); color:white; border-radius:24px; overflow-wrap:anywhere; }
-  .owner-shell__context strong { font-size:20px; }
-  .owner-shell__context small { color:var(--rp-primary-100); font-size:14px; }
+/* Shell pemilik restoran: sidebar terang yang menempel, konten fluid di krem.
+   Setema landing, /customer dan auth: Manrope, hijau Replate sebagai satu-satunya aksen,
+   garis tipis netral, radius kontrol 10. */
+.menu-layout.owner-shell {
+  --os-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --os-line: rgba(32, 37, 34, 0.08);
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  align-items: start;
+  min-height: 100dvh;
+  /* Kolom sidebar tetap putih sampai bawah walau halaman lebih panjang dari layar */
+  background: linear-gradient(90deg, var(--rp-surface) 0 247px, var(--os-line) 247px 248px, var(--rp-background) 248px);
+  color: var(--rp-ink);
+  font: 14px var(--font-manrope), var(--rp-font);
 }
-@media(min-width:761px) {
-  .menu-layout.owner-shell { padding:0; gap:0 32px; }
-  .owner-shell__bar { display:none; }
-  .owner-sidebar { position:sticky; top:0; height:100vh; overflow-y:auto; border-radius:0; display:flex; flex-direction:column; }
-  .owner-shell > .menu-main { padding:24px 24px 24px 0; }
+.owner-shell > .menu-main {
+  width: 100%;
+  max-width: 1360px;
+  min-width: 0;
+  padding: 36px 40px 64px;
 }
-.owner-sidebar__logo { align-self:flex-start; }
-.owner-sidebar__bottom { margin-top:auto; display:grid; gap:16px; }
-.owner-sidebar__bottom button { width:100%; }
-@media(max-width:760px) { .owner-sidebar__logo { display:none !important; } }
 
-/* Light wordmark on the dark sidebar for contrast. */
-.owner-sidebar__logo .rp-wordmark img { filter: brightness(0) invert(1); }
+/* Sidebar */
+.owner-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  height: 100dvh;
+  padding: 28px 16px 20px;
+  overflow-y: auto;
+  border-right: 1px solid var(--os-line);
+  background: var(--rp-surface);
+}
+.owner-sidebar__brand {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  padding: 0 10px;
+}
+.owner-sidebar__brand > span {
+  color: var(--rp-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.owner-sidebar__logo {
+  display: inline-flex;
+  border-radius: 8px;
+}
+.owner-sidebar nav {
+  display: grid;
+  gap: 5px;
+}
+.owner-sidebar svg {
+  flex: none;
+}
+.owner-sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--rp-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.16s var(--os-ease),
+    color 0.16s var(--os-ease);
+}
+.owner-sidebar nav a svg {
+  color: var(--rp-muted);
+}
+.owner-sidebar nav a:hover {
+  background: var(--rp-background);
+}
+.owner-sidebar nav a[aria-current='page'] {
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+  font-weight: 800;
+}
+.owner-sidebar nav a[aria-current='page'] svg {
+  color: var(--rp-primary-700);
+}
+
+.owner-sidebar button,
+.owner-shell__bar button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rp-muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.16s var(--os-ease),
+    color 0.16s var(--os-ease);
+}
+.owner-sidebar button:hover,
+.owner-shell__bar button:hover {
+  background: var(--rp-background);
+  color: var(--rp-ink);
+}
+/* Akun: baris avatar + nama (panah atas-bawah); "Keluar" muncul di atasnya dalam alur sidebar, bukan popup */
+.owner-account {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--os-line);
+}
+.owner-sidebar .owner-account__logout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 0 12px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--os-line);
+  border-radius: 0;
+  background: transparent;
+  color: #c2410c;
+  font: 600 15px var(--font-manrope), var(--rp-font);
+  text-align: left;
+  cursor: pointer;
+  animation: owner-account-in 0.18s var(--os-ease);
+}
+.owner-sidebar .owner-account__logout:hover { background: transparent; color: #9a3412; }
+.owner-account__login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--rp-primary-700);
+  color: white;
+  font: 800 14px var(--font-manrope), var(--rp-font);
+  text-decoration: none;
+}
+.owner-account__login:hover { background: #174e39; }
+.owner-sidebar .owner-account__trigger {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rp-background);
+  color: var(--rp-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s var(--os-ease);
+}
+.owner-sidebar .owner-account__trigger:hover,
+.owner-sidebar .owner-account__trigger[aria-expanded='true'] { background: #f0ede5; }
+.owner-account__trigger > svg { color: var(--rp-muted); }
+@keyframes owner-account-in {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.owner-account__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--rp-primary-700);
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+}
+.owner-account__text {
+  display: grid;
+  min-width: 0;
+}
+.owner-account__text strong,
+.owner-account__text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.owner-account__text strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.owner-account__text small {
+  color: var(--rp-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.owner-shell :focus-visible {
+  outline: 2px solid var(--rp-primary-700);
+  outline-offset: 2px;
+}
+
+/* Tombol tutup sidebar tidak dipakai; di mobile lembar "Lainnya" ditutup lewat latar atau tab. */
+
+/* Judul halaman bersama: berat 600, sesuai halaman lain */
+
+/* ── Primitif bersama untuk semua halaman owner ─────────────────────────────
+   Halaman owner memakai kelas ini, jangan menulis ulang gaya tombol/input/badge per halaman.
+   .op-card            permukaan putih radius 20, tanpa garis tepi
+   .op-card--tint      kartu hijau muda (ringkasan angka)
+   .op-row-list        daftar baris ringkas (menu, listing, pesanan): <ul class="op-row-list"><li class="op-row">
+   .op-chip            chip filter/pilihan tanpa bulatan radio; aktif lewat :has(:checked) atau [aria-pressed=true]
+   .op-meta            teks meta kecil abu-abu, angka tabular
+   .rp-btn--primary    aksi utama hijau (satu per halaman/baris)
+   .rp-btn--secondary  aksi kedua putih bergaris tipis
+   .rp-btn--ghost      aksi teks tenang (Ubah, Lihat)
+*/
+.owner-shell .op-card {
+  border-radius: 20px;
+  box-shadow: none;
+}
+
+.owner-shell .op-meta {
+  color: var(--rp-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tombol */
+.owner-shell .rp-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rp-primary-700);
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.16s var(--os-ease),
+    color 0.16s var(--os-ease),
+    scale 0.16s var(--os-ease);
+}
+.owner-shell .rp-btn:hover:not(:disabled) {
+  background: #174e39;
+  color: white;
+}
+.owner-shell .rp-btn:active:not(:disabled) {
+  box-shadow: none;
+  scale: 0.98;
+}
+.owner-shell .rp-btn--secondary {
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+  box-shadow: none;
+}
+.owner-shell .rp-btn--secondary:hover:not(:disabled) {
+  background: var(--rp-background);
+  color: var(--rp-ink);
+}
+.owner-shell .rp-btn--ghost {
+  min-height: 36px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--rp-primary-700);
+}
+.owner-shell .rp-btn--ghost:hover:not(:disabled) {
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.owner-shell .rp-btn.rp-btn--ghost:disabled {
+  background: transparent;
+  color: var(--rp-muted);
+}
+
+.owner-shell .rp-btn:disabled {
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Input, select, textarea */
+/* Dropdown (Select) tanpa border, setema kolom input; jarak label sama dengan Field */
+.owner-shell .rp-select:has(> span:first-child:not(.rp-select__sr)) {
+  display: grid;
+  gap: 8px;
+}
+.owner-shell .rp-select > span:first-child {
+  color: var(--rp-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+.owner-shell .rp-select > button {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--rp-surface);
+  box-shadow: 0 1px 5px rgba(32, 37, 34, 0.09);
+  font: 600 14px var(--font-manrope), var(--rp-font);
+  transition: box-shadow 0.16s var(--os-ease);
+}
+.owner-shell .rp-select > button:hover:not(:disabled) {
+  box-shadow: 0 2px 8px rgba(32, 37, 34, 0.11);
+}
+.owner-shell .rp-select > button:focus-visible {
+  outline: 0;
+  box-shadow: 0 2px 4px rgba(32, 37, 34, 0.06), 0 8px 22px rgba(32, 37, 34, 0.12);
+}
+/* Badge status: kecil, radius 6, tanpa pil hitam *//* Daftar baris ringkas */
+
+/* Daftar di dalam kartu: baris tidak boleh menempel ke tepi kartu */
+
+/* Heading dan teks tebal bawaan browser (700) diturunkan ke 600 */
+.owner-shell :is(h2, h3, h4, strong, b, th, summary) {
+  font-weight: 600;
+}
+.owner-shell .op-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--os-line);
+}
+.owner-shell .op-row:first-child {
+  border-top: 0;
+}
+.owner-shell .op-row img {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* Chip pilihan/filter tanpa bulatan radio atau kotak centang */
+.owner-shell .op-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--rp-pill);
+  flex: none;
+  background: #edefe9;
+  color: var(--rp-ink);
+  box-shadow: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.16s var(--os-ease),
+    color 0.16s var(--os-ease);
+}
+.owner-shell .op-chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.owner-shell .op-chip:hover {
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.owner-shell .op-chip:has(:checked),
+.owner-shell .op-chip[aria-pressed='true'] {
+  background: var(--rp-primary-700);
+  color: white;
+  box-shadow: none;
+}
+.owner-shell .op-chip:has(:focus-visible) {
+  outline: 2px solid var(--rp-primary-700);
+  outline-offset: 2px;
+}
+.owner-shell .op-chip:has(:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Status kosong/memuat/gagal di halaman owner */
+.owner-shell .rp-state {
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--os-line);
+}
+
+.owner-shell__bar,
+.owner-tabbar,
+.owner-shell__scrim {
+  display: none;
+}
+@media (max-width: 760px) {
+  .menu-layout.owner-shell {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    background: var(--rp-background);
+  }
+  /* Bar atas: logo, "Ruang mitra" dan avatar yang membuka menu lengkap */
+  .owner-shell__bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--os-line);
+    background: var(--rp-background);
+  }
+  .owner-shell__bar-end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .owner-shell__bar-end > span {
+    color: var(--rp-primary-700);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .owner-shell__bar .owner-shell__avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    background: var(--rp-primary-100);
+    color: var(--rp-primary-700);
+    font-size: 15px;
+    font-weight: 800;
+  }
+  /* Tab bawah */
+  .owner-tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 12;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--os-line);
+    background: var(--rp-surface);
+  }
+  .owner-tabbar :is(a, button) {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    min-height: 54px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--rp-ink);
+    font: 700 12px var(--font-manrope), var(--rp-font);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .owner-tabbar :is(a[aria-current='page'], button[data-active], button[aria-expanded='true']) {
+    background: var(--rp-primary-100);
+    color: var(--rp-primary-700);
+    font-weight: 800;
+  }
+  /* "Lainnya": sidebar tampil sebagai lembar di atas tab bawah */
+  .owner-sidebar {
+    position: fixed;
+    inset: auto 12px calc(80px + env(safe-area-inset-bottom)) 12px;
+    z-index: 14;
+    gap: 16px;
+    height: auto;
+    max-height: calc(100dvh - 160px);
+    padding: 16px 12px 12px;
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 20px 48px rgba(32, 37, 34, 0.18);
+    animation: owner-sheet-in 0.24s var(--os-ease);
+  }
+  .owner-sidebar:not([data-open='true']),
+  .owner-sidebar__brand {
+    display: none;
+  }
+  .owner-shell__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 11;
+    display: block;
+    border: 0;
+    background: rgba(32, 37, 34, 0.24);
+  }
+  .owner-sidebar nav a, .owner-sidebar button {
+    min-height: 44px;
+  }
+
+  .owner-shell > .menu-main {
+    padding: 24px 20px calc(104px + env(safe-area-inset-bottom));
+  }
+}
+@keyframes owner-sheet-in {
+  from { opacity: 0; translate: 0 16px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .owner-sidebar {
+    animation: none;
+  }
+  .owner-account__logout,
+  .owner-account__trigger,
+  .owner-shell .rp-btn,
+  .owner-shell .rp-input,
+  .owner-shell .op-chip,
+  .owner-sidebar nav a,
+  .owner-sidebar button,
+  .owner-shell__bar button {
+    transition: none;
+  }
+}
+
+.owner-shell .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Judul halaman owner (OwnerPageHeader) */
+.op-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 8px;
+}
+.op-title__text {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+}
+.op-title h1 {
+  margin: 0;
+  color: var(--rp-ink);
+  font-size: clamp(30px, 2.8vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.op-title p {
+  margin: 0;
+  color: var(--rp-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.op-title__action {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Strip angka ringkasan (OwnerStats) */
+.op-stats {
+  display: grid;
+  grid-template-columns: repeat(var(--op-cols, 3), minmax(0, 1fr));
+  margin: 0;
+  padding: 16px 0;
+  border-radius: 14px;
+  background: var(--rp-surface);
+}
+.op-stats > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 22px;
+}
+.op-stats > div + div {
+  border-left: 1px solid #d9e1da;
+}
+.op-stats dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rp-muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+.op-stats dt svg {
+  flex: none;
+}
+.op-stats dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+}
+.op-stats strong {
+  color: var(--rp-ink);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.op-stats dd span {
+  color: var(--rp-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.op-stats .is-accent strong {
+  color: var(--rp-primary-700);
+}
+.op-stats--lg {
+  padding: 18px 0;
+  border-radius: 16px;
+}
+.op-stats--lg > div {
+  gap: 8px;
+  padding: 2px 24px;
+}
+.op-stats--lg dt {
+  color: var(--rp-primary-700);
+  font-size: 14px;
+}
+.op-stats--lg strong {
+  font-size: 35px;
+}
+.op-stats--lg dd span {
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (max-width: 760px) {
+  .op-title {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .op-title p {
+    font-size: 14px;
+  }
+  .op-stats,
+  .op-stats--lg {
+    padding: 14px 0;
+  }
+  .op-stats > div,
+  .op-stats--lg > div {
+    gap: 3px;
+    padding: 0 12px;
+  }
+  .op-stats dt,
+  .op-stats--lg dt {
+    font-size: 12px;
+  }
+  .op-stats dt svg {
+    display: none;
+  }
+  .op-stats strong,
+  .op-stats--lg strong {
+    font-size: clamp(16px, 4.8vw, 24px);
+    white-space: nowrap;
+  }
+  .op-stats dd span {
+    font-size: 12px;
+  }
+  /* Empat angka atau lebih: dua kolom, baris kedua dipisah garis tipis */
+  .op-stats:has(> div:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+  .op-stats:has(> div:nth-child(4)) > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .op-stats:has(> div:nth-child(4)) > div:nth-child(n + 3) {
+    padding-top: 14px;
+    border-top: 1px solid #d9e1da;
+  }
+}
+
+/* Lapisan halaman owner selalu grid (jarak antarbagian diatur per halaman lewat gap) */
+:where(.owner-shell) .op-page {
+  display: grid;
+  align-content: start;
+}
+
+/* ── Animasi halus halaman owner ────────────────────────────────────────────
+   Sama dengan customer: hanya saat elemen muncul, fill-mode backwards (tanpa transform tersisa,
+   elemen sticky/fixed tetap normal), dimatikan untuk prefers-reduced-motion. */
+@keyframes op-rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes op-fade { from { opacity: 0; } }
+@keyframes op-pop { from { opacity: 0; scale: 0.9; } }
+
+/* Bagian halaman (lapisan pertama di dalam <main>) muncul bertahap */
+.owner-shell > .menu-main > * > * { animation: op-rise 0.42s var(--os-ease) backwards; }
+.owner-shell > .menu-main > * > :nth-child(2) { animation-delay: 50ms; }
+.owner-shell > .menu-main > * > :nth-child(3) { animation-delay: 100ms; }
+.owner-shell > .menu-main > * > :nth-child(4) { animation-delay: 150ms; }
+.owner-shell > .menu-main > * > :nth-child(n + 5) { animation-delay: 200ms; }
+
+/* Baris & kartu dalam daftar muncul berurutan */
+.owner-shell :is(.listing-list, .rp-menu-grid, .order-list, .production-days, .dash-shortcuts, .ins-pending, .ins-table, .mf-main, .pd-grid) > * { animation: op-rise 0.38s var(--os-ease) backwards; }
+.owner-shell :is(.listing-list, .rp-menu-grid, .order-list, .production-days, .dash-shortcuts, .ins-pending, .ins-table, .mf-main, .pd-grid) > :nth-child(2) { animation-delay: 35ms; }
+.owner-shell :is(.listing-list, .rp-menu-grid, .order-list, .production-days, .dash-shortcuts, .ins-pending, .ins-table, .mf-main, .pd-grid) > :nth-child(3) { animation-delay: 70ms; }
+.owner-shell :is(.listing-list, .rp-menu-grid, .order-list, .production-days, .dash-shortcuts, .ins-pending, .ins-table, .mf-main, .pd-grid) > :nth-child(4) { animation-delay: 105ms; }
+.owner-shell :is(.listing-list, .rp-menu-grid, .order-list, .production-days, .dash-shortcuts, .ins-pending, .ins-table, .mf-main, .pd-grid) > :nth-child(5) { animation-delay: 140ms; }
+.owner-shell :is(.listing-list, .rp-menu-grid, .order-list, .production-days, .dash-shortcuts, .ins-pending, .ins-table, .mf-main, .pd-grid) > :nth-child(n + 6) { animation-delay: 175ms; }
+
+/* Form catat produksi terbuka, status kosong, pemberitahuan, menu Keluar */
+.owner-shell .pf-form { animation: op-rise 0.32s var(--os-ease) backwards; }
+.owner-shell .rp-empty-state__icon { animation: op-pop 0.4s var(--os-ease) 0.08s backwards; }
+.owner-shell .rp-notice { animation: op-fade 0.3s ease backwards; }
+
+/* Respons sentuhan pada tombol */
+.owner-shell :is(.rp-btn, .rp-pill, .op-chip, .mf-chip, .mf-soft, .mf-primary, .pf-save, .pf-cancel, .rp-stepper button, .rp-back--soft):active:not(:disabled) { scale: 0.97; }
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-shell *, .owner-shell *::before, .owner-shell *::after { animation: none !important; }
+  .owner-shell :is(.rp-btn, .rp-pill, .op-chip, .mf-chip, .mf-soft, .mf-primary, .pf-save, .pf-cancel, .rp-stepper button, .rp-back--soft):active { scale: none; }
+}

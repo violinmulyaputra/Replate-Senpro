@@ -1,0 +1,14 @@
+/* Label status bersama (Badge). Selektor sengaja spesifik agar menimpa gaya .rp-badge lama di ui.css. */
+.rp-badge.rp-badge { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 26px; padding: 0 9px; border: 0; border-radius: 7px; font: 800 12px/1 var(--font-manrope), var(--rp-font); white-space: nowrap; box-shadow: none; }
+.rp-badge.rp-badge svg { flex: none; }
+.rp-badge--pending.rp-badge--pending { background: #f9d8ba; color: #6e3a0c; }
+.rp-badge--success.rp-badge--success { background: var(--rp-primary-100); color: var(--rp-primary-700); }
+.rp-badge--neutral.rp-badge--neutral { background: #edefe9; color: var(--rp-muted-design); }
+.rp-badge--danger.rp-badge--danger { background: #fbe4dc; color: #8a2d16; }
+.rp-badge--surface.rp-badge--surface { background: var(--rp-surface); color: var(--rp-primary-700); }
+.rp-badge--discount.rp-badge--discount { background: #f9d8ba; color: var(--rp-ink); }
+.rp-badge__short { display: none; }
+@media (max-width: 760px) {
+  .rp-badge__long { display: none; }
+  .rp-badge__short { display: inline; }
+}

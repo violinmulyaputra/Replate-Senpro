@@ -4,38 +4,31 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { customerRequest, customerToken, readCart, type CustomerOrder } from '../../../lib/customer-api'
-import { orderDate, orderError } from '../../../lib/order-api'
-import Price from '../../ui/Price'
+import { orderError } from '../../../lib/order-api'
+import { loginUrl } from '../../../lib/return-url.mjs'
 import StateBlock from '../../ui/StateBlock'
 import CustomerNav from '../CustomerNav'
+import CustomerState from '../CustomerState'
+import Icon from '../../ui/Icon'
 import OrderStatus from '../order/OrderStatus'
-import { OrderBadge, OrderItem, pickupWindow, restaurantName } from './OrderParts'
-import { orderNumber } from '../../../lib/format'
+import { ActiveOrderCard, HistoryRow, isFinished } from './OrderList'
 
-const primaryButton = 'rp-btn rp-btn--primary rp-btn--block'
-
-function OrderCard({ order }: { order: CustomerOrder }) {
-  const pickup = pickupWindow(order)
-  const showSchedule = pickup && order.status !== 'Completed' && order.status !== 'Cancelled'
-
-  return <article className="cs-card order-history-card">
-    <header>
-      <div>
-        <small>{orderNumber(order.orderId)}</small>
-        <h2>{restaurantName(order)}</h2>
-        <time dateTime={order.orderedAt}>{orderDate(order.orderedAt)}</time>
-      </div>
-      <OrderBadge status={order.status} />
-    </header>
-    <ul className="customer-order-items">
-      {order.items.map((item, index) => <li key={index}><OrderItem item={item} /></li>)}
-    </ul>
-    {showSchedule && <div className="order-history-schedule"><strong>Jadwal pickup</strong><span>{pickup}</span></div>}
-    <footer>
-      <div className="customer-order-total"><small>Total reservasi</small><Price amount={order.totalAmount} /></div>
-      <Link className="rp-btn rp-btn--primary" href={`/customer/order/?id=${order.orderId}`} aria-label={`Lihat Status Pesanan #RP-${order.orderId}`}>Lihat Status Pesanan</Link>
-    </footer>
-  </article>
+function OrderSections({ orders }: { orders: CustomerOrder[] }) {
+  const active = orders.filter(order => !isFinished(order))
+  const history = orders.filter(isFinished)
+  const completed = history.filter(order => order.status === 'Completed').length
+  return <>
+    <section className="orders-section" aria-labelledby="active-title">
+      <div className="orders-section__head"><h2 id="active-title">Pesanan aktif</h2><span>{active.length} pesanan</span></div>
+      {active.length
+        ? <div className="orders-active-list">{active.map(order => <ActiveOrderCard key={order.orderId} order={order} />)}</div>
+        : <p className="orders-none">Tidak ada pesanan yang menunggu diambil. <Link href="/customer/">Cari makanan surplus</Link></p>}
+    </section>
+    {history.length > 0 && <section className="orders-section" aria-labelledby="history-title">
+      <div className="orders-section__head"><h2 id="history-title">Riwayat pesanan</h2><span>{completed} selesai</span></div>
+      <ul className="orders-history">{history.map(order => <HistoryRow key={order.orderId} order={order} />)}</ul>
+    </section>}
+  </>
 }
 
 type OrderResult =
@@ -53,7 +46,7 @@ export default function Orders({ detail = false }: { detail?: boolean }) {
   useEffect(() => {
     const controller = new AbortController()
     const token = customerToken()
-    if (!token) { router.replace('/login/'); return }
+    if (!token) { router.replace(loginUrl(window.location.pathname + window.location.search)); return }
     const id = Number(new URLSearchParams(window.location.search).get('id'))
 
     void (async () => {
@@ -87,29 +80,29 @@ export default function Orders({ detail = false }: { detail?: boolean }) {
   }, [])
 
   return <main className="customer-app">
-    <div className="cs-page customer-orders-page">
+    <CustomerNav cartCount={cartCount} active="orders" />
+    <div className={`cs-page customer-orders-page${detail ? '' : ' orders-list-page'}`}>
       {detail
         ? result.state === 'success'
           ? <OrderStatus key={result.orders[0].orderId} order={result.orders[0]} refresh={reload} />
           : <h1 className="customer-orders-sr">Status Pesanan</h1>
-        : <header className="cs-header">
-          <h1>Riwayat Pesanan</h1>
-          <p className="cs-lead">Pantau pickup yang menunggu dan lihat arsip pesananmu.</p>
+        : <header className="cs-header orders-header">
+          <h1>Pesanan saya</h1>
+          <p className="cs-lead">Cek jadwal ambil dan riwayat pesananmu.</p>
         </header>}
 
       {result.state === 'loading' && <StateBlock variant="loading" title={detail ? 'Memuat status pesanan…' : 'Memuat pesanan…'} />}
-      {result.state === 'error' && <StateBlock variant="error"
-        title={detail ? 'Status pesanan belum dapat dimuat.' : 'Riwayat pesanan belum dapat dimuat.'}
-        text={result.message}
-        action={<button type="button" className={primaryButton} onClick={reload}>{detail ? 'Perbarui Status' : 'Muat ulang'}</button>} />}
-      {result.state === 'not-found' && <StateBlock variant="empty" title="Pesanan tidak ditemukan"
-        text="Periksa tautan atau kembali ke riwayat pesanan."
-        action={<Link className={primaryButton} href="/customer/orders/">Kembali ke Riwayat</Link>} />}
+      {result.state === 'error' && <CustomerState tone="error" icon="alert-circle"
+        title={detail ? 'Detail pesanan belum dapat dimuat' : 'Pesanan belum dapat dimuat'}
+        text={`${result.message} Periksa koneksi internet, lalu coba lagi.`}
+        action={<button type="button" className="rp-pill" onClick={reload}><Icon name="refresh" size={16} />Muat ulang</button>} />}
+      {result.state === 'not-found' && <CustomerState icon="receipt" title="Pesanan tidak ditemukan"
+        text="Periksa tautan atau kembali ke daftar pesanan."
+        action={<Link className="rp-pill" href="/customer/orders/">Kembali ke pesanan<Icon name="arrow-right" size={16} /></Link>} />}
       {!detail && result.state === 'success' && (result.orders.length
-        ? <div className="order-history">{result.orders.map(order => <OrderCard key={order.orderId} order={order} />)}</div>
-        : <StateBlock variant="empty" title="Belum ada pesanan" text="Makanan yang kamu selamatkan akan tampil di sini."
-          action={<Link className={primaryButton} href="/customer/">Cari Makanan</Link>} />)}
+        ? <OrderSections orders={result.orders} />
+        : <CustomerState icon="receipt" title="Belum ada pesanan" text="Makanan surplus yang kamu pesan akan tampil di sini."
+          action={<Link className="rp-pill" href="/customer/">Cari makanan<Icon name="arrow-right" size={16} /></Link>} />)}
     </div>
-    <CustomerNav cartCount={cartCount} active="orders" />
   </main>
 }

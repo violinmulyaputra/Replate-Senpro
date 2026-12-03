@@ -1,13 +1,18 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
+import OwnerPageHeader from '../OwnerPageHeader'
+import { mediaUrl } from '../../../lib/menu-api'
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import Icon from '../../ui/Icon'
-import OwnerNoRestaurant from '../OwnerNoRestaurant'
+import Badge from '../../ui/Badge'
+import Notice from '../../ui/Notice'
+import StateBlock from '../../ui/StateBlock'
+import OwnerState from '../OwnerState'
 import { useOwnerRestaurant } from '../OwnerRestaurantProvider'
 import MenuShell from '../menu/MenuShell'
 import SettingsDetails, { hourPairs } from './SettingsDetails'
-import { Card } from './SettingsFields'
 import SettingsProfile from './SettingsProfile'
 import { empty, request, token, type Restaurant } from './restaurant-profile'
 
@@ -128,47 +133,40 @@ export default function RestaurantSettings() {
   return (
     <MenuShell restaurant={saved.name} location={saved.address || undefined} active="settings">
       <div className="op-page rs-page">
-        <header className="op-header">
-          <div>
-            <h1>{creating ? 'Buat Profil Restoran' : 'Pengaturan Restoran & Akun'}</h1>
-            {!loading && <p className="op-lead">Profil ini tampil kepada customer saat menemukan makananmu.</p>}
-          </div>
-        </header>
-        {creating && <OwnerNoRestaurant text="Kamu belum memiliki profil restoran. Lengkapi profil di bawah ini agar mulai mengelola restoran." />}
+        <OwnerPageHeader title="Pengaturan restoran" />
+        {!loading && saved.restaurantId && <section className="rs-summary" aria-label="Pratinjau profil restoran">
+          {saved.logoUrl ? <Image src={mediaUrl(saved.logoUrl)} alt="" width={44} height={44} unoptimized /> : <span className="rs-summary__avatar">{saved.name.charAt(0).toUpperCase()}</span>}
+          <div><strong>{saved.name}</strong><p>{saved.address}</p></div>
+          <Badge className="rs-summary__status" tone={saved.isOpen ? 'surface' : 'neutral'} icon={saved.isOpen ? 'check-circle' : 'alert-circle'}>{saved.isOpen ? 'Menerima pesanan' : 'Tidak menerima pesanan'}</Badge>
+        </section>}
         {notice && (
-          <p className="rs-alert" data-success={notice.success} role={notice.success ? 'status' : 'alert'}>
-            <Icon name={notice.success ? 'check-circle' : 'alert-circle'} />{notice.text}
-          </p>
+          <Notice tone={notice.success ? 'success' : 'error'}>{notice.text}</Notice>
         )}
         {loading ? (
-          <div className="op-card rs-loading" role="status">
-            <p><Icon name="loading" />Memuat pengaturan...</p>
-            {[0, 1].map(row => <div className="rs-skeleton" key={row} aria-hidden="true"><span /><span /><span /></div>)}
-          </div>
+          <StateBlock variant="loading" title="Memuat pengaturan…" />
         ) : !bearer && status !== 'error' ? (
-          <Card title="Masuk sebagai pemilik restoran">
-            <p>Masuk untuk membuat dan mengubah profil restoran.</p>
-            <Link href="/login/">Masuk</Link>
-          </Card>
+          <OwnerState icon="user" title="Masuk sebagai pemilik restoran" text="Masuk untuk membuat dan mengubah profil restoran."
+            action={<Link className="rp-pill" href="/login/">Masuk<Icon name="arrow-right" size={16} /></Link>} />
         ) : loadError ? (
-          <Card title="Gagal memuat profil">
-            <p role="alert">Pengaturan belum dapat dimuat.</p>
-            <button type="button" className="rs-button" onClick={() => void refresh()}>Muat ulang</button>
-          </Card>
+          <OwnerState tone="error" title="Pengaturan belum dapat dimuat" text="Periksa koneksi internet, lalu coba lagi."
+            action={<button type="button" className="rp-pill" onClick={() => void refresh()}><Icon name="refresh" size={16} />Muat ulang</button>} />
         ) : (
           <form className="rs-form" onSubmit={save} onInvalid={showInvalid} aria-busy={!!busy}>
             <fieldset disabled={!!busy}>
               <SettingsProfile restaurant={restaurant} errors={errors} change={change} upload={upload} />
               <SettingsDetails restaurant={restaurant} errors={errors} change={change} />
             </fieldset>
-            <button className="rs-button rs-save" type="submit" disabled={!!busy}>
-              {busy === 'save' ? 'Menyimpan...' : busy === 'upload' ? 'Mengunggah...' : creating ? 'Buat Profil Restoran' : 'Simpan Perubahan'}
+            <div className="rs-actions" data-dirty={dirty}>
+            <span className="op-meta">{dirty ? 'Ada perubahan yang belum disimpan' : notice?.success ? 'Perubahan tersimpan' : 'Belum ada perubahan'}</span>
+            <button className="rp-btn rp-btn--primary rs-save" type="submit" disabled={!!busy}>
+              {busy === 'save' ? 'Menyimpan...' : busy === 'upload' ? 'Mengunggah...' : creating ? 'Buat profil restoran' : 'Simpan perubahan'}
             </button>
             {dirty && !busy && <button className="rs-text-button" type="button" onClick={() => {
               setRestaurant(saved)
               setErrors({})
               setNotice(null)
             }}>Batal</button>}
+            </div>
           </form>
         )}
       </div>

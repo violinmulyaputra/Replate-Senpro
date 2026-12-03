@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { useState, type ChangeEvent } from 'react'
 import { mediaUrl } from '../../../lib/menu-api'
 import Icon from '../../ui/Icon'
+import { TextAreaField } from '../../ui/Field'
 import { Card, Field } from './SettingsFields'
 import type { ChangeRestaurant, Restaurant } from './restaurant-profile'
 
@@ -25,23 +26,27 @@ export default function SettingsProfile({ restaurant, change, upload, errors }: 
 
   return (
     <>
-      <Card title="Profil & branding">
+      <Card title="Profil & branding" description="Logo, foto banner, dan kontak yang dilihat pembeli di halaman restoranmu">
         <div className="rs-media">
           <div>
+            <strong>Logo restoran</strong>
             <Image className="rs-logo" unoptimized src={restaurant.logoUrl ? mediaUrl(restaurant.logoUrl) : '/Replate-logo.png'} alt="Logo restoran" width={120} height={120} />
             <label className="rs-button rs-upload">
-              Unggah Logo
+              <Icon name="upload" size={16} /><span>Unggah logo</span>
               <input type="file" accept={formats} onChange={event => upload(event, 'logoUrl')} />
             </label>
-            <small>Rasio 1:1 disarankan.</small>
+            <small>Disarankan 1:1</small>
           </div>
           <div>
-            <Image className="rs-cover" unoptimized src={restaurant.coverUrl ? mediaUrl(restaurant.coverUrl) : '/restaurant/cover.jpg'} alt="Foto sampul restoran" width={850} height={220} />
+            <strong>Foto banner (opsional)</strong>
+            {restaurant.coverUrl
+              ? <Image className="rs-cover" unoptimized src={mediaUrl(restaurant.coverUrl)} alt="Foto banner restoran" width={440} height={232} />
+              : <span className="rs-cover rs-cover--empty"><Icon name="store" size={20} />Banner hijau polos</span>}
             <label className="rs-button rs-upload">
-              Unggah Sampul
+              <Icon name="upload" size={16} /><span>{restaurant.coverUrl ? 'Ganti foto' : 'Unggah foto'}</span>
               <input type="file" accept={formats} onChange={event => upload(event, 'coverUrl')} />
             </label>
-            <small>JPG/PNG/WebP • Maks. 5 MB per file.</small>
+            <small>Tampil di sisi kanan banner halaman restoran. Tanpa foto, banner tampil hijau polos. Disarankan 16:9 · JPG, PNG, WebP · Maks. 5 MB</small>
           </div>
         </div>
         {(restaurant.logoUrl || restaurant.coverUrl) && (
@@ -52,18 +57,16 @@ export default function SettingsProfile({ restaurant, change, upload, errors }: 
         )}
         <Field id="name" label="Nama restoran (wajib)" error={errors.name} required minLength={2} maxLength={150}
           value={restaurant.name} onChange={event => change('name', event.target.value)} placeholder="Belum diisi" />
-        <Field id="description" label="Deskripsi restoran">
-          <textarea id="description" maxLength={1000} rows={4} placeholder="Tulis deskripsi restoran…"
-            value={restaurant.description ?? ''} onChange={event => change('description', event.target.value || null)} />
-        </Field>
-        <small className="rs-count">{restaurant.description?.length ?? 0}/1000 karakter</small>
-        <Field id="phone" label="Telepon (wajib)" error={errors.phone} type="tel" required minLength={6} maxLength={30}
-          value={restaurant.phone} onChange={event => change('phone', event.target.value)} placeholder="Belum diisi" />
-        <Field id="businessEmail" label="Email bisnis (opsional)" error={errors.businessEmail} type="email"
-          value={restaurant.businessEmail ?? ''} onChange={event => change('businessEmail', event.target.value || null)} placeholder="Belum diisi" />
+        <TextAreaField id="description" label="Deskripsi restoran" maxLength={1000} rows={4} count placeholder="Tulis deskripsi restoran…"
+          value={restaurant.description ?? ''} onChange={event => change('description', event.target.value || null)} />
+        <div className="rs-two rs-contact">
+          <Field id="phone" label="Telepon (wajib)" error={errors.phone} type="tel" required minLength={6} maxLength={30}
+            value={restaurant.phone} onChange={event => change('phone', event.target.value)} placeholder="Belum diisi" />
+          <Field id="businessEmail" label="Email bisnis (opsional)" error={errors.businessEmail} type="email"
+            value={restaurant.businessEmail ?? ''} onChange={event => change('businessEmail', event.target.value || null)} placeholder="Belum diisi" />
+        </div>
       </Card>
-      <Card title="Kategori kuliner & tag">
-        <small>Tag kuliner • Maksimal 8 tag</small>
+      <Card title="Kategori kuliner & tag" description="Tag membantu pembeli menemukan restoranmu saat mencari">
         {restaurant.tags.length > 0 && (
           <div className="rs-tags">
             {restaurant.tags.map(item => (
@@ -73,17 +76,18 @@ export default function SettingsProfile({ restaurant, change, upload, errors }: 
             ))}
           </div>
         )}
-        <Field id="tag" label="Tag baru" placeholder="Belum diisi" maxLength={40} value={tag}
-          onChange={event => setTag(event.target.value)}
-          onKeyDown={event => {
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              addTag()
-            }
-          }} />
-        <small>Contoh: Bakery, Kopi, Sehat</small>
-        <button type="button" className="rs-button" onClick={addTag}>Tambah Tag</button>
-        <small>{restaurant.tags.length}/8 tag</small>
+        <div className="rs-tag-row">
+          <Field id="tag" label="Tag baru" placeholder="Contoh: Bakery" maxLength={40} value={tag}
+            onChange={event => setTag(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                addTag()
+              }
+            }} />
+          <button type="button" className="rs-button" onClick={addTag} disabled={restaurant.tags.length >= 8}><Icon name="plus" size={16} />Tambah tag</button>
+        </div>
+        <small>{restaurant.tags.length} dari 8 tag</small>
       </Card>
     </>
   )

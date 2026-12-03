@@ -1,82 +1,731 @@
-.landing { --edge: clamp(24px, 4.45vw, 64px); --inner: clamp(24px, 6.12vw, 88px); font: 14px/1.5 var(--rp-font); color: var(--rp-ink); background: var(--rp-background); }
-.landing :is(h1,h2,h3,p,ol) { margin: 0; }
-.landing h1 { font-size: 64px; line-height: 72px; letter-spacing: -2px; }
-.landing h2 { font-size: 40px; line-height: 48px; }
-.landing h3 { font-size: 16px; line-height: 24px; }
-.landing p { color: var(--rp-muted); }
-.landing small { font-size: 12px; line-height: 18px; }
-.landing nav, .landing-header, .landing-accounts { display: flex; align-items: center; }
-.landing nav a, .landing-header > a { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; font-weight: 600; }
-.landing nav a:hover { text-decoration: underline; }
-.landing-header { justify-content: space-between; padding: 24px var(--edge); }
-.landing-header nav { gap: 32px; }
-.landing-accounts, .landing-actions { gap: 12px; }
-.landing-accounts a { width: 100px; }
-.landing-panel { margin-inline: var(--edge); padding: 56px; background: var(--rp-ink); color: white; border-radius: 32px; display: grid; align-items: center; }
-.landing-panel :focus-visible { outline-color: var(--rp-accent); }
-.landing-hero { grid-template-columns: minmax(0,1fr) minmax(0,36%); gap: 48px; margin-top: 8px; }
-.landing-copy, .landing-actions, .landing-faq, .landing-journey, .landing-buyers { display: grid; }
-.landing-copy { gap: 24px; }
-.landing-panel p { color: var(--rp-primary-100); }
-.landing-hero p { font-size: 17px; line-height: 28px; color: white; }
-.landing-hero small { color: var(--rp-primary-100); }
-.landing-actions { max-width: 280px; }
-.landing-actions .rp-btn--secondary { background: transparent; color: white; border-color: white; }
-.landing-actions .rp-btn--secondary:hover { background: var(--rp-primary-700); }
-.landing-photo { width: 100%; display: block; object-fit: cover; border-radius: 24px; }
-.landing-hero img { height: auto; max-width: 430px; aspect-ratio: 1; justify-self: end; }
-.landing-buyers { padding: 96px var(--inner) 72px; gap: 32px; }
-.landing-buyers > p { font-size: 16px; line-height: 26px; }
-.landing-steps, .landing-journey ol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 32px; }
-.landing-steps article { display: grid; align-content: start; gap: 12px; }
-.landing-steps h3 { font-size: 18px; }
-.landing-steps svg, .landing-journey li span { color: var(--rp-primary-700); }
-.landing-steps p { line-height: 24px; }
-.landing-restaurant { grid-template-columns: minmax(0,36.67%) minmax(0,1fr); gap: 56px; }
-.landing-restaurant img { height: 460px; }
-.landing-restaurant h3 + p, .landing-journey li p { margin-top: 6px; }
-.landing-journey { padding: 72px var(--inner); gap: 28px; }
-.landing-journey-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.landing-journey img { height: 300px; }
-.landing-journey ol { list-style: none; padding: 0; }
-.landing-journey li span { display: block; margin-bottom: 8px; font-weight: 700; }
-.landing-faq { width: min(944px, calc(100% - 2 * var(--edge))); margin: 0 auto 72px; gap: 20px; }
-.landing .rp-accordion { border-radius: 20px; }
-.landing .rp-accordion summary { min-height: 62px; padding: 20px 24px; }
-.landing .rp-accordion > div { padding-bottom: 24px; }
-.landing-closing { padding: 48px var(--inner); background: var(--rp-primary-100); display: grid; justify-items: center; gap: 24px; text-align: center; }
-.landing-closing h2 { font-size: 36px; line-height: 45px; }
-.landing-closing .rp-btn { width: 164px; }
-.landing-footer { padding: 32px var(--edge); }
-.landing-footer nav { justify-content: space-between; }
-.landing-footer small { display: block; color: var(--rp-muted); margin-top: 24px; }
-.landing-skip { position: absolute; z-index: 1; padding: 12px; background: white; transform: translateY(-120%); }
-.landing-skip:focus { transform: none; }
+/* Landing Replate — mengikuti desain pen.dev "Replate • Landing Page" (1440px, konten 1312px). */
 
-@media (max-width: 760px) {
-  .landing { --inner: 24px; --edge: 24px; }
-  .landing h1 { font-size: 38px; line-height: 43px; letter-spacing: -1px; }
-  .landing h2 { font-size: 28px; line-height: 34px; }
-  .landing-header { flex-wrap: wrap; gap: 16px; }
-  .landing-header nav { order: 1; width: 100%; justify-content: space-around; gap: 4px; }
-  .landing-header .rp-btn { width: auto; padding-inline: 16px; }
-  .landing-header .landing-accounts { gap: 8px; }
-  .landing-panel { padding: 28px; grid-template-columns: minmax(0,1fr); gap: 32px; }
-  .landing-hero { margin-top: 0; }
-  .landing-actions { max-width: none; }
-  .landing-hero img { height: 220px; max-width: none; }
-  .landing-buyers { padding-block: 56px 48px; }
-  .landing-steps, .landing-journey ol { grid-auto-flow: row; gap: 24px; }
-  .landing-restaurant img { height: 210px; }
-  .landing-restaurant h2 { font-size: 30px; line-height: 36px; }
-  .landing-journey { padding-block: 48px; }
-  .landing-journey-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .landing-journey img { height: 150px; }
-  .landing-faq { margin-bottom: 48px; }
-  .landing-closing { padding-block: 32px; }
-  .landing-closing h2 { font-size: 28px; line-height: 35px; }
-  .landing-closing .landing-accounts { width: 100%; }
-  .landing-closing .rp-btn { flex: 1; width: auto; }
-  .landing-footer { padding-block: 24px; }
-  .landing-footer nav { align-items: flex-start; flex-direction: column; gap: 16px; }
+/* Base */
+.landing {
+  --lp-max: 1760px;
+  --lp-gutter: clamp(20px, 3.2vw, 56px);
+  --lp-header-h: 88px;
+  --lp-line: rgba(32, 37, 34, 0.08);
+  --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: 100vh;
+  background: var(--rp-background);
+  color: var(--rp-ink);
+  font-family: var(--font-manrope), var(--rp-font);
+  overflow-x: clip;
+}
+.landing *,
+.landing *::before,
+.landing *::after {
+  box-sizing: border-box;
+}
+.landing :is(h1, h2, h3, p, ul, ol, figure) {
+  margin: 0;
+}
+.landing :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.landing img {
+  display: block;
+  max-width: 100%;
+}
+.landing a:focus-visible,
+.landing button:focus-visible {
+  outline: 3px solid var(--rp-accent);
+  outline-offset: 3px;
+}
+.landing section[id] {
+  scroll-margin-top: calc(var(--lp-header-h) + 8px);
+}
+.landing-skip {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 200;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: white;
+  color: var(--rp-ink);
+}
+.landing-skip:focus {
+  top: 12px;
+}
+.lp-wrap {
+  max-width: var(--lp-max);
+  margin-inline: auto;
+  padding-inline: var(--lp-gutter);
+}
+.eyebrow {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--rp-primary-700);
+}
+
+/* Tombol
+   Efek hover di file ini memakai properti translate/scale/rotate terpisah, bukan `transform`,
+   supaya tidak bentrok dengan animasi GSAP yang menulis `transform` pada elemen yang sama. */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.16s var(--lp-ease),
+    scale 0.16s var(--lp-ease);
+}
+.lp-btn:active {
+  scale: 0.98;
+}
+.lp-btn--green {
+  background: var(--rp-primary-700);
+  color: white;
+}
+.lp-btn--green:hover {
+  background: #174e39;
+}
+.lp-btn--accent {
+  background: var(--rp-accent);
+  color: var(--rp-ink);
+}
+.lp-btn--accent:hover {
+  background: #f8b985;
+}
+
+/* Hero */
+.landing main {
+  padding-top: var(--lp-header-h);
+}
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 738fr) minmax(0, 574fr);
+  min-height: 620px;
+  border-radius: 24px;
+  background: var(--rp-primary-100);
+}
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 58px 52px 64px;
+}
+.hero h1 {
+  color: var(--rp-primary-700);
+  font-size: clamp(48px, 5.3vw, 76px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+.hero-line > span {
+  display: inline-block;
+}
+.hero-lead {
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.6;
+}
+/* Judul dan lead di atas, tombol di dasar kartu (efek justify-between). */
+.hero-copy > .lp-btn {
+  margin-top: auto;
+}
+.hero-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 24px 24px 0;
+}
+.hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-card {
+  position: absolute;
+  right: 62px;
+  bottom: 57px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(450px, calc(100% - 48px));
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(32, 37, 34, 0.08);
+}
+.hero-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.hero-card strong {
+  display: block;
+  color: var(--rp-primary-700);
+  font-size: 16px;
+}
+.hero-card p {
+  margin-top: 5px;
+  color: var(--rp-muted);
+  font-size: 12px;
+}
+
+/* Kategori */
+.categories {
+  display: grid;
+  gap: 24px;
+  padding-top: 48px;
+}
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.section-head h2 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.section-head p {
+  color: var(--rp-muted);
+  font-size: 14px;
+}
+.category-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 552fr) minmax(0, 360fr) minmax(0, 360fr);
+  gap: 20px;
+}
+.category-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 290px;
+  border-radius: 16px;
+  text-decoration: none;
+  isolation: isolate;
+}
+.category-tile--deep {
+  background: var(--rp-primary-700);
+  color: white;
+}
+.category-tile--soft {
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.category-tile--warm {
+  background: var(--rp-accent);
+  color: var(--rp-ink);
+}
+.category-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  padding: 26px 24px;
+  transform-origin: top left;
+  transition: scale 0.5s var(--lp-ease);
+}
+/* Hover: teks membesar dari pojok kiri atas, foto membesar dari pojok kanan bawah. */
+.category-tile:hover .category-copy {
+  scale: 1.06;
+}
+.category-copy strong {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.category-copy span {
+  font-size: 12px;
+}
+.category-photo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  object-fit: cover;
+  transform-origin: bottom right;
+  transition:
+    scale 0.5s var(--lp-ease),
+    rotate 0.5s var(--lp-ease);
+}
+.category-tile--deep .category-photo {
+  right: 12px;
+  width: 260px;
+  height: 260px;
+}
+.category-tile:hover .category-photo {
+  scale: 1.1;
+}
+.category-arrow {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: translate 0.25s var(--lp-ease);
+}
+.category-tile--deep .category-arrow {
+  background: white;
+  color: var(--rp-primary-700);
+}
+.category-tile--soft .category-arrow {
+  background: var(--rp-primary-700);
+  color: white;
+}
+.category-tile--warm .category-arrow {
+  background: var(--rp-ink);
+  color: white;
+}
+.category-tile:hover .category-arrow {
+  translate: 2px -2px;
+}
+
+/* Keunggulan */
+.benefits ul {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 40px 12px;
+}
+.benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 254px;
+}
+.benefit-icon {
+  flex: none;
+  color: var(--rp-primary-700);
+}
+.benefits strong {
+  display: block;
+  font-size: 14px;
+}
+.benefits p {
+  margin-top: 5px;
+  color: var(--rp-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Cara kerja */
+.how {
+  display: grid;
+  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+  gap: 64px;
+  padding-top: 36px;
+  padding-bottom: 44px;
+}
+.how-intro {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.how-intro h2 {
+  color: var(--rp-primary-700);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.how-intro p {
+  color: var(--rp-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+.how-steps li {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  padding-top: 18px;
+  border-top: 1px solid var(--lp-line);
+}
+.how-steps span {
+  color: var(--rp-primary-700);
+  font-size: 14px;
+  font-weight: 500;
+}
+.how-steps strong {
+  font-size: 17px;
+}
+.how-steps p {
+  color: var(--rp-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Contoh penawaran */
+.offers {
+  display: grid;
+  gap: 28px;
+  padding-top: 54px;
+  padding-bottom: 64px;
+}
+.offers-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.offers-head h2 {
+  font-size: clamp(29px, 2.8vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.offers-head p {
+  margin-top: 12px;
+  color: var(--rp-muted);
+  font-size: 16px;
+}
+.offers-head small {
+  color: var(--rp-muted);
+  font-size: 12px;
+}
+.offer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.offer-card {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--rp-surface);
+  box-shadow: 0 0 0 1px rgba(32, 37, 34, 0.06);
+  transition: box-shadow 0.18s var(--lp-ease);
+}
+.offer-card:hover {
+  box-shadow:
+    0 0 0 1px rgba(32, 37, 34, 0.08),
+    0 8px 24px rgba(32, 37, 34, 0.06);
+}
+.offer-photo {
+  overflow: hidden;
+  height: 248px;
+}
+.offer-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Listing tanpa foto yang sesuai: bidang kosong dengan ikon, bukan foto makanan lain. */
+.offer-photo--empty {
+  display: grid;
+  place-items: center;
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.offer-body {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+}
+.offer-category {
+  color: var(--rp-primary-700);
+  font-size: 13px;
+  font-weight: 500;
+}
+.offer-body h3 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Tag jam pickup, detail yang sama dengan kartu di /customer. */
+.offer-pickup {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--rp-background);
+  color: var(--rp-ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.offer-price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.offer-price strong {
+  color: var(--rp-primary-700);
+  font-size: 23px;
+  font-weight: 600;
+}
+.offer-price s {
+  color: var(--rp-muted);
+  font-size: 13px;
+}
+.offer-link {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.offer-link:hover {
+  background: var(--rp-primary-700);
+  color: white;
+}
+.offers-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.offers-info svg {
+  flex: none;
+}
+
+/* Banner restoran */
+.partner-wrap {
+  padding-top: 20px;
+  padding-bottom: 64px;
+}
+.partner {
+  display: grid;
+  grid-template-columns: minmax(0, 770fr) minmax(0, 542fr);
+  overflow: hidden;
+  min-height: 376px;
+  border-radius: 20px;
+  background: var(--rp-primary-700);
+}
+.partner-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+  padding: 44px 48px;
+}
+.partner .eyebrow {
+  color: var(--rp-primary-100);
+}
+.partner h2 {
+  color: white;
+  font-size: clamp(29px, 2.9vw, 42px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.partner-copy > p:not(.eyebrow) {
+  max-width: 30em;
+  color: var(--rp-primary-100);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.partner-copy .lp-btn {
+  margin-top: 6px;
+}
+.partner-photo {
+  position: relative;
+  overflow: hidden;
+  min-height: 260px;
+}
+.partner-photo img {
+  position: absolute;
+  inset: -8% 0;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+}
+
+/* Footer */
+.landing-footer {
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.footer-inner {
+  display: grid;
+  gap: 32px;
+  padding-top: 40px;
+  padding-bottom: 28px;
+}
+.footer-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.footer-brand {
+  display: grid;
+  gap: 10px;
+}
+.footer-brand p,
+.landing-footer nav a {
+  font-size: 14px;
+}
+.landing-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+.landing-footer nav a {
+  color: inherit;
+  text-decoration: none;
+}
+.landing-footer nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(31, 107, 79, 0.2);
+  font-size: 12px;
+}
+
+/* Responsif */
+@media (max-width: 1100px) {
+  .how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .benefits ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 0;
+  }
+  .benefits li {
+    max-width: none;
+  }
+}
+@media (max-width: 900px) {
+  .landing {
+    --lp-header-h: 76px;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 18px;
+  }
+  .hero-copy {
+    padding: 32px 24px 28px;
+    gap: 20px;
+  }
+  .hero-photo {
+    height: 360px;
+    border-radius: 0 0 18px 18px;
+  }
+  .hero-card {
+    right: 16px;
+    bottom: 16px;
+    width: calc(100% - 32px);
+    padding: 16px;
+  }
+  .category-grid,
+  .offer-grid,
+  .partner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .category-grid {
+    gap: 14px;
+  }
+  .category-tile {
+    min-height: 245px;
+  }
+  .category-tile--deep .category-photo {
+    right: 0;
+    width: 170px;
+    height: 170px;
+  }
+  .section-head,
+  .offers-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .how-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .partner-copy {
+    padding: 32px 24px;
+  }
+  .partner-photo {
+    min-height: 240px;
+  }
+  .footer-main,
+  .footer-bottom {
+    flex-direction: column;
+  }
+}
+@media (max-width: 560px) {
+  .hero-lead {
+    font-size: 16px;
+  }
+  .hero-copy .lp-btn {
+    width: 100%;
+  }
+  .benefits ul {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 32px;
+  }
+  .offer-photo {
+    height: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-btn,
+  .category-copy,
+  .category-photo,
+  .category-arrow,
+  .offer-card,
+  .offer-photo img,
+  .offer-link {
+    transition: none;
+  }
+  .lp-btn:hover,
+  .offer-card:hover,
+  .category-tile:hover .category-arrow {
+    translate: none;
+  }
+  .category-tile:hover .category-copy,
+  .category-tile:hover .category-photo,
+  .offer-card:hover .offer-photo img {
+    scale: none;
+    rotate: none;
+  }
 }

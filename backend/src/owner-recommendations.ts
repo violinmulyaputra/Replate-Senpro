@@ -8,6 +8,8 @@ export type OwnerRecommendationStore = {
   readForOwner(ownerId: number, restaurantId: number, targetDate: string): Promise<{
     menuId: number
     menuName: string
+    category?: string
+    photoUrl?: string | null
     recommendation: {
       predictedDemand: number
       recommendedQuantity: number

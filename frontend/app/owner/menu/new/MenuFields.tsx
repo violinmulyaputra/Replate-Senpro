@@ -1,25 +1,18 @@
-import Field from '../../../ui/Field'
-import Icon from '../../../ui/Icon'
+import Field, { TextAreaField } from '../../../ui/Field'
 import type { MenuInput } from '../../../../lib/menu-api'
+import MenuChoices from './MenuChoices'
 
 const categories = ['Nasi & Lauk', 'Roti & Pastry', 'Salad & Healthy Bowl', 'Minuman', 'Lainnya', 'Pasta', 'Sup']
+/** Nilai tersimpan tetap memakai format lama; label chip memakai nama pendek. */
 const allergens = ['Gluten / Gandum', 'Dairy / Susu', 'Kacang / Nuts', 'Kedelai / Soy', 'Telur', 'Ikan', 'Kerang']
+const allergenLabels: Record<string, string> = { 'Gluten / Gandum': 'Gluten', 'Dairy / Susu': 'Susu', 'Kacang / Nuts': 'Kacang', 'Kedelai / Soy': 'Kedelai' }
+export const allergenLabel = (value: string) => allergenLabels[value] ?? value
 const diets = ['Vegetarian', 'Vegan', 'Halal']
+const MAX_TAGS = 8
+const DESCRIPTION_MAX = 1000
+const NOTE_MAX = 500
 
 type Change = <K extends keyof MenuInput>(key: K, value: MenuInput[K]) => void
-
-function Choices({ label, options, values, name, multiple, max, onChange }: {
-  label: string; options: string[]; values: string[]; name: string; multiple?: boolean; max?: number; onChange: (value: string) => void
-}) {
-  return <fieldset className={`rp-menu-options rp-menu-options--${name}`}>
-    <legend>{label}</legend>
-    <div>{options.map(option => <label key={option}>
-      <input type={multiple ? 'checkbox' : 'radio'} name={name} value={option} checked={values.includes(option)}
-        disabled={max !== undefined && values.length >= max && !values.includes(option)}
-        onChange={() => onChange(option)}/>{option.replaceAll(' / ', '/')}
-    </label>)}</div>
-  </fieldset>
-}
 
 export default function MenuFields({ form, change, invalid, price, onPrice }: {
   form: MenuInput; change: Change; invalid: Partial<Record<string, string>>; price: string; onPrice: (price: string) => void
@@ -29,43 +22,35 @@ export default function MenuFields({ form, change, invalid, price, onPrice }: {
   }
 
   return <>
-    <section className="op-card rp-menu-stack">
-      <h2>Informasi utama</h2>
-      <Field name="name" label="Nama menu (wajib)" placeholder="Belum diisi" required minLength={2} maxLength={150}
-        value={form.name} error={invalid.name} onChange={event => change('name', event.target.value)}/>
-      <div className="rp-field">
-        <label className="rp-field__label" htmlFor="menu-description">Deskripsi menu (wajib)</label>
-        <textarea className="rp-input" id="menu-description" name="description" required minLength={2} maxLength={1000}
-          value={form.description} placeholder="Tulis deskripsi menu (wajib)…" aria-invalid={Boolean(invalid.description)}
-          aria-describedby={invalid.description ? 'menu-description-error menu-description-count' : 'menu-description-count'}
-          onChange={event => change('description', event.target.value)}/>
-        {invalid.description && <small className="rp-field__error" id="menu-description-error" role="alert"><Icon name="alert-circle" size={16}/>{invalid.description}</small>}
-        <small id="menu-description-count" className="rp-menu-count">{form.description.length}/1000 karakter</small>
-      </div>
-      <Choices label="Kategori" options={[...new Set([...categories, form.category])]} values={[form.category]} name="category"
+    <section className="rp-panel mf-card" aria-labelledby="mf-main">
+      <h2 id="mf-main">Informasi utama</h2>
+      <Field id="menu-name" name="name" label="Nama menu (wajib)" required minLength={2} maxLength={150} value={form.name}
+        placeholder="Contoh: Nasi ayam bakar" error={invalid.name} onChange={event => change('name', event.target.value)}/>
+      <TextAreaField id="menu-description" name="description" label="Deskripsi menu (wajib)" required minLength={2} maxLength={DESCRIPTION_MAX} rows={3} count
+        value={form.description} placeholder="Tulis bahan utama dan rasa menu…" error={invalid.description}
+        onChange={event => change('description', event.target.value)}/>
+      <MenuChoices label="Kategori" options={[...new Set([...categories, form.category])]} values={[form.category]} name="category"
         onChange={option => change('category', option)}/>
-      <Field name="normalPrice" label="Harga normal (Rp)" placeholder="Belum diisi" required type="number" min={0} max={1000000000}
-        step={1} value={price} error={invalid.normalPrice} hint="Harga normal per porsi."
-        onChange={event => onPrice(event.target.value)}/>
+      <Field id="menu-price" name="normalPrice" label="Harga normal per porsi" prefix="Rp" required type="number" inputMode="numeric" min={0} max={1000000000} step={1}
+        value={price} placeholder="35000" error={invalid.normalPrice} onChange={event => onPrice(event.target.value)}/>
     </section>
-    <section className="op-card rp-menu-stack">
-      <h2>Alergen &amp; diet</h2>
-      <Choices label="Alergen" options={[...new Set([...allergens, ...form.allergens])]} values={form.allergens} name="allergens" multiple max={8}
-        onChange={option => toggle('allergens', option)}/>
-      <Choices label="Tag diet" options={[...new Set([...diets, ...form.dietTags])]} values={form.dietTags} name="diet" multiple max={8}
+
+    <section className="rp-panel mf-card" aria-labelledby="mf-allergen">
+      <h2 id="mf-allergen">Alergen &amp; diet</h2>
+      <p className="mf-lead">Periksa bahan dan risiko kontak silang sebelum mengaktifkan menu.</p>
+      <MenuChoices label="Alergen" options={[...new Set([...allergens, ...form.allergens])]} values={form.allergens} name="allergens" multiple max={MAX_TAGS}
+        labelOf={allergenLabel} onChange={option => toggle('allergens', option)}/>
+      <MenuChoices label="Tag diet" options={[...new Set([...diets, ...form.dietTags])]} values={form.dietTags} name="diet" multiple max={MAX_TAGS}
         onChange={option => toggle('dietTags', option)}/>
-      <div className="rp-field">
-        <label className="rp-field__label" htmlFor="menu-allergen-note">Catatan alergen</label>
-        <textarea className="rp-input" id="menu-allergen-note" maxLength={500} value={form.allergenNote ?? ''}
-          placeholder="Tulis catatan alergen…" aria-describedby="menu-allergen-count"
-          onChange={event => change('allergenNote', event.target.value || null)}/>
-        <small id="menu-allergen-count" className="rp-menu-count">{form.allergenNote?.length ?? 0}/500 karakter</small>
-      </div>
+      <TextAreaField id="menu-allergen-note" label="Catatan alergen" maxLength={NOTE_MAX} rows={2} count value={form.allergenNote ?? ''}
+        placeholder="Tulis informasi tambahan…" onChange={event => change('allergenNote', event.target.value || null)}/>
     </section>
-    <section className="op-card rp-menu-stack">
-      <h2>Status menu</h2>
-      <Choices label="Status" options={['Aktif', 'Nonaktif']} values={[form.isActive ? 'Aktif' : 'Nonaktif']} name="status"
+
+    <section className="rp-panel mf-card" aria-labelledby="mf-status">
+      <h2 id="mf-status">Status menu</h2>
+      <MenuChoices label="Ketersediaan menu" options={['Aktif', 'Nonaktif']} values={[form.isActive ? 'Aktif' : 'Nonaktif']} name="status"
         onChange={option => change('isActive', option === 'Aktif')}/>
+      <p className="mf-lead">{form.isActive ? 'Menu aktif dapat dipakai untuk membuat listing surplus.' : 'Menu nonaktif tidak tampil untuk pembeli.'}</p>
     </section>
   </>
 }

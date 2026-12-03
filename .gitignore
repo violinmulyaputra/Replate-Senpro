@@ -22,3 +22,6 @@ backend/uploads/
 !.env.example
 .DS_Store
 backend/menu-uploads/
+
+# Azure Functions local settings (can contain API keys)
+ai-service/local.settings.json

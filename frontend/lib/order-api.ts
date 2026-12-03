@@ -2,7 +2,8 @@ import type { CustomerOrder } from './customer-api'
 
 export type OwnerOrder = CustomerOrder & { customerName: string; restaurantName: string; pickupStatus: string | null; verifiedAt: string | null }
 export const orderStatus = (status: string) => ({ Pending: 'Menunggu pickup', Completed: 'Selesai', Cancelled: 'Dibatalkan', Preparing: 'Disiapkan', Ready: 'Siap diambil' })[status] ?? status
-export const orderCurrency = (value: number) => `Rp ${Math.round(value).toLocaleString('id-ID')}`
+/** Format rupiah tunggal, sesuai desain: Rp15.000 (tanpa spasi). Diekspor ulang sebagai `rupiah` dari lib/format. */
+export const orderCurrency = (value: number): string => `Rp${Math.round(value).toLocaleString('id-ID')}`
 export const orderDate = (value: string) => new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(value)) + ' WIB'
 export function orderError(cause: unknown) {
   const message = cause instanceof Error ? cause.message : 'Pesanan belum dapat dimuat.'

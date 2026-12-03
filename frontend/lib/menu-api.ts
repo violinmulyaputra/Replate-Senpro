@@ -41,16 +41,17 @@ export function ownerToken(): string | null {
   return null
 }
 
+/** Sends `Authorization` only when a token is given; pass `null` for public endpoints. */
 export async function ownerRequest<T>(
   path: string,
-  token: string,
+  token: string | null,
   options?: RequestInit,
 ): Promise<T> {
   let response: Response
   try {
     response = await fetch(`${apiUrl}${path}`, {
       ...options,
-      headers: { Authorization: `Bearer ${token}`, ...options?.headers },
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options?.headers },
     })
   } catch {
     throw new Error('Tidak dapat terhubung ke server.')

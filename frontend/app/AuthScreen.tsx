@@ -10,8 +10,9 @@ import StateBlock from './ui/StateBlock'
 import Icon from './ui/Icon'
 import { fieldError } from './auth/validation'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { apiUrl } from '../lib/api'
+import { safeReturnPath } from '../lib/return-url.mjs'
 import { saveSession, type Session } from '../lib/session'
 
 type Mode = 'login' | 'register' | 'forgot' | 'reset'
@@ -55,6 +56,13 @@ async function post<T>(path: string, body: object): Promise<T> {
 export default function AuthScreen({ mode, token = '' }: { mode: Mode; token?: string }) {
   const router = useRouter()
   const [role, setRole] = useState<Role | null>(mode === 'register' ? null : 'Customer')
+  // Tautan mitra di landing membuka /register/?role=owner supaya peran Pemilik Resto langsung terpilih.
+  // Dibaca setelah mount karena halaman ini di-export statis.
+  useEffect(() => {
+    void (async () => {
+      if (new URLSearchParams(window.location.search).get('role') === 'owner') setRole('RestaurantOwner')
+    })()
+  }, [])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [remember, setRemember] = useState(false)
   const [pending, setPending] = useState(false)
@@ -104,8 +112,10 @@ export default function AuthScreen({ mode, token = '' }: { mode: Mode; token?: s
         if (mode === 'login' && session.role !== role)
           throw new Error('Peran yang dipilih tidak sesuai dengan akun ini.')
         saveSession(session, mode === 'login' && remember)
+        // ?next= is set when a guest was browsing; only validated /customer/ paths are honoured.
+        const next = safeReturnPath(new URLSearchParams(window.location.search).get('next'))
         router.push(
-          session.role === 'RestaurantOwner' ? '/owner/' : '/customer/',
+          session.role === 'RestaurantOwner' ? '/owner/' : (next ?? '/customer/'),
         )
       }
     } catch (cause) {
@@ -123,10 +133,10 @@ export default function AuthScreen({ mode, token = '' }: { mode: Mode; token?: s
   const isLogin = mode === 'login'
   const isRegister = mode === 'register'
   const [title, intro, action] = {
-    login: ['Selamat Datang di Replate', 'Masuk untuk melanjutkan perjalanan setiap porsi.', 'Masuk'],
-    register: ['Buat akun Replate', 'Satu langkah untuk memberi makanan baik kesempatan baru.', 'Buat Akun'],
-    forgot: ['Lupa kata sandi?', 'Masukkan email akun Anda. Tautan untuk mengatur ulang kata sandi akan dikirim ke email tersebut.', 'Kirim Tautan Reset'],
-    reset: ['Atur ulang kata sandi', 'Buat kata sandi baru untuk akun Anda.', 'Simpan Kata Sandi'],
+    login: ['Masuk ke Replate', '', 'Masuk'],
+    register: ['Buat akun Replate', '', 'Buat akun'],
+    forgot: ['Lupa kata sandi?', 'Masukkan email akunmu. Tautan untuk mengatur ulang kata sandi akan dikirim ke email tersebut.', 'Kirim tautan reset'],
+    reset: ['Atur ulang kata sandi', 'Buat kata sandi baru untuk akunmu.', 'Simpan kata sandi'],
   }[mode]
   const showHints = !pending && !error && !Object.values(errors).some(Boolean)
   const field = (name: string) => ({ name, required: true, disabled: pending, error: errors[name] })
@@ -139,12 +149,12 @@ export default function AuthScreen({ mode, token = '' }: { mode: Mode; token?: s
           if (errors[name]) setErrors({ ...errors, [name]: '' })
           if (error) setError('')
         }}>
-        <header><h1>{title}</h1><p>{intro}</p></header>
+        <header><h1>{title.split(/(Replate)/).map((part, index) => part === 'Replate' ? <span key={index}>{part}</span> : part)}</h1>{intro && <p>{intro}</p>}</header>
         {(isLogin || isRegister) && <RoleChoice<Role> name="role" value={role} onChange={setRole}
-          disabled={pending} label={isLogin ? 'Masuk Sebagai' : 'Peran akun (wajib)'}
+          disabled={pending} label={isLogin ? 'Masuk sebagai' : 'Peran akun (wajib)'}
           options={[
-            { value: 'Customer', label: 'Customer', description: 'Beli makanan surplus' },
-            { value: 'RestaurantOwner', label: 'Pemilik Resto', description: 'Kelola surplus menu' },
+            { value: 'Customer', label: 'Customer' },
+            { value: 'RestaurantOwner', label: 'Pemilik Resto' },
           ]} />}
         {errors.role && <p className="rp-field__error auth-role-error" id="role-error" role="alert"><Icon name="alert-circle" size={16} />{errors.role}</p>}
         {feedback && <StateBlock variant="error" title={feedback} />}
@@ -169,7 +179,7 @@ export default function AuthScreen({ mode, token = '' }: { mode: Mode; token?: s
         </div>}
         {message && <StateBlock variant="success" title={message} />}
         {!message && <button className="rp-btn rp-btn--primary rp-btn--block" disabled={pending || invalidLink} type="submit">
-          {pending && (isLogin || isRegister) && <Icon name="loading" size={16} />}{pending ? 'Memproses...' : action}
+          {pending && (isLogin || isRegister) && <Icon name="loading" size={16} />}{pending ? 'Memproses…' : action}
         </button>}
         <p className="auth-footer">
           {isLogin ? <>Belum punya akun? <Link href="/register/">Daftar</Link></>

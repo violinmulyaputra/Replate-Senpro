@@ -1,0 +1,4 @@
+/* Kartu bagian bersama: putih, radius 16, tanpa border/bayangan. Kelas halaman hanya menambah tata letak. */
+.rp-panel { display: grid; gap: 14px; min-width: 0; padding: 20px; border-radius: 16px; background: var(--rp-surface); }
+.rp-panel > h2:first-child { margin: 0; color: var(--rp-ink); font: 800 21px/1.25 var(--font-manrope), var(--rp-font); letter-spacing: -0.01em; }
+@media (max-width: 760px) { .rp-panel { padding: 16px; } }

@@ -1,64 +1,266 @@
-.reservation-cart .cs-page { gap: 28px; }
-.reservation-cart .cs-grid-2 { grid-template-columns: minmax(0, 1fr) minmax(280px, 29%); }
+/* Keranjang mengikuti desain pen.dev: daftar item berpemisah tipis di kiri, ringkasan hijau muda di kanan.
+   Tanpa garis tepi kartu; pemisah hanya garis 1px di antara item. */
 .reservation-cart :is(h2, h3, p, dl, dd) { margin: 0; }
-.reservation-cart h2 { font-size: 20px; }
-.reservation-cart h3 { font-size: 18px; }
-.reservation-cart :is(p, small) { line-height: 1.55; }
-.reservation-cart :is(.cart-main, .cart-summary, .cart-success) { display: grid; gap: 24px; }
-.reservation-cart .cs-card { display: grid; gap: 16px; }
-.cart-main > .cs-card > p, .cart-menu p, .cart-row small, .cart-summary :is(dt, p, small), .cart-note small, .cart-success .cs-card:not(.cs-card--dark) :is(p, small) { color: var(--rp-muted); }
-.cart-toolbar, .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cart-toolbar button, .cart-remove { border: 0; background: transparent; min-height: 44px; padding: 0 8px; color: inherit; font: 700 14px var(--rp-font); }
-.cart-banner { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 14px 20px; border: 1px solid var(--rp-border); border-radius: 20px; background: var(--rp-primary-100); font-size: 14px; font-weight: 700; }
-.cart-banner svg { flex: none; }
-.cart-banner--error { border-width: 2px; background: white; }
-.cart-line { display: grid; gap: 14px; padding: 12px 0 24px; border-bottom: 1px solid var(--rp-primary-100); }
-.cart-line:last-child { border-bottom: 0; padding-bottom: 0; }
-.cart-menu { display: flex; align-items: center; gap: 16px; }
-.cart-menu h3 { overflow-wrap: anywhere; margin-bottom: 6px; }
-.cart-photo { position: relative; width: 104px; aspect-ratio: 1; flex: none; overflow: hidden; border-radius: 20px; background: var(--rp-primary-100); }
-.cart-photo img { object-fit: cover; }
-.cart-quantity { display: flex; align-items: center; gap: 12px; font-weight: 700; }
-.cart-quantity button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--rp-ink); color: white; }
-.cart-quantity button:disabled { background: var(--rp-primary-100); color: var(--rp-primary-700); }
-.cart-quantity output { min-width: 28px; text-align: center; }
-.cart-location { background: var(--rp-primary-100); color: var(--rp-primary-700); }
-.cart-location h3 { color: var(--rp-ink); }
-.cart-note { display: grid; gap: 8px; font-size: 14px; }
+.reservation-cart :is(p, small) { line-height: 1.5; }
+.reservation-cart :is(.rp-price, output, dd) { font-variant-numeric: tabular-nums; }
+
+.cart-page {
+  width: min(1152px, calc(100% - 48px));
+  padding-top: 38px;
+  gap: 30px;
+}
+.cart-head {
+  display: grid;
+  gap: 6px;
+}
+.cart-head h1 {
+  margin: 0;
+  font-size: clamp(29px, 3.2vw, 44px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.cart-head p {
+  color: var(--rp-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Pemberitahuan */
+
+/* Tombol pil hijau: "Cari makanan" dan "Konfirmasi pesanan" */
+.cart-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--rp-pill);
+  background: var(--rp-primary-700);
+  color: white;
+  font: 800 14px var(--font-manrope), var(--rp-font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.16s;
+}
+.cart-pill:hover:not(:disabled) { background: #174e39; }
+.cart-pill:disabled { opacity: 0.6; cursor: progress; }
+.cart-pill svg { transition: translate 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.cart-pill:hover:not(:disabled) svg { translate: 3px 0; }
+.cart-pill--block { width: 100%; }
+
+/* Kosong */
+/* Saat kosong, halaman setinggi layar dan pesan kosong berada di tengah halaman (bukan di tengah sisa
+   ruang di bawah judul): padding bawah menyeimbangkan tinggi judul di atasnya. */
+.reservation-cart:has(.cart-empty) { padding-bottom: 0; }
+.cart-page:has(.cart-empty) {
+  min-height: calc(100dvh - 77px);
+  grid-template-rows: auto 1fr;
+  padding-bottom: 38px;
+}
+.cart-page .cart-empty {
+  min-height: 320px;
+  padding: 0 12px 128px;
+}
+/* Berisi */
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  align-items: start;
+  gap: 48px;
+}
+.cart-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.cart-list__head {
+  display: grid;
+  gap: 7px;
+}
+.cart-list__head h2 {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.cart-list__pickup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rp-primary-700);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cart-list__pickup svg { flex: none; }
+.cart-items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cart-item {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid #d9e1da;
+}
+.cart-item__photo {
+  position: relative;
+  width: 82px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--rp-primary-100);
+}
+.cart-item__photo img { object-fit: cover; }
+.cart-item__info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.cart-item__info h3 {
+  font-size: 18px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.cart-item__info p {
+  color: var(--rp-primary-700);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cart-item__info p span {
+  color: var(--rp-muted);
+  font-weight: 600;
+}
+.cart-item__remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rp-ink);
+  cursor: pointer;
+}
+.cart-item__remove { color: var(--rp-muted); }
+.cart-item__remove:hover:not(:disabled) { background: #fbece6; color: #a1402a; }
+:is(.cart-item__remove, .cart-pill):focus-visible {
+  outline: 3px solid var(--rp-accent);
+  outline-offset: 2px;
+}
+
+.cart-note {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #d9e1da;
+  font-size: 14px;
+}
 .cart-note label { font-weight: 700; }
-.cart-note textarea { min-height: 128px; resize: vertical; padding: 16px; border: 1px solid var(--rp-border); border-radius: 16px; background: white; color: inherit; font: inherit; }
+.cart-note label span,
+.cart-note small { color: var(--rp-muted); font-weight: 600; }
 .cart-note small { text-align: right; }
-.cart-summary dl { display: grid; gap: 16px; }
-.cart-summary .cart-row .rp-price strong { font-size: 18px; }
-.cart-summary .cart-free { color: var(--rp-primary-700); font-weight: 700; }
-.cart-total dt { margin-bottom: 8px; color: var(--rp-ink); font-weight: 700; }
-.cart-total .rp-price strong, .cart-success .rp-price strong { font-size: 30px; }
-.reservation-cart .cart-summary { gap: 20px; }
-.cart-summary h2 { font-size: 22px; }
-.cart-success { width: min(100%, 760px); }
+
+.cart-summary {
+  position: sticky;
+  top: 100px;
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--rp-primary-100);
+}
+.cart-summary h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.cart-summary dl {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+.cart-summary dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.cart-summary dt { font-weight: 600; }
+.cart-summary dd { font-weight: 700; }
+.cart-summary .cart-summary__total {
+  padding-top: 16px;
+  border-top: 1px solid #d9e1da;
+}
+.cart-summary__total dt { font-size: 16px; font-weight: 800; }
+.cart-summary__total dd {
+  color: var(--rp-primary-700);
+  font-size: 24px;
+  font-weight: 800;
+}
+.cart-summary > p {
+  color: var(--rp-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Status memuat / gagal */
+.reservation-cart .rp-state { padding: 28px; }
+
+.reservation-cart .rp-state--error { text-align: center; }
+.reservation-cart .rp-state--error strong { flex-direction: column; font-size: 20px; }
+.reservation-cart .rp-state--error .rp-state__action > * { width: 100%; }
+.reservation-cart .rp-state--error p { color: var(--rp-muted); margin: 12px 0; }
+
+/* Pesanan berhasil (tampil setelah konfirmasi) */
+.cart-success { display: grid; gap: 24px; width: min(100%, 760px); }
+.cart-success .cs-card { display: grid; gap: 16px; }
 .cart-success .cs-lead { color: var(--rp-primary-700); font-size: 20px; font-weight: 700; }
 .cart-success .cs-card--dark h2 { font-size: 16px; }
 .cart-success .cs-card--dark p { color: white; }
+.cart-success .cs-card:not(.cs-card--dark) :is(p, small) { color: var(--rp-muted); }
+.cart-success .rp-price strong { font-size: 30px; }
 .cart-code { font-family: monospace; font-size: clamp(20px, 4vw, 32px); letter-spacing: .06em; overflow-wrap: anywhere; }
 .cart-pickup-time { display: flex; gap: 8px; align-items: center; }
-.reservation-cart .rp-state { padding: 28px; }
-.reservation-cart .rp-skeleton i {
-  min-height: 56px;
-  border: 0;
-  background: linear-gradient(var(--rp-primary-100) 0 0) left center / 56px 56px no-repeat,
-    linear-gradient(var(--rp-primary-100) 0 0) 68px 12px / calc(100% - 68px) 10px no-repeat,
-    linear-gradient(var(--rp-primary-100) 0 0) 68px 32px / min(120px, 32%) 8px no-repeat;
+
+@media (max-width: 900px) {
+  .cart-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .cart-summary { position: static; }
 }
-.reservation-cart .rp-state--error { text-align: center; border: 2px solid var(--rp-border); }
-.reservation-cart .rp-state--error strong { flex-direction: column; }
-.reservation-cart .rp-state--error .rp-state__action > * { width: 100%; }
-.reservation-cart :is(.rp-price, output) { font-variant-numeric: tabular-nums; }
-.reservation-cart :is(.rp-state--empty, .rp-state--error) strong { font-size: 20px; }
-.reservation-cart :is(.rp-state--empty, .rp-state--error) strong svg { width: 56px; height: 56px; padding: 16px; border-radius: 20px; background: var(--rp-primary-100); color: var(--rp-primary-700); }
-.reservation-cart .rp-state--error strong svg { width: 24px; height: 24px; padding: 0; background: transparent; color: inherit; border-radius: 0; }
-.reservation-cart :is(.rp-state--empty, .rp-state--error) p { color: var(--rp-muted); margin: 12px 0; }
 @media (max-width: 760px) {
-  .reservation-cart .cs-grid-2 { grid-template-columns: minmax(0, 1fr); }
-  .reservation-cart .cs-page { width: calc(100% - 48px); padding-top: 24px; }
-  .cart-photo { width: 88px; }
+  .cart-page { width: calc(100% - 40px); padding-top: 20px; gap: 22px; }
+  .cart-head p { font-size: 13px; }
+  .reservation-cart:has(.cart-empty) { padding-bottom: 120px; }
+  .cart-page:has(.cart-empty) { min-height: calc(100dvh - 65px - 120px); padding-bottom: 0; }
+  .cart-page .cart-empty { min-height: 0; padding-bottom: 0; }
+  .cart-list__head h2 { font-size: 19px; }
+  /* Mobile: stepper pindah ke bawah nama, tombol hapus tetap di kanan */
+  .cart-item {
+    grid-template-columns: 64px minmax(0, 1fr) 44px;
+    grid-template-areas: 'photo info remove' 'photo stepper remove';
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 14px 0;
+  }
+  .cart-item__photo { grid-area: photo; width: 64px; align-self: start; }
+  .cart-item__info { grid-area: info; }
+  .cart-item__info h3 { font-size: 15px; }
+  .cart-item .rp-stepper { grid-area: stepper; justify-self: start; }
+  .cart-item .rp-stepper button { width: 40px; height: 40px; }
+  .cart-item__remove { grid-area: remove; }
+  .cart-summary { padding: 20px; }
+  .cart-summary h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-pill, .cart-pill svg { transition: none; }
 }

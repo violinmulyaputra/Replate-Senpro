@@ -1,32 +1,173 @@
+/* Kartu listing marketplace, sama dengan kartu penawaran di landing: putih tanpa garis tepi, radius 16, aksen hijau.
+   Hover hanya menampilkan bayangan netral tipis, tanpa mengangkat kartu atau zoom foto. */
 .rp-listing-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
+  border-radius: 16px;
   background: var(--rp-surface);
   color: var(--rp-ink);
-  border-radius: var(--rp-panel-radius);
+  transition: box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.rp-listing-card__photo { position: relative; height: 200px; background: var(--rp-primary-100); }
-.rp-listing-card__photo img { object-fit: cover; }
-.rp-listing-card__body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px; }
-.rp-listing-card__body h3 { margin: 4px 0 0; font-size: 18px; overflow-wrap: anywhere; }
-.rp-listing-card__body p { margin: 0; color: var(--rp-muted); font-size: 13px; }
-.rp-listing-card__category { display: flex; align-items: center; min-height: 40px; }
-.rp-listing-card .rp-price strong { font-size: 22px; }
-.rp-listing-card .rp-price b { padding: 4px 12px; }
-.rp-listing-card .rp-price del { font-size: 14px; }
-.rp-listing-card__body :is(.rp-listing-card__stock, .rp-listing-card__pickup) { display: flex; align-items: center; gap: 8px; }
-.rp-listing-card__body .rp-listing-card__stock { color: var(--rp-primary-700); font-weight: 700; }
-.rp-listing-card__body svg { flex: none; }
-.rp-listing-card__actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
-.rp-listing-card__actions a { display: inline-flex; align-items: center; min-height: 44px; color: var(--rp-ink); font-size: 13px; font-weight: 700; text-decoration: none; }
-.rp-listing-card__actions a:hover { text-decoration: underline; }
-.rp-listing-card__actions button { padding-inline: 18px; font-size: 13px; }
+.rp-listing-card:hover {
+  box-shadow: 0 8px 24px rgba(32, 37, 34, 0.06);
+}
+.rp-listing-card__photo {
+  position: relative;
+  overflow: hidden;
+  height: 232px;
+  background: var(--rp-primary-100);
+}
+.rp-listing-card__photo img {
+  object-fit: cover;
+}
+/* Listing tanpa foto dan tanpa foto kategori yang cocok: bidang kosong dengan ikon, bukan foto makanan lain. */
+.rp-listing-card__photo--empty {
+  display: grid;
+  place-items: center;
+  color: var(--rp-primary-700);
+}
+.rp-listing-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 24px 24px;
+}
+.rp-listing-card__favorite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rp-listing-card__body .rp-listing-card__category {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--rp-primary-700);
+  font-size: 13px;
+  font-weight: 500;
+}
+.rp-listing-card__body h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.rp-listing-card__body p {
+  margin: 0;
+  color: var(--rp-muted);
+  font-size: 14px;
+}
+.rp-listing-card__distance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--rp-primary-700);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rp-listing-card .rp-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.rp-listing-card .rp-price strong {
+  color: var(--rp-primary-700);
+  font-size: 22px;
+  font-weight: 600;
+}
+/* Harga coret sejajar dengan harga surplus (ui.css memaksanya ke baris baru), badge diskon di akhir. */
+.rp-listing-card .rp-price del {
+  order: 1;
+  width: auto;
+  color: var(--rp-muted);
+  font-size: 13px;
+}
+.rp-listing-card .rp-price b {
+  order: 2;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.rp-listing-card__body .rp-listing-card__stock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rp-primary-700);
+  font-weight: 500;
+}
+/* Tag jam pickup: detail khas Replate yang dipakai di setiap kartu dan di judul "Segera berakhir". */
+.rp-listing-card__body .rp-listing-card__pickup {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--rp-background);
+  color: var(--rp-ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rp-listing-card__body svg {
+  flex: none;
+}
+.rp-listing-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.rp-listing-card__actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--rp-primary-700);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.rp-listing-card__actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rp-listing-card__actions button {
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.rp-listing-card__actions button:active:not(:disabled) {
+  scale: 0.98;
+}
+.rp-listing-card__actions .rp-stepper button { min-height: 0; padding: 0; }
+.rp-listing-card .favorite-button {
+  border-radius: 10px;
+  background: var(--rp-background);
+}
 
 @media (max-width: 760px) {
-  .rp-listing-card__photo { height: 180px; }
-  .rp-listing-card__body { padding: 18px; }
+  .rp-listing-card__photo {
+    height: 192px;
+  }
+  .rp-listing-card__body {
+    padding: 16px 20px 20px;
+  }
 }
-
-.rp-listing-card__favorite { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .rp-listing-card {
+    transition: none;
+  }
+}

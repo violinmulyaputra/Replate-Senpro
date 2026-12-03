@@ -1,0 +1,338 @@
+/* Bagian landing yang memakai data asli atau ditambahkan di luar desain pen.dev:
+   penawaran live (memuat/kosong/gagal), poin restoran, dan FAQ. */
+
+/* Tautan "Lihat semua" di judul penawaran */
+.offers-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--rp-primary-700);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.offers-all svg {
+  transition: translate 0.2s var(--lp-ease);
+}
+.offers-all:hover svg {
+  translate: 3px 0;
+}
+
+/* Kartu live muncul halus setelah data tiba */
+.offer-card--live {
+  animation: offer-in 0.6s var(--lp-ease) both;
+}
+.offer-card--live:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.offer-card--live:nth-child(3) {
+  animation-delay: 0.16s;
+}
+@keyframes offer-in {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+
+/* Skeleton saat memuat */
+.offer-card--skeleton .offer-photo,
+.offer-card--skeleton .offer-body span {
+  background: linear-gradient(90deg, #eef1ec 0%, #f6f7f3 50%, #eef1ec 100%);
+  background-size: 200% 100%;
+  animation: offer-shimmer 1.4s linear infinite;
+}
+.offer-card--skeleton .offer-body span {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+}
+.offer-card--skeleton .offer-body span:nth-child(1) {
+  width: 40%;
+}
+.offer-card--skeleton .offer-body span:nth-child(2) {
+  width: 75%;
+  height: 22px;
+}
+.offer-card--skeleton .offer-body span:nth-child(3) {
+  width: 55%;
+}
+@keyframes offer-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Tampilan alternatif: belum ada listing aktif atau data gagal dimuat */
+.offers-empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  overflow: hidden;
+  min-height: 320px;
+  padding: 40px 48px;
+  border-radius: 16px;
+  background: var(--rp-surface);
+}
+.offers-empty-copy {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+/* Ikon di samping judul + keterangan; tingginya mengikuti tinggi blok teks itu. */
+.offers-empty-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+}
+.offers-empty-head > div {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+}
+.offers-empty-icon {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 48px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+}
+.offers-empty-icon svg {
+  width: 46%;
+  height: 46%;
+}
+.offers-empty h3 {
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.offers-empty p {
+  max-width: 32em;
+  color: var(--rp-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.offers-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 8px;
+}
+.offers-empty-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rp-primary-700);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.offers-empty-art {
+  position: relative;
+  justify-self: center;
+  width: min(360px, 100%);
+  aspect-ratio: 1.3;
+}
+.offers-empty-art img {
+  position: absolute;
+  width: 46%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 6px solid var(--rp-surface);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.offers-empty-art img:nth-child(1) {
+  top: 0;
+  left: 0;
+}
+.offers-empty-art img:nth-child(2) {
+  top: 10%;
+  right: 0;
+}
+.offers-empty-art img:nth-child(3) {
+  bottom: 0;
+  left: 27%;
+}
+
+/* Poin di banner restoran */
+.partner-points {
+  display: grid;
+  gap: 10px;
+}
+.partner-points li {
+  position: relative;
+  padding-left: 26px;
+  color: var(--rp-primary-100);
+  font-size: 15px;
+}
+.partner-points li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rp-accent);
+}
+
+/* FAQ */
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+  gap: 64px;
+  padding-top: 24px;
+  padding-bottom: 72px;
+}
+.faq-list {
+  display: grid;
+  gap: 12px;
+}
+.faq-item {
+  border-radius: 16px;
+  background: var(--rp-surface);
+}
+.faq-item h3 {
+  margin: 0;
+  font-size: inherit;
+}
+.faq-item button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 18px 24px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--rp-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.faq-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--rp-primary-100);
+  color: var(--rp-primary-700);
+  transition:
+    rotate 0.35s var(--lp-ease),
+    background-color 0.2s;
+}
+.faq-item.is-open .faq-toggle {
+  rotate: 45deg;
+  background: var(--rp-primary-700);
+  color: white;
+}
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.4s var(--lp-ease),
+    opacity 0.3s ease;
+}
+.faq-item.is-open .faq-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.faq-panel > div {
+  overflow: hidden;
+}
+.faq-panel p {
+  padding: 0 24px 20px;
+  color: var(--rp-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 1100px) {
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .offers-empty {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 24px;
+  }
+  .offers-empty-art {
+    width: min(260px, 80%);
+  }
+  /* Di layar sempit judul jadi beberapa baris; ikon tidak lagi mengikuti tinggi teks supaya tidak membesar. */
+  .offers-empty-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .offers-empty-icon {
+    width: 48px;
+    height: 48px;
+    min-height: 0;
+  }
+}
+@media (max-width: 600px) {
+  .offers-empty {
+    gap: 24px;
+    padding: 24px 20px;
+  }
+  .offers-empty h3 {
+    font-size: 22px;
+  }
+  .offers-empty-copy {
+    justify-items: stretch;
+  }
+  .offers-empty-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .offers-empty-actions .lp-btn {
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .offers-empty-link {
+    min-height: 44px;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-card--live,
+  .offer-card--skeleton .offer-photo,
+  .offer-card--skeleton .offer-body span {
+    animation: none;
+  }
+  .offers-all svg,
+  .faq-toggle,
+  .faq-panel {
+    transition: none;
+  }
+}
+
+/* Smooth scroll hanya untuk halaman landing (tautan anchor di navbar/footer). */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+}

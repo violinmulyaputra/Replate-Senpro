@@ -31,6 +31,22 @@ export type MarketplaceListing = {
   pickupInstructions?: string | null
 }
 
+/** Profil publik restoran untuk customer: tanpa telepon, email, atau pengaturan internal. */
+export type MarketplaceRestaurant = {
+  restaurantId: number
+  name: string
+  description: string | null
+  address: string
+  latitude: number | null
+  longitude: number | null
+  logoUrl: string | null
+  coverUrl: string | null
+  tags: string[]
+  pickupDirections: string | null
+  isOpen: boolean
+  listings: MarketplaceListing[]
+}
+
 export type CustomerOrder = {
   orderId: number
   restaurantId?: number
@@ -64,6 +80,7 @@ export type OwnerOrder = CustomerOrder & {
 export type MarketplaceStore = {
   listListings(filter: { search?: string; category?: string; limit?: number }, now: Date): Promise<MarketplaceListing[]>
   getListing(listingId: number, now: Date): Promise<MarketplaceListing | null>
+  getRestaurant(restaurantId: number, now: Date): Promise<MarketplaceRestaurant | null>
   createOrder(customerId: number, items: Array<{ surplusListingId: number; quantity: number }>, now: Date, restaurantNote?: string): Promise<CustomerOrder | null>
   listOrders(customerId: number, limit?: number): Promise<CustomerOrder[]>
   getOrder(customerId: number, orderId: number): Promise<CustomerOrder | null>
@@ -102,6 +119,16 @@ export function addMarketplaceRoutes(app: express.Express, store: MarketplaceSto
       if (!listingId) return response.status(400).json({ title: 'Invalid listing ID.' })
       const listing = await store.getListing(listingId, new Date())
       return listing ? response.json(listing) : response.status(404).json({ title: 'Listing not found.' })
+    } catch (error) {
+      next(error)
+    }
+  })
+  app.get('/api/marketplace/restaurants/:restaurantId', async (request, response, next) => {
+    try {
+      const restaurantId = id(request.params.restaurantId as string)
+      if (!restaurantId) return response.status(400).json({ title: 'Invalid restaurant ID.' })
+      const restaurant = await store.getRestaurant(restaurantId, new Date())
+      return restaurant ? response.json(restaurant) : response.status(404).json({ title: 'Restaurant not found.' })
     } catch (error) {
       next(error)
     }
