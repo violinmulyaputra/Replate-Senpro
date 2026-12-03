@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.next
+**/out
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+backend/src/generated
+backend/uploads
+backend/menu-uploads
+ai-service/output
+.git

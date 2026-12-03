@@ -1,0 +1,19 @@
+FROM node:24-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN npm install -g pnpm@10.33.2
+WORKDIR /app
+
+# Dependencies
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY backend/package.json backend/prisma.config.ts backend/
+COPY backend/prisma backend/prisma
+COPY frontend/package.json frontend/
+RUN pnpm install --frozen-lockfile --filter ./backend
+
+# Build
+COPY backend backend
+RUN pnpm --dir backend prisma:generate && pnpm --filter ./backend build
+
+# Run
+WORKDIR /app/backend
+CMD ["sh", "-c", "pnpm prisma:migrate && exec node dist/server.js"]

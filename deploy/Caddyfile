@@ -1,0 +1,22 @@
+{$SITE_ADDRESS} {
+	encode gzip
+
+	# Backend
+	@api path /api/* /uploads/* /menu-uploads/*
+	handle @api {
+		reverse_proxy backend:5000
+	}
+
+	# Frontend
+	handle {
+		root * /srv
+		file_server
+	}
+
+	# Errors
+	handle_errors {
+		root * /srv
+		rewrite * /404.html
+		file_server
+	}
+}
