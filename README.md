@@ -33,15 +33,15 @@ Harga, pickup code, jumlah, dan data dashboard menggunakan tabular numbers.
 
 ```text
 Replate-Senpro/
-├── frontend/   # Next.js static frontend → Azure Static Web Apps
-├── backend/    # Express REST API + Prisma → Azure App Service
+├── frontend/   # Next.js static frontend, disajikan oleh Caddy
+├── backend/    # Express REST API + Prisma
 ├── diagram/    # ERD, use case, dan wireframe
 └── docs/       # Dokumentasi proyek
 ```
 
-Database menggunakan SQL Server secara lokal dan Azure SQL saat deployment. Frontend hanya berkomunikasi dengan database melalui REST API.
+Database menggunakan SQL Server secara lokal dan pada deployment VM. Frontend mengakses data melalui REST API.
 
-Foto menu diunggah melalui backend dan disimpan sebagai berkas di direktori `MENU_UPLOAD_DIR` (default `menu-uploads` relatif terhadap direktori kerja backend). Azure SQL hanya menyimpan URL dan urutan foto pada tabel `MenuPhotos`, bukan isi berkas gambar. Untuk deployment Azure, penyimpanan berkas lokal ini perlu diganti dengan penyimpanan persisten.
+Foto menu diunggah melalui backend dan disimpan di `MENU_UPLOAD_DIR` (default `menu-uploads`). Pada deployment VM, volume `uploads` menyimpan berkas tersebut. SQL Server menyimpan URL dan urutan foto pada tabel `MenuPhotos`.
 
 ## Menjalankan aplikasi
 
@@ -56,7 +56,7 @@ pnpm dev
 
 Untuk mencatat tautan reset password saat pengembangan tanpa SMTP, atur `DEV_RESET_LINK_LOG=true` di `backend/.env`. Jangan aktifkan di production.
 
-Saat backend berjalan di belakang reverse proxy (misalnya Azure App Service), atur `TRUST_PROXY=1` agar rate limit membaca IP klien yang sebenarnya.
+Compose deployment mengatur `TRUST_PROXY=1` karena backend berjalan di belakang Caddy.
 
 Frontend berjalan di `http://localhost:3000` dan backend di `http://localhost:5000`. Isi `DATABASE_URL` dan ganti `JWT_SECRET` di `backend/.env` sebelum menjalankan backend.
 
@@ -132,13 +132,16 @@ pnpm --dir backend prisma:migrate
 sqlserver://host:1433;database=Replate;user=user;password=password;encrypt=true
 ```
 
-## Rencana deployment Azure
+## Deployment Azure VM
 
-- Static output Next.js: Azure Static Web Apps.
-- Express API: Azure App Service dengan Node.js 24.
-- Database: Azure SQL Database.
-- `NEXT_PUBLIC_API_URL` diarahkan ke URL App Service.
-- `FRONTEND_URL` pada backend diarahkan ke origin Static Web Apps untuk CORS.
+Replate berjalan pada satu Azure VM dengan [Docker Compose](deploy/compose.yml).
+Caddy menyajikan frontend statis dan meneruskan `/api/*` ke Express. Backend
+mengakses SQL Server dengan volume `db-data`. `PUBLIC_URL` menjadi origin web
+untuk konfigurasi frontend dan backend.
+
+Service AI berjalan sebagai batch sekali jalan dengan jadwal cron harian pukul
+02.00 WIB. Perintah manual dan hasil pengujian issue #71 tersedia di
+[dokumentasi deployment AI](ai-service/README.md#deployment-ai-di-azure-vm).
 
 ## Diagram
 

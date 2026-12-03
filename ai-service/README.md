@@ -25,13 +25,13 @@ ai-service/
     synthetic.py      generator data SINTETIS berlabel, deterministik (seed)
     config.py         RecommendationConfig (semua aturan buffer dapat dikonfigurasi)
     cli.py            python -m replate_ai {synthesize,profile,evaluate,recommend,run-api,run-batch}
-  tests/              pytest (38 tes)
+  tests/              suite pytest
   fixtures/synthetic/training-data.synthetic.json   fixture SINTETIS (seed 42)
 ```
 
 ## Setup
 
-Python 3.11 (sama dengan runtime Python Azure Functions yang didukung).
+Python 3.11, sama dengan runtime image AI pada deployment VM.
 
 ```sh
 cd ai-service
@@ -565,7 +565,7 @@ Verifikasi lokal pada build produksi di Edge (390 px) menampilkan rekomendasi
 tanggal kosong, perpindahan restoran, serta error dan coba lagi. API
 mengembalikan `401` tanpa JWT dan `404` untuk owner lain.
 
-### Batch harian dan Azure Functions
+### Batch harian
 
 `GET /api/ai/restaurants` memakai `x-api-key` dan mengembalikan
 `{"restaurants":[{"restaurantId":1}]}` untuk restoran yang memiliki minimal
@@ -575,6 +575,12 @@ Histori diproses satu restoran per giliran, memakai pipeline yang sama dengan
 112 hari histori **sampai kemarin WIB** agar data hari berjalan tidak dihitung.
 Seluruh restoran dalam satu batch memakai rentang dan `generatedAt` yang
 sama, dihitung sekali saat batch mulai di zona Asia/Jakarta.
+
+Backend membaca histori produksi dan data surplus dari SQL Server melalui
+`GET /api/ai/training-data`. AI menghitung rekomendasi porsi per menu dan
+mengirim hasil ke `POST /api/ai/recommendations`. Backend menyimpannya ke
+`ProductionRecommendation` dengan pasangan menu dan tanggal target yang unik.
+Dashboard owner membaca hasil melalui endpoint owner yang dijelaskan di atas.
 
 Set `AI_API_BASE_URL` dan `AI_TRAINING_API_KEY` seperti pada `run-api`,
 lalu jalankan dari `ai-service/`:
@@ -595,26 +601,7 @@ batch lain, query SQL mempertahankan satu baris per menu/tanggal dan hanya
 menerima perubahan dengan timestamp lebih baru. Rekomendasi yang sudah ada
 tetap tersedia jika run berikutnya melewati menu karena histori kurang.
 
-`function_app.py` mendaftarkan timer Python v2. Konfigurasikan App Settings:
-
-| Setting | Nilai atau fungsi |
-|---|---|
-| `AI_BATCH_SCHEDULE_UTC` | NCRONTAB UTC. Gunakan `0 0 19 * * *` untuk pukul 02.00 WIB setiap hari. |
-| `AI_BATCH_HISTORY_DAYS` | Opsional, 1–112 hari inklusif. Default 112. |
-| `AI_API_BASE_URL`, `AI_TRAINING_API_KEY` | Origin backend dan key internal dari environment. |
-| `AzureWebJobsStorage` | Storage host untuk koordinasi dan pemantauan timer. |
-| `FUNCTIONS_WORKER_RUNTIME` | `python`. |
-
-Timer memakai pemantauan dan lock bawaan host serta tidak berjalan saat
-startup. Pemanggilan timer yang terlambat memakai tanggal WIB saat batch
-mulai, sehingga tidak mengisi ulang tanggal yang terlewat. Untuk mencoba
-timer melalui host lokal, siapkan Azure Functions Core Tools dan Azurite,
-isi App Settings pada `local.settings.json` yang diabaikan Git (gunakan
-`AzureWebJobsStorage=UseDevelopmentStorage=true` untuk Azurite), lalu
-jalankan `func start` dari `ai-service/`. Gunakan database uji terisolasi
-karena timer memproses seluruh restoran yang memenuhi syarat.
-
-Untuk verifikasi end-to-end sintetis tanpa menunggu timer, jalankan backend
+Untuk verifikasi end-to-end sintetis, jalankan backend
 lokal di port 5053 seperti di atas, lalu dari `backend/`:
 
 ```powershell
@@ -629,6 +616,82 @@ Verifikasi lokal untuk target 2 Desember 2026 menyimpan 25 porsi untuk
 **Dapur Demo 1** dan melewati satu menu di **Dapur Demo 2**. Edge menampilkan
 keduanya pada tanggal target otomatis. Dua proses serentak mempertahankan
 satu baris dengan timestamp terbaru.
+
+### Deployment AI di Azure VM
+
+Service `ai` di [Docker Compose](../deploy/compose.yml) berjalan sekali per
+batch. Container berbagi jaringan dengan backend sehingga dapat memakai
+`AI_API_BASE_URL=http://localhost:5000`. Compose memasok `AI_TRAINING_API_KEY`
+yang sama ke kedua service dari `deploy/.env`. Batch deployment memakai
+default 112 hari histori. Jika diperlukan, teruskan `AI_BATCH_HISTORY_DAYS`
+secara eksplisit ke container dengan nilai 1–112.
+
+Setelah backend siap, jalankan dari direktori `deploy/` pada VM. Ganti
+`ID_RESTORAN` dengan ID numerik restoran uji, tanpa opsi `--synthetic`.
+
+```sh
+sudo docker compose run --rm -T --build ai python -m replate_ai run-batch --restaurant-id ID_RESTORAN
+```
+
+Untuk menjalankan semua restoran yang memenuhi syarat, gunakan
+`sudo docker compose run --rm -T ai` setelah image AI dibangun. Image perlu
+dibangun ulang saat kode atau dependency AI berubah.
+
+Tim menyepakati cron VM untuk [issue #71](https://github.com/violinmulyaputra/Replate-Senpro/issues/71).
+Timer Azure Functions masih tersedia di [function_app.py](function_app.py).
+Deployment VM menjalankan CLI langsung dan tidak memakai Functions host.
+
+Cron aktif pada VM dengan zona waktu `Etc/UTC`. Entri harian berikut
+terpasang pada crontab `azureuser`.
+
+```cron
+0 19 * * * /home/azureuser/replate-ai/run-batch.sh >> /home/azureuser/replate-ai/cron.log 2>&1
+```
+
+Runner aktual berpindah ke `$HOME/Replate-Senpro/deploy`, mengambil lock
+`$HOME/replate-ai/batch.lock`, lalu menjalankan
+`sudo -n docker compose --profile ai run --rm -T ai </dev/null`. Runner
+mencatat `START` dan `END exit=<kode>` dengan timestamp UTC serta meneruskan
+exit code batch. Saat lock sedang dipakai, runner mencatat `SKIP` dan
+mengembalikan kode 75 tanpa baris `END`.
+
+- `19.00 UTC` sama dengan `02.00 WIB` hari berikutnya.
+  Run 3 Desember pukul 02.00 WIB menargetkan
+  4 Desember dengan histori sampai 2 Desember. Batch memakai tanggal WIB saat
+  mulai dan tidak mengejar jadwal yang terlewat ketika VM mati.
+- Hindari menjalankan batch manual bersamaan dengan cron atau deploy ulang
+  backend. Pastikan akun cron bisa membaca environment dan
+  menulis log. Periksa exit code serta ringkasan `target_date`, `history_to`,
+  `recommendations`, `skipped`, dan `failed`. Exit 0 bisa menghasilkan nol
+  rekomendasi. Rotasi log agar ukurannya terkendali.
+- Dashboard menampilkan status belum tersedia ketika tidak ada hasil untuk
+  menu dan tanggal yang dipilih. Histori yang kurang muncul sebagai `skipped`
+  di batch. Penyimpanan hanya mencatat rekomendasi yang berhasil dibuat, sehingga
+  dashboard belum bisa membedakan histori kurang dari batch yang belum berjalan.
+
+#### Status pengujian issue #71
+
+| Pemeriksaan | Status |
+|---|---|
+| Audit kompatibilitas AI dengan Compose dan suite unit AI | Terverifikasi. Konfigurasi image, koneksi, dan autentikasi sesuai. **90 tes lulus** dengan `python -B -m pytest -p no:cacheprovider` pada virtual environment lokal. |
+| Batch manual dan database Azure | Dua run manual selesai dengan exit code `0`. Dua restoran diproses, menghasilkan dua rekomendasi dan tiga menu dilewati. Pemeriksaan database tidak menemukan duplikasi pasangan `menuId` dan `targetDate`. Nilai `generatedAt` diperbarui setelah batch ulang. |
+| Dashboard Azure | Tanggal default besok WIB, pemilihan tanggal manual, dan kondisi kosong berhasil diuji. Tanggal target, alasan rekomendasi, versi model, dan waktu pembuatan tampil. |
+| Cron Azure | Jadwal sementara berhasil pada 3 Desember 2026 pukul 09.43 UTC (16.43 WIB) dengan `END exit=0`. Entri sementara sudah dihapus. Jadwal harian 02.00 WIB tetap terpasang dan eksekusi pertamanya masih menunggu. |
+| Workflow deployment | Commit [`1a1a6851`](https://github.com/violinmulyaputra/Replate-Senpro/commit/1a1a685101e7e8286cd69eae4097d3d7084a48e2) menambahkan build image AI saat deploy. Job deploy dan health check lulus pada [run #125](https://github.com/violinmulyaputra/Replate-Senpro/actions/runs/47080371588). |
+
+Histori pengujian merupakan data uji yang dimasukkan melalui aplikasi Azure,
+termasuk histori **Dapur Demo AI** pada periode **28 November–2 Desember 2026**.
+Hasil ini menguji alur aplikasi. Akurasi pada data penjualan nyata belum diukur.
+
+- **Burger Bangor · Bangor Sultan** menampilkan rekomendasi 28 porsi dengan
+  prediksi permintaan 25 porsi.
+- **Dapur Demo AI · Nasi Goreng** menampilkan rekomendasi 29 porsi dengan
+  prediksi permintaan 26 porsi.
+- **Ayam Geprek** belum menampilkan rekomendasi. Satu tanggal belum tercatat,
+  sehingga tersedia empat hari histori. Ini konsisten dengan batas minimum
+  model untuk jalur histori terbaru, yaitu lima observasi valid. Penyebab
+  internal pipeline belum diperiksa langsung.
+- **Mie Ayam** belum memiliki histori produksi dan belum menampilkan rekomendasi.
 
 ## Asumsi dan batasan
 
