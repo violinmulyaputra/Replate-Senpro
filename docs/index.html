@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Replate · Marketplace Makanan Surplus | Kelompok 19</title>
+  <meta name="description" content="Replate adalah marketplace makanan surplus untuk restoran dan usaha kuliner yang dilengkapi rekomendasi jumlah produksi. Proyek Senior Project TI Kelompok 19, DTETI FT UGM.">
+  <meta name="theme-color" content="#1f6b4f">
+  <link rel="icon" href="assets/replate-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#konten">Lewati ke konten</a>
+
+<!-- Navigasi -->
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/replate-logo.png" alt="">Replate</a>
+    <nav aria-label="Navigasi utama">
+      <ul>
+        <li><a href="#masalah">Masalah</a></li>
+        <li><a href="#fitur">Fitur</a></li>
+        <li><a href="#tampilan">Tampilan</a></li>
+        <li><a href="#arsitektur">Arsitektur</a></li>
+        <li><a href="#ai">AI</a></li>
+        <li><a href="#menjalankan">Menjalankan</a></li>
+        <li><a href="#tim">Tim</a></li>
+        <li><a href="#dokumentasi">Dokumentasi</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="konten">
+
+<!-- Hero -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Senior Project TI · Kelompok 19</span>
+      <h1>Selamatkan makanan surplus, <span>produksi lebih tepat.</span></h1>
+      <p class="lead">Replate adalah web application marketplace yang membantu restoran dan usaha kuliner menjual makanan surplus yang masih layak konsumsi dengan harga lebih terjangkau. Data produksi dan penjualan restoran diolah menjadi rekomendasi jumlah produksi untuk hari berikutnya.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://replate-kelompok19.centralus.cloudapp.azure.com" target="_blank" rel="noopener">Buka Aplikasi</a>
+        <a class="btn btn-ghost" href="https://github.com/violinmulyaputra/Replate-Senpro" target="_blank" rel="noopener">Repository GitHub</a>
+        <a class="btn btn-ghost" href="#dokumentasi">Dokumentasi</a>
+      </div>
+      <p class="note">Aplikasi berjalan di Azure Virtual Machine yang hanya aktif pada masa penilaian. Di luar periode tersebut, tautan aplikasi mungkin tidak dapat diakses.</p>
+    </div>
+    <div class="hero-art"><img src="assets/replate-logo.png" alt="Logo Replate"></div>
+  </div>
+</section>
+
+<!-- Masalah dan solusi -->
+<section id="masalah" class="alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>Latar belakang dan permasalahan</h2>
+      <p>Food loss and waste merupakan permasalahan lingkungan dan ekonomi yang signifikan di Indonesia. Pada usaha seperti restoran, kafe, dan bakery, ketidaksesuaian antara jumlah produksi dan permintaan menghasilkan makanan surplus yang tidak terjual dan berpotensi menjadi limbah.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>23 hingga 48 juta ton</b><span>Timbulan food loss and waste per tahun di Indonesia pada 2000 hingga 2019 (Bappenas)</span></div>
+      <div class="stat"><b>Rp213 hingga 551 triliun</b><span>Perkiraan kerugian ekonomi per tahun, setara 4 hingga 5% PDB (Bappenas)</span></div>
+      <div class="stat"><b>28%</b><span>Porsi food waste global 2022 yang berasal dari sektor layanan makanan (UNEP Food Waste Index Report 2024)</span></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Rumusan masalah</h3>
+        <ul>
+          <li>Bagaimana membantu usaha kuliner menyalurkan makanan surplus yang masih layak konsumsi kepada konsumen?</li>
+          <li>Bagaimana memastikan makanan surplus tetap memenuhi batas kelayakan konsumsi?</li>
+          <li>Bagaimana memanfaatkan data historis produksi dan penjualan untuk merekomendasikan jumlah produksi sehingga surplus berkurang?</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Solusi Replate</h3>
+        <p>Replate mempertemukan usaha kuliner dengan konsumen. Restoran membuat listing makanan surplus dengan harga khusus, jumlah stok, dan jendela waktu pengambilan. Konsumen mencari, memesan, lalu mengambil makanan langsung di lokasi dengan kode pickup.</p>
+        <p>Selain menyalurkan surplus, Replate mencatat produksi harian restoran dan memberikan rekomendasi jumlah produksi agar kelebihan produksi dapat dicegah sejak awal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tujuan dan fitur -->
+<section id="fitur">
+  <div class="wrap">
+    <div class="head">
+      <h2>Tujuan dan fitur utama</h2>
+      <p>Bagi restoran, Replate membantu memulihkan pendapatan dari makanan surplus dan memberi gambaran produksi yang lebih tepat. Bagi konsumen, Replate memberi akses ke makanan berkualitas dengan harga terjangkau secara transparan. Bagi lingkungan, Replate mengurangi food waste melalui penyaluran kembali dan pencegahan.</p>
+      <p>Fitur di bawah ini sudah tersedia di kode aplikasi.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card feature">
+        <h3>Customer <span class="tag">Tersedia</span></h3>
+        <ul>
+          <li>Registrasi, login berbasis peran, serta lupa dan reset password.</li>
+          <li>Marketplace listing surplus dengan pencarian serta filter kategori dan lokasi.</li>
+          <li>Detail listing berisi harga, jumlah tersedia, dan jendela waktu pickup.</li>
+          <li>Keranjang dan checkout reservasi. Stok berkurang otomatis dan listing yang habis tidak dapat dipesan lagi.</li>
+          <li>Status dan riwayat pesanan.</li>
+          <li>Kode pickup unik untuk ditunjukkan saat mengambil makanan.</li>
+        </ul>
+      </div>
+      <div class="card feature">
+        <h3>Restaurant Owner <span class="tag">Tersedia</span></h3>
+        <ul>
+          <li>Pengelolaan profil restoran.</li>
+          <li>Pengelolaan menu beserta foto menu.</li>
+          <li>Pencatatan produksi harian (diproduksi, terjual, surplus) dan histori produksi dengan filter menu serta tanggal.</li>
+          <li>Listing surplus dari catatan produksi dengan status Draft, Active, dan Closed.</li>
+          <li>Pengelolaan pesanan dan verifikasi kode pickup. Setiap kode hanya dapat dipakai sekali.</li>
+          <li>Dashboard ringkas (listing aktif, pesanan menunggu pickup, surplus tercatat) dan Rekomendasi Produksi AI.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card plan-card" style="margin-top:20px">
+      <h3>Masih dalam rancangan <span class="tag plan">Belum tersedia</span></h3>
+      <p class="muted">Fitur berikut tercantum pada rancangan awal tetapi belum diimplementasikan di aplikasi: AI Food Safety Risk Classifier, dashboard keuangan (revenue recovery), serta notifikasi status secara real-time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Tangkapan layar -->
+<section id="tampilan" class="alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>Tampilan aplikasi</h2>
+      <p>Tangkapan layar diambil pada 9 Oktober 2026 dari production build lokal yang terhubung ke Express API dan SQL Server 2022 di Docker menggunakan data demo. Tangkapan layar ini bukan dari lingkungan Azure.</p>
+    </div>
+    <div class="gallery">
+      <figure class="shot"><a href="evidence/local-integration/00-customer-checkout.png"><img src="evidence/local-integration/00-customer-checkout.png" alt="Halaman checkout customer berhasil" loading="lazy"></a><figcaption><b>Checkout customer</b>Reservasi makanan surplus melalui keranjang.</figcaption></figure>
+      <figure class="shot"><a href="evidence/local-integration/02-customer-pickup-code.png"><img src="evidence/local-integration/02-customer-pickup-code.png" alt="Detail pesanan dengan kode pickup" loading="lazy"></a><figcaption><b>Kode pickup</b>Status pesanan, estimasi pickup, dan kode unik.</figcaption></figure>
+      <figure class="shot"><a href="evidence/local-integration/01-customer-history.png"><img src="evidence/local-integration/01-customer-history.png" alt="Riwayat pesanan customer" loading="lazy"></a><figcaption><b>Riwayat pesanan</b>Daftar pesanan yang tersimpan di database.</figcaption></figure>
+      <figure class="shot"><a href="evidence/local-integration/04-owner-completed.png"><img src="evidence/local-integration/04-owner-completed.png" alt="Owner memverifikasi pickup dan pesanan selesai" loading="lazy"></a><figcaption><b>Verifikasi pickup</b>Owner memverifikasi kode dan pesanan menjadi Selesai.</figcaption></figure>
+      <figure class="shot"><a href="evidence/local-integration/05-production-history.png"><img src="evidence/local-integration/05-production-history.png" alt="Histori produksi restoran" loading="lazy"></a><figcaption><b>Histori produksi</b>Catatan produksi, penjualan, dan surplus per menu.</figcaption></figure>
+      <figure class="shot tall"><a href="evidence/local-integration/07-customer-mobile.png"><img src="evidence/local-integration/07-customer-mobile.png" alt="Detail pesanan pada layar ponsel" loading="lazy"></a><figcaption><b>Tampilan mobile</b>Detail pesanan selesai pada lebar 390 px.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Arsitektur -->
+<section id="arsitektur">
+  <div class="wrap">
+    <div class="head">
+      <h2>Arsitektur sistem</h2>
+      <p>Seluruh layanan berjalan di satu Azure Virtual Machine menggunakan Docker Compose. Caddy menyajikan frontend statis dan meneruskan permintaan API ke backend. Database hanya diakses oleh backend.</p>
+    </div>
+    <div class="arch">
+      <div class="lane">
+        <div class="lane-title">Pengguna</div>
+        <div class="row">
+          <div class="box"><b>Browser</b><small>Customer dan Restaurant Owner mengakses aplikasi melalui HTTPS.</small></div>
+        </div>
+      </div>
+      <div class="down">HTTPS</div>
+      <div class="lane vm">
+        <div class="lane-title">Azure Virtual Machine · Docker Compose</div>
+        <div class="row">
+          <div class="box"><b>Caddy</b><small>Menyajikan static export Next.js, mengelola HTTPS, dan meneruskan <code>/api</code> serta berkas unggahan ke backend.</small></div>
+          <div class="arrow">reverse proxy</div>
+          <div class="box"><b>Express API</b><small>REST API dengan autentikasi JWT berbasis peran. Akses data melalui Prisma. Foto menu disimpan di Docker volume.</small></div>
+          <div class="arrow">Prisma</div>
+          <div class="box"><b>SQL Server 2022 Express</b><small>Database utama dengan data tersimpan di Docker volume.</small></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="box ai"><b>AI batch (Python)</b><small>Dijalankan cron setiap pukul 02.00 WIB. Mengambil data produksi melalui endpoint internal backend, menghitung rekomendasi, lalu mengirim hasilnya kembali ke backend dengan kunci layanan.</small></div>
+        </div>
+      </div>
+      <div class="down">deploy otomatis</div>
+      <div class="lane">
+        <div class="lane-title">CI/CD · GitHub Actions</div>
+        <div class="row">
+          <div class="box"><b>Build</b><small>Setiap push dan pull request menjalankan validasi Prisma, lint, test, dan build.</small></div>
+          <div class="arrow">push ke main</div>
+          <div class="box"><b>Deploy</b><small>Masuk ke VM melalui SSH, menarik kode terbaru, menjalankan <code>docker compose up -d --build</code>, dan membangun image AI.</small></div>
+          <div class="arrow">verifikasi</div>
+          <div class="box"><b>Health check</b><small>Memanggil <code>/api/health</code> hingga layanan merespons.</small></div>
+        </div>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:16px">Acuan: folder <a href="https://github.com/violinmulyaputra/Replate-Senpro/tree/main/deploy">deploy</a> dan <a href="https://github.com/violinmulyaputra/Replate-Senpro/blob/main/.github/workflows/main.yml">workflow GitHub Actions</a>. <a href="https://github.com/violinmulyaputra/Replate-Senpro/tree/main/diagram/cloud-architecture">Diagram arsitektur cloud</a> di repository adalah rancangan awal berbasis Static Web Apps, App Service, Azure SQL, dan Azure Functions, bukan kondisi deployment saat ini.</p>
+
+    <h3 style="margin-top:40px">Teknologi</h3>
+    <div class="grid g3">
+      <div class="card"><h3>Frontend</h3><p class="muted small">Next.js 16 (static export), React 19, TypeScript, Plus Jakarta Sans.</p></div>
+      <div class="card"><h3>Backend</h3><p class="muted small">Node.js 24, Express 5, Prisma 7, JSON Web Token, bcryptjs, Nodemailer.</p></div>
+      <div class="card"><h3>Database</h3><p class="muted small">Microsoft SQL Server 2022 Express.</p></div>
+      <div class="card"><h3>AI service</h3><p class="muted small">Python 3.11, pandas, NumPy, scikit-learn.</p></div>
+      <div class="card"><h3>Infrastruktur</h3><p class="muted small">Azure Virtual Machine, Docker Compose, Caddy, GitHub Actions.</p></div>
+      <div class="card"><h3>Pengujian</h3><p class="muted small">Vitest untuk backend, Node.js test runner untuk frontend, dan pytest untuk AI service.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI -->
+<section id="ai" class="alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>AI Production Recommendation</h2>
+      <p>Fitur ini menyarankan jumlah produksi per menu untuk hari berikutnya berdasarkan histori penjualan restoran. Rekomendasi bersifat saran bagi owner dan ditampilkan pada dashboard restoran.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Cara kerja saat ini</h3>
+        <ul>
+          <li>Model produksi adalah <b>Median</b> penjualan terbaru. Median dihitung dari hari sejenis dalam delapan minggu terakhir (minimal tiga observasi).</li>
+          <li>Jika histori hari sejenis kurang, sistem memakai median 14 hari terakhir (minimal lima observasi).</li>
+          <li>Jika kedua syarat tidak terpenuhi, menu ditandai <code>INSUFFICIENT_DATA</code> tanpa rekomendasi.</li>
+          <li>Prediksi positif ditambah buffer 10% (minimal satu porsi), ditambah 10 poin persentase jika pernah terjadi sold-out, dibulatkan ke atas, lalu dibatasi maksimal dua kali produksi tertinggi.</li>
+          <li>Ridge Regression hanya dievaluasi secara offline sebagai kandidat model berikutnya.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Ringkasan evaluasi</h3>
+        <p class="small">Evaluasi walk-forward membandingkan Moving Average, Median, dan Ridge pada dua dataset publik berlisensi CC BY 4.0. Nilai MAE pada tabel adalah hasil irisan ketiga model.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dataset</th><th class="r">Moving Avg.</th><th class="r">Median</th><th class="r">Ridge</th></tr></thead>
+            <tbody>
+              <tr><td>Restoran Stuttgart<br><span class="muted small">392 label, satuan porsi</span></td><td class="r">5,543</td><td class="r"><b>5,298</b></td><td class="r">5,329</td></tr>
+              <tr><td>POS UMKM Indonesia<br><span class="muted small">647 label, satuan item POS</span></td><td class="r">0,640</td><td class="r"><b>0,631</b></td><td class="r">0,670</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:14px">Pada simulasi kebijakan produksi Stuttgart, Median dengan buffer menurunkan surplus simulasi sebesar 21,48% dibandingkan Moving Average dengan buffer. Sebagai konsekuensinya, shortage naik 9,44% dan pemenuhan permintaan turun 1,00 poin persentase. Suite pengujian Python mencatat 90 tes lulus.</p>
+      </div>
+    </div>
+    <p class="callout" style="margin-top:20px">Hasil di atas berasal dari benchmark dataset publik sebagai proksi permintaan. Hasil tersebut belum menggambarkan akurasi pada data penjualan restoran pengguna Replate. Validasi dampak terhadap surplus aktual memerlukan histori produksi, penjualan, surplus, dan stockout dari operasional restoran. <a href="https://github.com/violinmulyaputra/Replate-Senpro/blob/main/docs/ai-production-recommendation-evaluation.md">Baca laporan evaluasi lengkap</a>.</p>
+  </div>
+</section>
+
+<!-- Menjalankan -->
+<section id="menjalankan">
+  <div class="wrap">
+    <div class="head">
+      <h2>Cara menjalankan</h2>
+      <p>Panduan lengkap tersedia di <a href="https://github.com/violinmulyaputra/Replate-Senpro#readme">README repository</a>.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Pengembangan lokal</h3>
+        <p class="small muted">Membutuhkan Node.js 24, pnpm 10, dan SQL Server.</p>
+        <pre><code>pnpm install
+cp frontend/.env.example frontend/.env.local
+cp backend/.env.example backend/.env
+pnpm --dir backend prisma:migrate
+pnpm dev</code></pre>
+        <p class="small muted">Isi <code>DATABASE_URL</code> dan <code>JWT_SECRET</code> pada <code>backend/.env</code>. Frontend berjalan di <code>localhost:3000</code> dan backend di <code>localhost:5000</code>. Gunakan <code>pnpm lint</code>, <code>pnpm test</code>, dan <code>pnpm build</code> untuk pemeriksaan.</p>
+      </div>
+      <div class="card">
+        <h3>Deployment dengan Docker Compose</h3>
+        <ol class="steps small">
+          <li>Buat berkas <code>deploy/.env</code> berisi <code>DB_PASSWORD</code>, <code>JWT_SECRET</code>, <code>AI_TRAINING_API_KEY</code>, <code>PUBLIC_URL</code>, dan <code>SITE_ADDRESS</code>. Berkas ini tidak disimpan di Git.</li>
+          <li>Jalankan layanan dari folder <code>deploy</code>.</li>
+        </ol>
+        <pre><code>cd deploy
+docker compose up -d --build
+docker compose --profile ai build ai</code></pre>
+        <p class="small muted">Layanan AI memakai profile <code>ai</code> sehingga tidak berjalan terus. Batch rekomendasi dijalankan oleh cron di VM setiap pukul 02.00 WIB.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tim -->
+<section id="tim" class="alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>Tim pengembang</h2>
+      <p>Kelompok 19 · Senior Project TI, Departemen Teknik Elektro dan Teknologi Informasi, Fakultas Teknik, Universitas Gadjah Mada.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card member">
+        <div class="avatar" aria-hidden="true">VP</div>
+        <div>
+          <h3>Violin Mulya Putra</h3>
+          <div class="nim num">24/534192/TK/59201</div>
+          <div class="roles"><span class="tag">Project Manager</span><span class="tag">Cloud Engineer</span></div>
+        </div>
+      </div>
+      <div class="card member">
+        <div class="avatar" aria-hidden="true">DA</div>
+        <div>
+          <h3>Diaz Amantajati Susilo</h3>
+          <div class="nim num">24/545483/TK/60678</div>
+          <div class="roles"><span class="tag">Software Engineer</span><span class="tag">UI/UX Engineer</span></div>
+        </div>
+      </div>
+      <div class="card member">
+        <div class="avatar" aria-hidden="true">PT</div>
+        <div>
+          <h3>Putri Tajudin</h3>
+          <div class="nim num">24/535824/TK/59469</div>
+          <div class="roles"><span class="tag">AI Engineer</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dokumentasi -->
+<section id="dokumentasi">
+  <div class="wrap">
+    <div class="head">
+      <h2>Dokumentasi</h2>
+      <p>Dokumen teknis dan deliverable proyek.</p>
+    </div>
+    <div class="grid g3 links">
+      <a class="card" href="modul.html"><b>Jawaban Modul 1 dan 2</b><span>Latar belakang, analisis kompetitor, SDLC, kebutuhan fungsional, ERD, wireframe, dan Gantt chart.</span></a>
+      <a class="card" href="https://github.com/violinmulyaputra/Replate-Senpro#readme"><b>README repository</b><span>Panduan instalasi, identitas visual, dan daftar endpoint REST API.</span></a>
+      <a class="card" href="https://github.com/violinmulyaputra/Replate-Senpro/blob/main/docs/ai-production-recommendation-evaluation.md"><b>Laporan evaluasi AI</b><span>Dataset, metodologi walk-forward, hasil benchmark, dan keterbatasan.</span></a>
+      <a class="card" href="https://github.com/violinmulyaputra/Replate-Senpro/blob/main/ai-service/README.md"><b>AI service</b><span>Pipeline rekomendasi, kontrak data, dan cara menjalankan benchmark.</span></a>
+      <a class="card" href="https://github.com/violinmulyaputra/Replate-Senpro/tree/main/AI"><b>Rancangan AI</b><span>Scope fitur, skema dataset, dan arsitektur integrasi AI service.</span></a>
+      <a class="card" href="https://github.com/violinmulyaputra/Replate-Senpro/blob/main/docs/local-database.md"><b>Database lokal</b><span>Menjalankan SQL Server di Docker untuk pengembangan dan demo.</span></a>
+      <a class="card" href="https://github.com/violinmulyaputra/Replate-Senpro/tree/main/docs/evidence/local-integration"><b>Bukti integrasi lokal</b><span>Hasil uji API dan browser, tangkapan layar, serta video alur order sampai pickup.</span></a>
+      <a class="card" href="https://github.com/violinmulyaputra/Replate-Senpro/tree/main/deploy"><b>Konfigurasi deployment</b><span>Docker Compose, Dockerfile, dan konfigurasi Caddy.</span></a>
+      <a class="card" href="https://github.com/violinmulyaputra/Replate-Senpro/tree/main/diagram"><b>Diagram</b><span>Use case, ERD, wireframe, dan rancangan awal arsitektur cloud.</span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="wrap">
+    <span>Replate · Kelompok 19 · Senior Project TI DTETI FT UGM</span>
+    <a href="https://github.com/violinmulyaputra/Replate-Senpro">github.com/violinmulyaputra/Replate-Senpro</a>
+  </div>
+</footer>
+</body>
+</html>

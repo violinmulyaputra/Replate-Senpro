@@ -22,6 +22,8 @@ Replate merupakan web application marketplace yang membantu restoran dan usaha k
 
 Replate menggunakan Next.js untuk frontend statis, Express.js untuk REST API, Prisma untuk akses data, dan Azure SQL sebagai database. Frontend direncanakan berjalan di Azure Static Web Apps, sedangkan backend berjalan di Azure App Service.
 
+> Catatan: bagian ini adalah rancangan awal. Arsitektur yang berjalan saat ini menggunakan satu Azure VM dengan Docker Compose.
+
 ### Jenis Produk
 Web application marketplace
 
