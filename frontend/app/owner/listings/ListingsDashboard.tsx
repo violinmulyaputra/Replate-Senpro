@@ -1,5 +1,6 @@
 'use client'
 import { pickupWindowLabel } from '../../../lib/format'
+import { isListingLive, listingDisplayStatus } from '../../../lib/listing-status'
 
 import { orderCurrency as rupiah } from '../../../lib/order-api'
 
@@ -75,10 +76,10 @@ export default function ListingsDashboard() {
   }, [router, restaurantStatus, load])
 
   const visible = useMemo(() => listings.filter((listing) =>
-    (status === 'Semua' || listing.status === status) &&
+    (status === 'Semua' || (status === 'Active' ? isListingLive(listing) : listing.status === status)) &&
     `${listing.menuName} ${listing.status}`.toLowerCase().includes(query.toLowerCase()),
   ), [listings, query, status])
-  const active = listings.filter((listing) => listing.status === 'Active')
+  const active = listings.filter((listing) => isListingLive(listing))
   const ready = restaurantStatus === 'ready' && !loading && !loadError && Boolean(restaurant)
 
   async function closeListing(listingId: number) {
@@ -126,7 +127,7 @@ export default function ListingsDashboard() {
               <div><strong>{pickup.date}</strong><small>{pickup.time}</small></div>
               <div className="listing-table-price"><strong>{currency(item.rescuePrice)}</strong>{menu && <small><del>{currency(menu.normalPrice)}</del></small>}</div>
               <div>{item.availableQuantity} dari {item.initialQuantity} porsi</div>
-              <div><ListingStatusBadge status={item.status} /></div>
+              <div><ListingStatusBadge status={listingDisplayStatus(item)} /></div>
               <div className="listing-table-actions"><Link className="rp-btn rp-btn--secondary" href={`/owner/listings/new/?edit=${item.surplusListingId}`}>Ubah</Link><button disabled={item.status === 'Closed'} onClick={() => setConfirm(item)}>{item.status === 'Closed' ? 'Ditutup' : 'Tutup listing'}</button></div>
             </li>
           })}</ul></div>}

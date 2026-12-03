@@ -16,7 +16,10 @@ export default function StatusBadge({ status, expired, short }: { status: string
   return <Badge tone={tone} icon={icon}>{label}</Badge>
 }
 
-const listingStatuses: Record<string, [string, BadgeTone]> = { Active: ['Aktif', 'success'], Draft: ['Draft', 'neutral'], Closed: ['Ditutup', 'neutral'] }
+const listingStatuses: Record<string, [string, BadgeTone]> = {
+  Active: ['Aktif', 'success'], Draft: ['Draft', 'neutral'], Closed: ['Ditutup', 'neutral'],
+  SoldOut: ['Habis', 'pending'], Ended: ['Berakhir', 'neutral'],
+}
 
 /** Status listing surplus atau menu (aktif/nonaktif). */
 export function ListingStatusBadge({ status }: { status: string }) {
