@@ -17,6 +17,16 @@ it('batches checkout reads and aborts when conditional allocation loses a race',
   expect(create).not.toHaveBeenCalled()
 })
 
+it('keeps listings orderable during the pickup window until pickupEnd', async () => {
+  const db = createDatabase('sqlserver://localhost:1433;database=test;user=sa;password=test;trustServerCertificate=true')
+  const now = new Date('2026-01-02T12:00:00Z')
+  const findMany = vi.spyOn(db.prisma.surplusListing, 'findMany').mockResolvedValue([] as never)
+  await db.marketplace.listListings({}, now)
+  const where = findMany.mock.calls[0]![0]!.where!
+  expect(where).toMatchObject({ pickupEnd: { gt: now } })
+  expect(where).not.toHaveProperty('pickupStart')
+})
+
 it('does not complete an order if another request already verified pickup', async () => {
   const db = createDatabase('sqlserver://localhost:1433;database=test;user=sa;password=test;trustServerCertificate=true')
   const updatePickup = vi.fn().mockResolvedValue({ count: 0 })

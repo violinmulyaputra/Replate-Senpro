@@ -368,7 +368,7 @@ export function createDatabase(databaseUrl: string) {
       ]
       const rows = await prisma.surplusListing.findMany({
         where: {
-          status: 'Active', availableQuantity: { gt: 0 }, pickupStart: { gt: now }, pickupEnd: { gt: now },
+          status: 'Active', availableQuantity: { gt: 0 }, pickupEnd: { gt: now },
           productionRecord: { menu },
         },
         include: marketplaceListingInclude,
@@ -381,7 +381,7 @@ export function createDatabase(databaseUrl: string) {
       const row = await prisma.surplusListing.findFirst({
         where: {
           surplusListingId: listingId, status: 'Active', availableQuantity: { gt: 0 },
-          pickupStart: { gt: now }, pickupEnd: { gt: now },
+          pickupEnd: { gt: now },
           productionRecord: { menu: { isActive: true, restaurant: { isOpen: true } } },
         },
         include: marketplaceListingInclude,
@@ -399,7 +399,7 @@ export function createDatabase(databaseUrl: string) {
       if (!restaurant) return null
       const rows = restaurant.isOpen ? await prisma.surplusListing.findMany({
         where: {
-          status: 'Active', availableQuantity: { gt: 0 }, pickupStart: { gt: now }, pickupEnd: { gt: now },
+          status: 'Active', availableQuantity: { gt: 0 }, pickupEnd: { gt: now },
           productionRecord: { menu: { isActive: true, restaurantId } },
         },
         include: marketplaceListingInclude,
@@ -423,7 +423,7 @@ export function createDatabase(databaseUrl: string) {
           const listings = await tx.surplusListing.findMany({
             where: {
               surplusListingId: { in: items.map((item) => item.surplusListingId) }, status: 'Active',
-              pickupStart: { gt: now }, pickupEnd: { gt: now },
+              pickupEnd: { gt: now },
               productionRecord: { menu: { isActive: true, restaurant: { isOpen: true } } },
             },
             include: marketplaceListingInclude,
@@ -448,7 +448,7 @@ export function createDatabase(databaseUrl: string) {
             const allocated = await tx.surplusListing.updateMany({
               where: {
                 surplusListingId: item.surplusListingId, status: 'Active', availableQuantity: { gte: item.quantity },
-                pickupStart: { gt: now }, pickupEnd: { gt: now },
+                pickupEnd: { gt: now },
                 productionRecord: { menu: { isActive: true, restaurant: { isOpen: true } } },
               },
               data: { availableQuantity: { decrement: item.quantity } },
