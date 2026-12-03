@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.title != site.title %}{{ page.title }} · {% endif %}Replate · Kelompok 19</title>
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <meta name="theme-color" content="#164c39">
+  <link rel="icon" type="image/png" href="{{ '/assets/favicon.png' | relative_url }}">
+  <link rel="apple-touch-icon" href="{{ '/assets/apple-touch-icon.png' | relative_url }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Manrope:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+<a class="skip" href="#konten">Lewati ke konten</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/assets/replate-wordmark.png' | relative_url }}" alt="Replate" width="486" height="132"></a>
+    <nav aria-label="Navigasi utama">
+      <ul>
+        <li><a href="{{ '/#masalah' | relative_url }}">Masalah</a></li>
+        <li><a href="{{ '/#fitur' | relative_url }}">Fitur</a></li>
+        <li><a href="{{ '/#tampilan' | relative_url }}">Tampilan</a></li>
+        <li><a href="{{ '/#arsitektur' | relative_url }}">Arsitektur</a></li>
+        <li><a href="{{ '/#ai' | relative_url }}">Evaluasi AI</a></li>
+        <li><a href="{{ '/#tim' | relative_url }}">Tim</a></li>
+        <li><a href="{{ '/#dokumentasi' | relative_url }}">Dokumentasi</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-soft" href="https://github.com/violinmulyaputra/Replate-Senpro" target="_blank" rel="noopener">GitHub<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="btn btn-primary" href="https://replate-kelompok19.centralus.cloudapp.azure.com/" target="_blank" rel="noopener">Buka aplikasi<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    </div>
+  </div>
+</header>
+<main id="konten" class="doc-page">
+  <div class="wrap">
+    <a class="back-link" href="{{ '/#dokumentasi' | relative_url }}">Kembali ke dokumentasi</a>
+    <article class="prose">
+{{ content }}
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">Replate · Kelompok 19 · Senior Project TI DTETI FT UGM</div>
+</footer>
+</body>
+</html>
