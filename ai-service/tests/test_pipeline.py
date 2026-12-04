@@ -33,6 +33,50 @@ def document(*records: dict) -> dict:
     }
 
 
+def test_ridge_and_median_fallback_share_run_without_sharing_labels(monkeypatch):
+    from replate_ai import sklearn_model
+
+    target = "2026-11-30"
+    history = [record(index, day.date().isoformat(), sold=index)
+               for index, day in enumerate(pd.date_range("2026-10-01", periods=60), 1)]
+    sparse = [record(100 + index, day, menu_id=2)
+              for index, day in enumerate(("2026-11-09", "2026-11-16", "2026-11-23"))]
+    data = load_training_data(document(*history, *sparse))
+    config = RecommendationConfig(predictor="ridge")
+    ridge = generate_recommendations(data, target, config=config)
+    median = generate_recommendations(data, target)
+    assert ridge.modelVersion.startswith("mixed-experiment-v")
+    assert ridge.recommendations[0]["modelVersion"].startswith("ridge-experiment-v")
+    assert "regresi Ridge" in ridge.recommendations[0]["insight"]
+    assert ridge.recommendations[0]["predictedDemand"] != median.recommendations[0]["predictedDemand"]
+    assert ridge.recommendations[1]["modelVersion"] == median.modelVersion
+    assert "median" in ridge.recommendations[1]["insight"]
+
+    with_future = load_training_data(document(*history, *sparse, record(150, target, sold=999)))
+    future_run = generate_recommendations(with_future, target, config=config)
+    assert future_run.recommendations[0]["predictedDemand"] == ridge.recommendations[0]["predictedDemand"]
+
+    def failed_fit(*_args):
+        raise RuntimeError("fixture")
+
+    monkeypatch.setattr(sklearn_model, "predict_demand_sklearn", failed_fit)
+    fallback = generate_recommendations(data, target, config=config)
+    assert fallback.modelVersion == median.modelVersion
+    assert [row["predictedDemand"] for row in fallback.recommendations] == [
+        row["predictedDemand"] for row in median.recommendations
+    ]
+
+
+def test_ridge_zero_is_valid_and_needs_no_production_buffer():
+    history = [record(index, day.date().isoformat(), sold=0)
+               for index, day in enumerate(pd.date_range("2026-10-01", periods=28), 1)]
+    run = generate_recommendations(load_training_data(document(*history)), "2026-10-29",
+                                   config=RecommendationConfig(predictor="ridge"))
+    row = run.recommendations[0]
+    assert row["modelVersion"].startswith("ridge-experiment-v")
+    assert row["predictedDemand"] == row["recommendedQuantity"] == 0
+
+
 @pytest.mark.parametrize("key", ["menus", "productionRecords"])
 def test_contract(key: str) -> None:
     source = document(record(1, "2026-11-01"))

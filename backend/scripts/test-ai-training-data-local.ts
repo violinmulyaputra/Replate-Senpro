@@ -20,6 +20,8 @@ const health = await fetch(`${base}/api/health`)
 assert.equal(health.status, 200)
 const { prisma } = createDatabase(databaseUrl)
 const verifyBatch = process.argv.includes('--verify-batch')
+const verifyRidge = process.argv.includes('--verify-ridge')
+const ridgeArgs = verifyRidge ? ['--config', 'fixtures/synthetic/ridge-experiment.config.json'] : []
 const todayWib = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', dateStyle: 'short' }).format()
 const relativeDate = (days: number) => new Date(Date.parse(todayWib) + days * 86_400_000).toISOString().slice(0, 10)
 const from = verifyBatch ? relativeDate(-56) : '2026-09-01'
@@ -129,7 +131,8 @@ try {
     const execute = promisify(execFile)
     async function batch(includeExcluded = false) {
       const ids = [restaurant.restaurantId, other.restaurantId, ...(includeExcluded ? [excluded!.restaurantId] : [])]
-      const args = ['-m', 'replate_ai', 'run-batch', '--synthetic', ...ids.flatMap(id => ['--restaurant-id', String(id)])]
+      const args = ['-m', 'replate_ai', 'run-batch', '--synthetic', ...ridgeArgs,
+        ...ids.flatMap(id => ['--restaurant-id', String(id)])]
       const options = { cwd: aiDirectory, env: { ...process.env, PYTHONPATH: resolve(aiDirectory, 'src'),
         AI_API_BASE_URL: base, AI_BATCH_HISTORY_DAYS: '112' }, encoding: 'utf8' as const }
       const output = await execute(process.env.AI_TEST_PYTHON ?? 'python', args, options).catch(error => {
@@ -154,6 +157,7 @@ try {
     })
     assert.equal(rows.length, 1)
     const row = rows[0]!
+    if (verifyRidge) assert.match(row.modelVersion, /^ridge-experiment-v/)
     const latest = [...latestBatches, partial].map(result => new Date(result.generated_at).toISOString()).sort().at(-1)
     assert.equal(row.generatedAt.toISOString(), latest)
     assert.equal(await prisma.productionRecommendation.count({ where: { menuId: otherPayload.menus[0].menuId } }), 0)
@@ -169,21 +173,22 @@ try {
     assert.equal(dashboard.menus[0].recommendation.recommendedQuantity, row.recommendedQuantity)
     const evidence = { synthetic: true, restaurantId: restaurant.restaurantId, otherRestaurantId: other.restaurantId,
       excludedRestaurantId: excluded.restaurantId, targetDate, menuName: active.name, rowCount: rows.length,
-      recommendedQuantity: row.recommendedQuantity, generatedAt: latest, partialFailure: partial, overlappingRuns: latestBatches }
+      recommendedQuantity: row.recommendedQuantity, modelVersion: row.modelVersion,
+      generatedAt: latest, partialFailure: partial, overlappingRuns: latestBatches }
     await writeFile(resolve(directory, 'batch-api.local.synthetic.json'), JSON.stringify(evidence, null, 2) + '\n', 'utf8')
     await writeFile(resolve(directory, 'owner-batch.session.local.json'), JSON.stringify({ session, email: owner.email, password: fixturePassword }), 'utf8')
     console.log(JSON.stringify(evidence, null, 2))
   }
 
-  if (process.argv.includes('--run-pipeline') || verifyDashboard) {
+  if (process.argv.includes('--run-pipeline') || verifyDashboard || (verifyRidge && !verifyBatch)) {
     const aiDirectory = resolve('../ai-service')
     const targetDate = '2026-10-27'
     const originalAt = '2026-10-26T19:00:00.001Z'
     const newerAt = '2026-10-26T19:00:00.002Z'
-    function runPipeline(restaurantId: number, generatedAt: string) {
+    function runPipeline(restaurantId: number, generatedAt: string, configArgs = ridgeArgs) {
       const summary = execFileSync(process.env.AI_TEST_PYTHON ?? 'python', [
         '-m', 'replate_ai', 'run-api', '--restaurant-id', String(restaurantId), '--from', from, '--to', to,
-        '--target-date', targetDate, '--generated-at', generatedAt, '--synthetic',
+        '--target-date', targetDate, '--generated-at', generatedAt, '--synthetic', ...configArgs,
       ], {
         cwd: aiDirectory, encoding: 'utf8',
         env: { ...process.env, PYTHONPATH: resolve(aiDirectory, 'src'), AI_API_BASE_URL: base },
@@ -194,10 +199,20 @@ try {
     }
     const key = { menuId: active.menuId, targetDate: new Date(targetDate) }
     const read = () => prisma.productionRecommendation.findUniqueOrThrow({ where: { menuId_targetDate: key } })
+    let medianDemand: number | undefined
+    if (verifyRidge) {
+      runPipeline(restaurant.restaurantId, '2026-10-26T19:00:00.000Z', [])
+      medianDemand = (await read()).predictedDemand.toNumber()
+    }
     assert.match(runPipeline(restaurant.restaurantId, originalAt), /API menerima 1 rekomendasi, 0 menu dilewati/)
     const original = await read()
     assert.equal(original.generatedAt.toISOString(), originalAt)
     assert.ok(original.recommendedQuantity > 0)
+    if (verifyRidge) {
+      assert.match(original.modelVersion, /^ridge-experiment-v/)
+      assert.match(original.insight, /regresi Ridge/)
+      assert.notEqual(original.predictedDemand.toNumber(), medianDemand)
+    }
     runPipeline(restaurant.restaurantId, originalAt)
     assert.deepEqual(await read(), original)
     runPipeline(restaurant.restaurantId, newerAt)
@@ -214,6 +229,7 @@ try {
       synthetic: true, targetDate, restaurantId: restaurant.restaurantId, menuId: active.menuId,
       recommendationId: latest.productionRecommendationId, recommendedQuantity: latest.recommendedQuantity,
       generatedAt: latest.generatedAt.toISOString(), rowCount: 1,
+      modelVersion: latest.modelVersion, predictedDemand: latest.predictedDemand.toNumber(), medianDemand,
       identicalReplayPreservedRow: true, staleReplayPreservedLatest: true, insufficientHistoryStoredRows: 0,
     }
     await writeFile(resolve(directory, 'pipeline-api.local.synthetic.json'), JSON.stringify(evidence, null, 2) + '\n', 'utf8')
@@ -244,7 +260,7 @@ try {
       assert.equal(visible.status, 200)
       assert.deepEqual(await visible.json(), {
         targetDate, menus: [{
-          menuId: active.menuId, menuName: active.name,
+          menuId: active.menuId, menuName: active.name, category: active.category, photoUrl: null,
           recommendation: { predictedDemand: latest.predictedDemand.toNumber(), recommendedQuantity: latest.recommendedQuantity,
             insight: latest.insight, modelVersion: latest.modelVersion, generatedAt: latest.generatedAt.toISOString() },
         }],
@@ -252,7 +268,8 @@ try {
       const empty = await fetch(ownerPath(other.restaurantId, targetDate), { headers: ownerHeaders })
       assert.equal(empty.status, 200)
       assert.deepEqual(await empty.json(), {
-        targetDate, menus: [{ menuId: otherPayload.menus[0].menuId, menuName: otherPayload.menus[0].name, recommendation: null }],
+        targetDate, menus: [{ menuId: otherPayload.menus[0].menuId, menuName: otherPayload.menus[0].name,
+          category: active.category, photoUrl: null, recommendation: null }],
       })
       await writeFile(resolve(directory, 'owner-dashboard.local.synthetic.json'), JSON.stringify({
         ...evidence, menuName: active.name, otherRestaurantId: other.restaurantId,

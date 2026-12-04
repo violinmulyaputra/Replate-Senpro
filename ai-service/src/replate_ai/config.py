@@ -18,8 +18,11 @@ class RecommendationConfig:
     max_recommended_multiplier: float = 2.0
     rounding: str = "ceil"
     model_version_prefix: str = "baseline-median"
+    predictor: str = "median"
 
     def __post_init__(self) -> None:
+        if self.predictor not in ("median", "ridge"):
+            raise ValueError("predictor must be 'median' or 'ridge'")
         for name in ("same_weekday_lookback_weeks", "same_weekday_min_obs",
                      "recent_window_days", "recent_min_obs", "buffer_min_units"):
             value = getattr(self, name)
@@ -37,6 +40,8 @@ class RecommendationConfig:
         prefix = self.model_version_prefix
         if not isinstance(prefix, str) or not prefix.strip() or len(f"{prefix}-v{__version__}") > 50:
             raise ValueError("model_version_prefix must produce a model version of at most 50 characters")
+        if prefix.startswith(("ridge-experiment", "mixed-experiment")):
+            raise ValueError("model_version_prefix is reserved for experiment results")
 
     @classmethod
     def from_json(cls, path: str | Path) -> "RecommendationConfig":

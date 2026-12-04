@@ -37,7 +37,11 @@ const schema = z.strictObject({
   new Set([...run.recommendations, ...run.skipped].map(row => row.menuId)).size ===
     run.recommendations.length + run.skipped.length &&
   run.recommendations.every(row => row.targetDate === run.targetDate &&
-    row.modelVersion === run.modelVersion && Date.parse(row.generatedAt) === Date.parse(run.generatedAt)),
+    Date.parse(row.generatedAt) === Date.parse(run.generatedAt)) &&
+  (run.recommendations.every(row => row.modelVersion === run.modelVersion) ||
+    (run.config.predictor === 'ridge' && run.modelVersion.startsWith('mixed-experiment-v') &&
+      run.recommendations.some(row => row.modelVersion.startsWith('ridge-experiment-v')) &&
+      run.recommendations.some(row => !row.modelVersion.startsWith('ridge-experiment-v')))),
 )
 
 export type RecommendationRun = z.infer<typeof schema>
@@ -52,6 +56,10 @@ export function addRecommendationRoute(app: Express, store: RecommendationStore,
     const run = parsed.data
     if (run.synthetic && !allowSynthetic) {
       return response.status(400).json({ status: 400, title: 'Synthetic recommendations require ReplateLocal.' })
+    }
+    if ((run.config.predictor === 'ridge' || /^(ridge|mixed)-experiment-v/.test(run.modelVersion)) &&
+        (!allowSynthetic || !run.synthetic)) {
+      return response.status(400).json({ status: 400, title: 'Ridge experiments require synthetic data in ReplateLocal.' })
     }
     if (await store.saveRun(run) === 'invalid-menu') {
       return response.status(400).json({ status: 400, title: 'A menu does not belong to the supplied restaurant.' })

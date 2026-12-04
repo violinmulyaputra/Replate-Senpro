@@ -47,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     batch = commands.add_parser("run-batch", help="Jalankan rekomendasi batch sekarang")
     batch.add_argument("--restaurant-id", type=int, action="append", help="Batasi ke ID tertentu, dapat diulang")
     batch.add_argument("--synthetic", action="store_true", help="Tandai data fixture lokal")
+    batch.add_argument("--config", type=Path)
     evaluate = commands.add_parser("evaluate", help="Evaluasi model secara kronologis")
     evaluate.add_argument("--input", type=Path, required=True)
     evaluate.add_argument("--output", type=Path, required=True)
@@ -95,7 +96,9 @@ def main(argv: list[str] | None = None) -> int:
                   f"Sintetis: {'ya' if run.synthetic else 'tidak'}.")
         elif args.command == "run-batch":
             logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-            result = run_batch(AiApiClient.from_env(), restaurant_ids=args.restaurant_id, synthetic=args.synthetic)
+            config = RecommendationConfig.from_json(args.config) if args.config else None
+            result = run_batch(AiApiClient.from_env(), restaurant_ids=args.restaurant_id, synthetic=args.synthetic,
+                               config=config)
             print(json.dumps(asdict(result)))
             return 1 if result.failed else 0
         elif args.command == "evaluate":

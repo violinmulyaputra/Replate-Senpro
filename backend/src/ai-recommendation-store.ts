@@ -51,7 +51,7 @@ export function createRecommendationStore(prisma: PrismaClient): RecommendationS
 
             for (const row of recommendations) {
               const data = {
-                generatedAt, modelVersion: run.modelVersion, insight: row.insight,
+                generatedAt, modelVersion: row.modelVersion, insight: row.insight,
                 predictedDemand: new Prisma.Decimal(row.predictedDemand).toDecimalPlaces(2),
                 recommendedQuantity: row.recommendedQuantity,
               }

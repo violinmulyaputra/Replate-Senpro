@@ -71,6 +71,20 @@ describe('POST /api/ai/recommendations', () => {
     expect(saveRun).not.toHaveBeenCalled()
   })
 
+  it('preserves distinct Ridge and median versions only for the local experiment', async () => {
+    const local = setup(true)
+    const outside = setup()
+    const mixed = {
+      ...run, synthetic: true, modelVersion: 'mixed-experiment-v0.1.0', config: { predictor: 'ridge' },
+      recommendations: [recommendation, { ...recommendation, menuId: 2, modelVersion: 'ridge-experiment-v0.1.0' }],
+    }
+    await request(local.app).post(endpoint).set('x-api-key', key).send(mixed).expect(200, { saved: 2, skipped: 1 })
+    expect(local.saveRun).toHaveBeenCalledExactlyOnceWith(mixed)
+    await request(local.app).post(endpoint).set('x-api-key', key).send({ ...mixed, synthetic: false }).expect(400)
+    await request(outside.app).post(endpoint).set('x-api-key', key).send(mixed).expect(400)
+    expect(outside.saveRun).not.toHaveBeenCalled()
+  })
+
   it('rejects a batch with invalid menu ownership', async () => {
     const { app, saveRun } = setup()
     saveRun.mockResolvedValueOnce('invalid-menu')

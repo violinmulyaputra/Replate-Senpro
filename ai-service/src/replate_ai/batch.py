@@ -41,6 +41,8 @@ def run_restaurant(
     client: AiApiClient, restaurant_id: int, start: date, end: date, target: date,
     generated_at: datetime | None, config: RecommendationConfig | None, *, synthetic: bool,
 ) -> RecommendationRun:
+    if config and config.predictor == "ridge" and (not synthetic or not client.is_loopback):
+        raise ValueError("Eksperimen Ridge memerlukan API loopback dan --synthetic.")
     data = client.training_data(restaurant_id, start, end, synthetic=synthetic)
     run = generate_recommendations(data, target, generated_at, config)
     client.save(run)
@@ -50,7 +52,10 @@ def run_restaurant(
 def run_batch(
     client: AiApiClient, *, started_at: datetime | None = None,
     restaurant_ids: list[int] | None = None, synthetic: bool = False,
+    config: RecommendationConfig | None = None,
 ) -> BatchSummary:
+    if config and config.predictor == "ridge" and (not synthetic or not client.is_loopback):
+        raise ValueError("Eksperimen Ridge memerlukan API loopback dan --synthetic.")
     if synthetic and not restaurant_ids:
         raise ValueError("Batch sintetis memerlukan minimal satu --restaurant-id fixture.")
     if restaurant_ids is not None and any(not 1 <= id_ <= 2_147_483_647 for id_ in restaurant_ids):
@@ -75,7 +80,7 @@ def run_batch(
             logger.warning("Restoran %d tidak memenuhi syarat.", restaurant_id)
             continue
         try:
-            run = run_restaurant(client, restaurant_id, start, end, target, generated_at, None, synthetic=synthetic)
+            run = run_restaurant(client, restaurant_id, start, end, target, generated_at, config, synthetic=synthetic)
         except ApiError as error:
             failed += 1
             logger.warning("Restoran %d gagal: %s", restaurant_id, error)
