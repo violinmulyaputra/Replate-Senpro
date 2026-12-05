@@ -1,3 +1,4 @@
+import logging
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta, timezone
 from math import ceil
@@ -14,6 +15,7 @@ from .validation import validate
 
 WIB = timezone(timedelta(hours=7))
 WEEKDAYS = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -56,13 +58,16 @@ def recommended_quantity(
 def _insight(
     prediction: Prediction, demand: float, quantity: int, target: date, config: RecommendationConfig,
 ) -> str:
-    if prediction.method == "same_weekday_median":
+    if prediction.method == "sklearn_ridge":
+        source = f"regresi Ridge dengan histori penjualan {prediction.n_obs} hari"
+    elif prediction.method == "same_weekday_median":
         period = (
             f"{prediction.n_obs} hari {WEEKDAYS[target.weekday()]} "
             f"dalam {config.same_weekday_lookback_weeks} minggu terakhir"
         )
+        source = f"median penjualan {period}"
     else:
-        period = f"{prediction.n_obs} hari dalam {config.recent_window_days} hari terakhir"
+        source = f"median penjualan {prediction.n_obs} hari dalam {config.recent_window_days} hari terakhir"
     details = ""
     if demand > 0:
         ratio = config.buffer_ratio + (config.sold_out_buffer_ratio if prediction.sold_out_obs else 0)
@@ -81,9 +86,22 @@ def _insight(
             "Permintaan sebenarnya mungkin lebih tinggi."
         )
     return (
-        f"Perkiraan permintaan {demand:g} porsi berdasarkan median penjualan {period}. "
+        f"Perkiraan permintaan {round(demand, 2):g} porsi berdasarkan {source}. "
         f"Rekomendasi produksi {quantity} porsi.{details}{warning}"
     )
+
+
+def _predict(history: pd.DataFrame, target: date, config: RecommendationConfig) -> Prediction:
+    if config.predictor == "ridge":
+        try:
+            from .sklearn_model import predict_demand_sklearn
+
+            ridge = predict_demand_sklearn(history, target, config)
+            if ridge.predicted_demand is not None and 0 <= ridge.predicted_demand < 1e16:
+                return ridge
+        except Exception as error:
+            logger.warning("Ridge gagal (%s). Menggunakan median.", type(error).__name__)
+    return predict_demand(history, target, config)
 
 
 def generate_recommendations(
@@ -98,9 +116,10 @@ def generate_recommendations(
               else generated.astimezone(WIB).date() + timedelta(days=1))
     validation = validate(data, as_of=target - timedelta(days=1))
     dataset = build_dataset(validation.clean_records, data.menus, data.surplus_listings)
-    version = f"{config.model_version_prefix}-v{__version__}"
+    median_version = f"{config.model_version_prefix}-v{__version__}"
+    ridge_version = f"ridge-v{__version__}"
     run = RecommendationRun(
-        "1", data.synthetic, version, generated.astimezone(timezone.utc).isoformat(timespec="milliseconds"), target.isoformat(),
+        "1", data.synthetic, ridge_version if config.predictor == "ridge" else median_version, generated.astimezone(timezone.utc).isoformat(timespec="milliseconds"), target.isoformat(),
         [], [], validation.issues, asdict(config),
     )
     lookback = max(config.same_weekday_lookback_weeks * 7, config.recent_window_days)
@@ -108,7 +127,7 @@ def generate_recommendations(
     active = data.menus.loc[data.menus["isActive"].eq(True)].sort_values("menuId")
     for menu in active.itertuples(index=False):
         history = dataset.loc[dataset["menuId"] == menu.menuId]
-        prediction = predict_demand(history, target, config)
+        prediction = _predict(history, target, config)
         ownership = {"menuId": int(menu.menuId), "restaurantId": int(menu.restaurantId)}
         quantity = recommended_quantity(
             prediction, history.loc[history["productionDate"] >= earliest], config,
@@ -122,6 +141,10 @@ def generate_recommendations(
             "predictedDemand": round(demand, 2),
             "recommendedQuantity": quantity,
             "insight": _insight(prediction, demand, quantity, target, config),
-            "modelVersion": version, "generatedAt": run.generatedAt,
+            "modelVersion": ridge_version if prediction.method == "sklearn_ridge" else median_version,
+            "generatedAt": run.generatedAt,
         })
+    versions = {row["modelVersion"] for row in run.recommendations}
+    if versions:
+        run.modelVersion = versions.pop() if len(versions) == 1 else f"mixed-v{__version__}"
     return run

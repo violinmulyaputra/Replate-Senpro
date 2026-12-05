@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     profiling.add_argument("--output", type=Path, required=True)
     profiling.add_argument("--as-of", type=date.fromisoformat)
     profiling.add_argument("--markdown", type=Path)
-    recommend = commands.add_parser("recommend")
+    recommend = commands.add_parser("recommend", help="Prediksi dengan Ridge dan fallback median")
     recommend.add_argument("--input", type=Path, required=True)
     recommend.add_argument("--output", type=Path, required=True)
     recommend.add_argument("--target-date", type=date.fromisoformat)
@@ -42,11 +42,12 @@ def main(argv: list[str] | None = None) -> int:
     run_api.add_argument("--to", dest="history_end", type=date.fromisoformat, required=True)
     run_api.add_argument("--target-date", type=date.fromisoformat, required=True)
     run_api.add_argument("--generated-at", type=datetime.fromisoformat)
-    run_api.add_argument("--config", type=Path)
+    run_api.add_argument("--config", type=Path, help="Konfigurasi JSON, menggantikan AI_PREDICTOR")
     run_api.add_argument("--synthetic", action="store_true", help="Tandai histori buatan yang diekspor dari ReplateLocal")
-    batch = commands.add_parser("run-batch", help="Jalankan rekomendasi batch sekarang")
+    batch = commands.add_parser("run-batch", help="Jalankan batch dengan Ridge dan fallback median (AI_PREDICTOR=median untuk rollback)")
     batch.add_argument("--restaurant-id", type=int, action="append", help="Batasi ke ID tertentu, dapat diulang")
     batch.add_argument("--synthetic", action="store_true", help="Tandai data fixture lokal")
+    batch.add_argument("--config", type=Path, help="Konfigurasi JSON, menggantikan AI_PREDICTOR")
     evaluate = commands.add_parser("evaluate", help="Evaluasi model secara kronologis")
     evaluate.add_argument("--input", type=Path, required=True)
     evaluate.add_argument("--output", type=Path, required=True)
@@ -90,12 +91,15 @@ def main(argv: list[str] | None = None) -> int:
             config = RecommendationConfig.from_json(args.config) if args.config else None
             run = run_restaurant(client, args.restaurant_id, args.history_start, args.history_end,
                                  args.target_date, args.generated_at, config, synthetic=args.synthetic)
+            model = run.modelVersion if run.recommendations else "tanpa prediksi"
             print(f"API menerima {len(run.recommendations)} rekomendasi, {len(run.skipped)} menu dilewati "
                   f"karena histori tidak cukup, dan {len(run.validationIssues)} catatan validasi. "
-                  f"Sintetis: {'ya' if run.synthetic else 'tidak'}.")
+                  f"Model: {model}. Sintetis: {'ya' if run.synthetic else 'tidak'}.")
         elif args.command == "run-batch":
             logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-            result = run_batch(AiApiClient.from_env(), restaurant_ids=args.restaurant_id, synthetic=args.synthetic)
+            config = RecommendationConfig.from_json(args.config) if args.config else None
+            result = run_batch(AiApiClient.from_env(), restaurant_ids=args.restaurant_id, synthetic=args.synthetic,
+                               config=config)
             print(json.dumps(asdict(result)))
             return 1 if result.failed else 0
         elif args.command == "evaluate":

@@ -10,6 +10,16 @@ const instant = z.iso.datetime({ offset: true }).refine(value => {
     time >= Date.parse('0001-01-01') && time <= Date.parse('9999-12-31T23:59:59.999Z')
 })
 const version = z.string().min(1).max(50)
+function validRunVersions(runVersion: string, predictor: unknown, rows: { modelVersion: string }[]) {
+  const versions = new Set(rows.map(row => row.modelVersion))
+  if (!/^mixed-v\d+\.\d+\.\d+$/.test(runVersion)) {
+    return versions.size === 0 || (versions.size === 1 && versions.has(runVersion))
+  }
+  if (predictor !== 'ridge' || versions.size !== 2) return false
+  const suffix = runVersion.slice('mixed'.length)
+  return versions.has('ridge' + suffix) &&
+    [...versions].every(value => value !== runVersion && value.endsWith(suffix))
+}
 const ownership = { menuId: id, restaurantId: id }
 const schema = z.strictObject({
   schemaVersion: z.literal('1'),
@@ -37,7 +47,8 @@ const schema = z.strictObject({
   new Set([...run.recommendations, ...run.skipped].map(row => row.menuId)).size ===
     run.recommendations.length + run.skipped.length &&
   run.recommendations.every(row => row.targetDate === run.targetDate &&
-    row.modelVersion === run.modelVersion && Date.parse(row.generatedAt) === Date.parse(run.generatedAt)),
+    Date.parse(row.generatedAt) === Date.parse(run.generatedAt)) &&
+  validRunVersions(run.modelVersion, run.config.predictor, run.recommendations),
 )
 
 export type RecommendationRun = z.infer<typeof schema>

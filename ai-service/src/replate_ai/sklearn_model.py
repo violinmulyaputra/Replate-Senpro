@@ -56,6 +56,9 @@ def predict_demand_sklearn(
         return Prediction(None, method, 0, [], 0, f"Training rows: {len(train_sold)}/{MIN_TRAIN_ROWS}")
 
     model = Ridge(alpha=1.0).fit(train_features, train_sold)
-    demand = max(0.0, float(model.predict([target_features])[0]))
+    raw_demand = float(model.predict([target_features])[0])
+    if not np.isfinite(raw_demand):
+        return Prediction(None, method, 0, [], 0, "Non-finite Ridge prediction")
+    demand = max(0.0, raw_demand)
     sold_out_obs = int(observed["sold_out"].sum()) if "sold_out" in observed else 0
     return Prediction(demand, method, len(observed_dates), observed_dates, sold_out_obs)
