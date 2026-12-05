@@ -41,8 +41,7 @@ def run_restaurant(
     client: AiApiClient, restaurant_id: int, start: date, end: date, target: date,
     generated_at: datetime | None, config: RecommendationConfig | None, *, synthetic: bool,
 ) -> RecommendationRun:
-    if config and config.predictor == "ridge" and (not synthetic or not client.is_loopback):
-        raise ValueError("Eksperimen Ridge memerlukan API loopback dan --synthetic.")
+    config = config or RecommendationConfig.from_env()
     data = client.training_data(restaurant_id, start, end, synthetic=synthetic)
     run = generate_recommendations(data, target, generated_at, config)
     client.save(run)
@@ -54,8 +53,6 @@ def run_batch(
     restaurant_ids: list[int] | None = None, synthetic: bool = False,
     config: RecommendationConfig | None = None,
 ) -> BatchSummary:
-    if config and config.predictor == "ridge" and (not synthetic or not client.is_loopback):
-        raise ValueError("Eksperimen Ridge memerlukan API loopback dan --synthetic.")
     if synthetic and not restaurant_ids:
         raise ValueError("Batch sintetis memerlukan minimal satu --restaurant-id fixture.")
     if restaurant_ids is not None and any(not 1 <= id_ <= 2_147_483_647 for id_ in restaurant_ids):
@@ -69,11 +66,13 @@ def run_batch(
     end = today - timedelta(days=1)
     start = end - timedelta(days=history_days_from_env() - 1)
 
+    config = config or RecommendationConfig.from_env()
     eligible = set(client.restaurants())
     candidates = sorted(eligible if restaurant_ids is None else set(restaurant_ids))
     succeeded = failed = recommendations = skipped = issues = 0
     any_synthetic = synthetic
-    logger.info("Batch target=%s history=%s..%s restaurants=%d synthetic=%s", target, start, end, len(candidates), synthetic)
+    logger.info("Batch target=%s history=%s..%s restaurants=%d predictor=%s synthetic=%s",
+                target, start, end, len(candidates), config.predictor, synthetic)
     for restaurant_id in candidates:
         if restaurant_id not in eligible:
             failed += 1
@@ -93,8 +92,9 @@ def run_batch(
             skipped += len(run.skipped)
             issues += len(run.validationIssues)
             any_synthetic = any_synthetic or run.synthetic
-            logger.info("Restoran %d diterima: rekomendasi=%d dilewati=%d sintetis=%s",
-                        restaurant_id, len(run.recommendations), len(run.skipped), run.synthetic)
+            logger.info("Restoran %d diterima: model=%s rekomendasi=%d dilewati=%d sintetis=%s",
+                        restaurant_id, run.modelVersion if run.recommendations else "tanpa prediksi",
+                        len(run.recommendations), len(run.skipped), run.synthetic)
 
     return BatchSummary(
         generated_at.isoformat(timespec="milliseconds"), target.isoformat(), start.isoformat(), end.isoformat(),

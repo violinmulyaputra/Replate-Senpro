@@ -33,7 +33,8 @@ def document(*records: dict) -> dict:
     }
 
 
-def test_ridge_and_median_fallback_share_run_without_sharing_labels(monkeypatch):
+@pytest.mark.parametrize("invalid_demand", [None, float("nan"), float("inf"), 1e16])
+def test_ridge_and_median_fallback_share_run_without_sharing_labels(monkeypatch, invalid_demand):
     from replate_ai import sklearn_model
 
     target = "2026-11-30"
@@ -43,10 +44,10 @@ def test_ridge_and_median_fallback_share_run_without_sharing_labels(monkeypatch)
               for index, day in enumerate(("2026-11-09", "2026-11-16", "2026-11-23"))]
     data = load_training_data(document(*history, *sparse))
     config = RecommendationConfig(predictor="ridge")
-    ridge = generate_recommendations(data, target, config=config)
-    median = generate_recommendations(data, target)
-    assert ridge.modelVersion.startswith("mixed-experiment-v")
-    assert ridge.recommendations[0]["modelVersion"].startswith("ridge-experiment-v")
+    ridge = generate_recommendations(data, target)
+    median = generate_recommendations(data, target, config=RecommendationConfig(predictor="median"))
+    assert ridge.modelVersion.startswith("mixed-v")
+    assert ridge.recommendations[0]["modelVersion"].startswith("ridge-v")
     assert "regresi Ridge" in ridge.recommendations[0]["insight"]
     assert ridge.recommendations[0]["predictedDemand"] != median.recommendations[0]["predictedDemand"]
     assert ridge.recommendations[1]["modelVersion"] == median.modelVersion
@@ -57,7 +58,9 @@ def test_ridge_and_median_fallback_share_run_without_sharing_labels(monkeypatch)
     assert future_run.recommendations[0]["predictedDemand"] == ridge.recommendations[0]["predictedDemand"]
 
     def failed_fit(*_args):
-        raise RuntimeError("fixture")
+        if invalid_demand is None:
+            raise RuntimeError("fixture")
+        return Prediction(invalid_demand, "sklearn_ridge", 0, [], 0)
 
     monkeypatch.setattr(sklearn_model, "predict_demand_sklearn", failed_fit)
     fallback = generate_recommendations(data, target, config=config)
@@ -70,10 +73,9 @@ def test_ridge_and_median_fallback_share_run_without_sharing_labels(monkeypatch)
 def test_ridge_zero_is_valid_and_needs_no_production_buffer():
     history = [record(index, day.date().isoformat(), sold=0)
                for index, day in enumerate(pd.date_range("2026-10-01", periods=28), 1)]
-    run = generate_recommendations(load_training_data(document(*history)), "2026-10-29",
-                                   config=RecommendationConfig(predictor="ridge"))
+    run = generate_recommendations(load_training_data(document(*history)), "2026-10-29")
     row = run.recommendations[0]
-    assert row["modelVersion"].startswith("ridge-experiment-v")
+    assert row["modelVersion"].startswith("ridge-v")
     assert row["predictedDemand"] == row["recommendedQuantity"] == 0
 
 

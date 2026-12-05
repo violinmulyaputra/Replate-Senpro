@@ -1,7 +1,7 @@
 import logging
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta, timezone
-from math import ceil, isfinite
+from math import ceil
 from typing import Any
 
 import pandas as pd
@@ -86,7 +86,7 @@ def _insight(
             "Permintaan sebenarnya mungkin lebih tinggi."
         )
     return (
-        f"Perkiraan permintaan {demand:g} porsi berdasarkan {source}. "
+        f"Perkiraan permintaan {round(demand, 2):g} porsi berdasarkan {source}. "
         f"Rekomendasi produksi {quantity} porsi.{details}{warning}"
     )
 
@@ -97,7 +97,7 @@ def _predict(history: pd.DataFrame, target: date, config: RecommendationConfig) 
             from .sklearn_model import predict_demand_sklearn
 
             ridge = predict_demand_sklearn(history, target, config)
-            if ridge.predicted_demand is not None and isfinite(ridge.predicted_demand):
+            if ridge.predicted_demand is not None and 0 <= ridge.predicted_demand < 1e16:
                 return ridge
         except Exception as error:
             logger.warning("Ridge gagal (%s). Menggunakan median.", type(error).__name__)
@@ -116,9 +116,10 @@ def generate_recommendations(
               else generated.astimezone(WIB).date() + timedelta(days=1))
     validation = validate(data, as_of=target - timedelta(days=1))
     dataset = build_dataset(validation.clean_records, data.menus, data.surplus_listings)
-    version = f"{config.model_version_prefix}-v{__version__}"
+    median_version = f"{config.model_version_prefix}-v{__version__}"
+    ridge_version = f"ridge-v{__version__}"
     run = RecommendationRun(
-        "1", data.synthetic, version, generated.astimezone(timezone.utc).isoformat(timespec="milliseconds"), target.isoformat(),
+        "1", data.synthetic, ridge_version if config.predictor == "ridge" else median_version, generated.astimezone(timezone.utc).isoformat(timespec="milliseconds"), target.isoformat(),
         [], [], validation.issues, asdict(config),
     )
     lookback = max(config.same_weekday_lookback_weeks * 7, config.recent_window_days)
@@ -140,10 +141,10 @@ def generate_recommendations(
             "predictedDemand": round(demand, 2),
             "recommendedQuantity": quantity,
             "insight": _insight(prediction, demand, quantity, target, config),
-            "modelVersion": f"ridge-experiment-v{__version__}" if prediction.method == "sklearn_ridge" else version,
+            "modelVersion": ridge_version if prediction.method == "sklearn_ridge" else median_version,
             "generatedAt": run.generatedAt,
         })
     versions = {row["modelVersion"] for row in run.recommendations}
     if versions:
-        run.modelVersion = versions.pop() if len(versions) == 1 else f"mixed-experiment-v{__version__}"
+        run.modelVersion = versions.pop() if len(versions) == 1 else f"mixed-v{__version__}"
     return run

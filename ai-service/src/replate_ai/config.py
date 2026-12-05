@@ -1,4 +1,5 @@
 import json
+import os
 from dataclasses import dataclass, fields
 from math import isfinite
 from pathlib import Path
@@ -18,7 +19,7 @@ class RecommendationConfig:
     max_recommended_multiplier: float = 2.0
     rounding: str = "ceil"
     model_version_prefix: str = "baseline-median"
-    predictor: str = "median"
+    predictor: str = "ridge"
 
     def __post_init__(self) -> None:
         if self.predictor not in ("median", "ridge"):
@@ -40,8 +41,12 @@ class RecommendationConfig:
         prefix = self.model_version_prefix
         if not isinstance(prefix, str) or not prefix.strip() or len(f"{prefix}-v{__version__}") > 50:
             raise ValueError("model_version_prefix must produce a model version of at most 50 characters")
-        if prefix.startswith(("ridge-experiment", "mixed-experiment")):
-            raise ValueError("model_version_prefix is reserved for experiment results")
+        if prefix in {"ridge", "mixed"}:
+            raise ValueError("model_version_prefix is reserved for Ridge and mixed runs")
+
+    @classmethod
+    def from_env(cls) -> "RecommendationConfig":
+        return cls(predictor=os.environ.get("AI_PREDICTOR", cls.predictor))
 
     @classmethod
     def from_json(cls, path: str | Path) -> "RecommendationConfig":

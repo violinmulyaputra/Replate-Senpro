@@ -21,7 +21,7 @@ assert.equal(health.status, 200)
 const { prisma } = createDatabase(databaseUrl)
 const verifyBatch = process.argv.includes('--verify-batch')
 const verifyRidge = process.argv.includes('--verify-ridge')
-const ridgeArgs = verifyRidge ? ['--config', 'fixtures/synthetic/ridge-experiment.config.json'] : []
+const { AI_PREDICTOR: _predictor, ...fixtureEnv } = process.env
 const todayWib = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', dateStyle: 'short' }).format()
 const relativeDate = (days: number) => new Date(Date.parse(todayWib) + days * 86_400_000).toISOString().slice(0, 10)
 const from = verifyBatch ? relativeDate(-56) : '2026-09-01'
@@ -127,13 +127,25 @@ try {
     assert.equal(eligible.has(excluded.restaurantId), false)
     assert.equal((await fetch(base + '/api/ai/restaurants')).status, 401)
 
+    const sparse = await prisma.menu.create({
+      data: {
+        restaurantId: restaurant.restaurantId, name: 'Menu fallback median',
+        description: 'Histori pendek untuk verifikasi fallback', normalPrice: 20000,
+      },
+    })
+    await prisma.productionRecord.createMany({
+      data: Array.from({ length: 5 }, (_, offset) => ({
+        menuId: sparse.menuId, productionDate: day(51 + offset),
+        producedQuantity: 12, soldQuantity: 9, surplusQuantity: 3,
+      })),
+    })
     const aiDirectory = resolve('../ai-service')
     const execute = promisify(execFile)
     async function batch(includeExcluded = false) {
       const ids = [restaurant.restaurantId, other.restaurantId, ...(includeExcluded ? [excluded!.restaurantId] : [])]
-      const args = ['-m', 'replate_ai', 'run-batch', '--synthetic', ...ridgeArgs,
+      const args = ['-m', 'replate_ai', 'run-batch', '--synthetic',
         ...ids.flatMap(id => ['--restaurant-id', String(id)])]
-      const options = { cwd: aiDirectory, env: { ...process.env, PYTHONPATH: resolve(aiDirectory, 'src'),
+      const options = { cwd: aiDirectory, env: { ...fixtureEnv, PYTHONPATH: resolve(aiDirectory, 'src'),
         AI_API_BASE_URL: base, AI_BATCH_HISTORY_DAYS: '112' }, encoding: 'utf8' as const }
       const output = await execute(process.env.AI_TEST_PYTHON ?? 'python', args, options).catch(error => {
         if (includeExcluded && error.code === 1) return { stdout: String(error.stdout), stderr: String(error.stderr) }
@@ -145,10 +157,10 @@ try {
     const partial = await batch(true)
     assert.equal(partial.target_date, relativeDate(1))
     assert.equal(partial.history_to, to)
-    assert.deepEqual([partial.restaurants, partial.succeeded, partial.failed, partial.recommendations, partial.skipped], [3, 2, 1, 1, 1])
+    assert.deepEqual([partial.restaurants, partial.succeeded, partial.failed, partial.recommendations, partial.skipped], [3, 2, 1, 2, 1])
     const latestBatches = await Promise.all([batch(), batch()])
     for (const result of latestBatches) {
-      assert.deepEqual([result.restaurants, result.succeeded, result.failed, result.recommendations, result.skipped], [2, 2, 0, 1, 1])
+      assert.deepEqual([result.restaurants, result.succeeded, result.failed, result.recommendations, result.skipped], [2, 2, 0, 2, 1])
       assert.equal(result.synthetic, true)
     }
     const targetDate = partial.target_date
@@ -157,7 +169,16 @@ try {
     })
     assert.equal(rows.length, 1)
     const row = rows[0]!
-    if (verifyRidge) assert.match(row.modelVersion, /^ridge-experiment-v/)
+    assert.match(row.modelVersion, /^ridge-v/)
+    const fallbackRows = await prisma.productionRecommendation.findMany({
+      where: { menuId: sparse.menuId, targetDate: new Date(targetDate) },
+    })
+    assert.equal(fallbackRows.length, 1)
+    const fallback = fallbackRows[0]!
+    assert.match(fallback.modelVersion, /^baseline-median-v/)
+    assert.match(fallback.insight, /median penjualan/)
+    assert.equal(fallback.predictedDemand.toNumber(), 9)
+    assert.equal(fallback.generatedAt.toISOString(), row.generatedAt.toISOString())
     const latest = [...latestBatches, partial].map(result => new Date(result.generated_at).toISOString()).sort().at(-1)
     assert.equal(row.generatedAt.toISOString(), latest)
     assert.equal(await prisma.productionRecommendation.count({ where: { menuId: otherPayload.menus[0].menuId } }), 0)
@@ -170,11 +191,13 @@ try {
       { headers: { Authorization: `Bearer ${session.token}` } })
     assert.equal(ownerResult.status, 200)
     const dashboard = await ownerResult.json()
-    assert.equal(dashboard.menus[0].recommendation.recommendedQuantity, row.recommendedQuantity)
+    const dashboardMenu = (menuId: number) => dashboard.menus.find((menu: { menuId: number }) => menu.menuId === menuId)
+    assert.equal(dashboardMenu(active.menuId).recommendation.recommendedQuantity, row.recommendedQuantity)
+    assert.equal(dashboardMenu(sparse.menuId).recommendation.modelVersion, fallback.modelVersion)
     const evidence = { synthetic: true, restaurantId: restaurant.restaurantId, otherRestaurantId: other.restaurantId,
       excludedRestaurantId: excluded.restaurantId, targetDate, menuName: active.name, rowCount: rows.length,
       recommendedQuantity: row.recommendedQuantity, modelVersion: row.modelVersion,
-      generatedAt: latest, partialFailure: partial, overlappingRuns: latestBatches }
+      fallbackModelVersion: fallback.modelVersion, generatedAt: latest, partialFailure: partial, overlappingRuns: latestBatches }
     await writeFile(resolve(directory, 'batch-api.local.synthetic.json'), JSON.stringify(evidence, null, 2) + '\n', 'utf8')
     await writeFile(resolve(directory, 'owner-batch.session.local.json'), JSON.stringify({ session, email: owner.email, password: fixturePassword }), 'utf8')
     console.log(JSON.stringify(evidence, null, 2))
@@ -185,13 +208,13 @@ try {
     const targetDate = '2026-10-27'
     const originalAt = '2026-10-26T19:00:00.001Z'
     const newerAt = '2026-10-26T19:00:00.002Z'
-    function runPipeline(restaurantId: number, generatedAt: string, configArgs = ridgeArgs) {
+    function runPipeline(restaurantId: number, generatedAt: string, predictor?: "median") {
       const summary = execFileSync(process.env.AI_TEST_PYTHON ?? 'python', [
         '-m', 'replate_ai', 'run-api', '--restaurant-id', String(restaurantId), '--from', from, '--to', to,
-        '--target-date', targetDate, '--generated-at', generatedAt, '--synthetic', ...configArgs,
+        '--target-date', targetDate, '--generated-at', generatedAt, '--synthetic',
       ], {
         cwd: aiDirectory, encoding: 'utf8',
-        env: { ...process.env, PYTHONPATH: resolve(aiDirectory, 'src'), AI_API_BASE_URL: base },
+        env: { ...fixtureEnv, PYTHONPATH: resolve(aiDirectory, 'src'), AI_API_BASE_URL: base, AI_PREDICTOR: predictor },
       }).trim()
       assert.match(summary, /Sintetis: ya/)
       console.log(summary)
@@ -201,18 +224,16 @@ try {
     const read = () => prisma.productionRecommendation.findUniqueOrThrow({ where: { menuId_targetDate: key } })
     let medianDemand: number | undefined
     if (verifyRidge) {
-      runPipeline(restaurant.restaurantId, '2026-10-26T19:00:00.000Z', [])
+      runPipeline(restaurant.restaurantId, '2026-10-26T19:00:00.000Z', "median")
       medianDemand = (await read()).predictedDemand.toNumber()
     }
     assert.match(runPipeline(restaurant.restaurantId, originalAt), /API menerima 1 rekomendasi, 0 menu dilewati/)
     const original = await read()
     assert.equal(original.generatedAt.toISOString(), originalAt)
     assert.ok(original.recommendedQuantity > 0)
-    if (verifyRidge) {
-      assert.match(original.modelVersion, /^ridge-experiment-v/)
-      assert.match(original.insight, /regresi Ridge/)
-      assert.notEqual(original.predictedDemand.toNumber(), medianDemand)
-    }
+    assert.match(original.modelVersion, /^ridge-v/)
+    assert.match(original.insight, /regresi Ridge/)
+    if (verifyRidge) assert.notEqual(original.predictedDemand.toNumber(), medianDemand)
     runPipeline(restaurant.restaurantId, originalAt)
     assert.deepEqual(await read(), original)
     runPipeline(restaurant.restaurantId, newerAt)

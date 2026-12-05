@@ -68,6 +68,14 @@ def test_invalid_history_setting_is_rejected_without_echoing_value(monkeypatch, 
     assert "secret-invalid-setting" not in str(error.value)
 
 
+def test_batch_rollback_uses_median(monkeypatch):
+    monkeypatch.setenv("AI_PREDICTOR", "median")
+    client = ApiFixture()
+    run_batch(client, restaurant_ids=[2])
+    assert client.saved[0]["config"]["predictor"] == "median"
+    assert client.saved[0]["modelVersion"].startswith("baseline-median-v")
+
+
 def test_restaurant_discovery_validates_ids(monkeypatch):
     client = AiApiClient("http://localhost:5000", "test-key")
     monkeypatch.setattr(client, "_request", lambda *_: {"restaurants": [{"restaurantId": 2}]})

@@ -1,3 +1,5 @@
+> Arsip pengujian lokal sebelum Ridge menjadi prediktor utama. Perintah dan nama file di bawah merekam kondisi saat itu.
+
 # Eksperimen integrasi Ridge Regression di ReplateLocal
 
 Branch lokal `experiment/ml-integration` berawal dari `origin/main` yang tersedia di repo pada commit `1328fd094309a89f1afce6b7a6208be8b69603da`. Worktree bersih sebelum branch dibuat. Pengujian memakai SQL Server lokal `ReplateLocal` pada `127.0.0.1:14339`. Fixture dibuat pada akun, restoran, dan menu khusus pengujian.

@@ -1,12 +1,16 @@
-# Replate AI — Production Recommendation (MVP)
+# Replate AI — Production Recommendation
 
 Pipeline Python untuk **AI Production Recommendation**: memprediksi permintaan per menu untuk `target_date`
 dan menghasilkan rekomendasi jumlah produksi yang kompatibel dengan model Prisma `ProductionRecommendation`.
 Mengikuti dokumen AI tim (scope, dataset schema, integration architecture — `AI/*.md` di commit `0c5e532`).
 
 > **Status:** CLI Python bisa mengambil histori dan menyimpan rekomendasi
-> langsung melalui backend Express. Owner dapat melihat hasil di dashboard.
-> Angka evaluasi berasal dari data uji dan belum mengukur performa penjualan nyata.
+> langsung melalui backend Express. Pipeline memakai Ridge Regression per menu
+> aktif dan median historis sebagai fallback. Owner dapat melihat hasil di
+> dashboard. Build image AI dan smoke test lokal terbaru berhasil dengan pandas
+> 3.1.2 dan scikit-learn 1.9.1. Deployment Ridge ke Azure belum dilakukan.
+> Angka evaluasi berasal dari data uji dan belum mengukur performa pada
+> penjualan restoran pengguna Replate.
 > AI Food Safety Classifier **tidak** termasuk.
 
 ## Struktur
@@ -19,8 +23,8 @@ ai-service/
     preprocessing.py  LEFT JOIN menu + surplus listing, fitur turunan, flag sold-out / zero-sales
     profiling.py      profil data per menu (tanggal hilang, sold-out, kecukupan riwayat)
     baseline.py       median hari yang sama -> fallback median terbaru -> insufficient_data
-    recommend.py      buffer produksi (terpisah dari prediksi) + output untuk backend
-    sklearn_model.py  kandidat Ridge per menu (hanya untuk evaluasi/perbandingan)
+    recommend.py      pemilihan prediktor, buffer produksi, dan output untuk backend
+    sklearn_model.py  Ridge Regression per menu dengan fitur dari histori penjualan
     evaluation.py     backtest rolling-origin kronologis + aturan pemilihan model
     synthetic.py      generator data SINTETIS berlabel, deterministik (seed)
     config.py         RecommendationConfig (semua aturan buffer dapat dikonfigurasi)
@@ -78,15 +82,37 @@ Exit code `0` sukses, `2` untuk input/kontrak tidak valid. `output/` di-gitignor
    Target permintaan = `soldQuantity` (penjualan harga normal). Penjualan rescue (diskon) hanya informasi.
    - **Tanggal tanpa record = tidak diketahui**, bukan 0. Record dengan `soldQuantity = 0` = penjualan nol nyata.
    - **Sold-out** (`surplus = 0`, `produced > 0`) = permintaan tersensor: permintaan sebenarnya ≥ terjual.
-3. **Prediksi permintaan** (per menu, hanya data sebelum `target_date`):
-   1. `same_weekday_median` — median penjualan hari yang sama dalam 8 minggu terakhir, minimal 3 observasi;
-   2. `recent_median` — median 14 hari terakhir, minimal 5 observasi;
-   3. `insufficient_data` — tidak ada prediksi; menu masuk `skipped` (tidak ada angka karangan).
-4. **Rekomendasi produksi** (terpisah dari prediksi):
-   `predicted + max(predicted × (buffer_ratio [+ sold_out_buffer_ratio]), buffer_min_units)`, dibulatkan
-   (`ceil`), dibatasi `max_recommended_multiplier × produksi tertinggi` dalam jendela riwayat, minimal 0.
-   Prediksi 0 → rekomendasi 0.
-5. **Insight** bahasa Indonesia dari fakta perhitungan (metode, jumlah observasi, buffer, cap, peringatan sold-out).
+3. **Prediksi permintaan** (per menu aktif, hanya data sebelum `target_date`).
+   1. `sklearn_ridge` melatih Ridge Regression dengan `alpha=1` pada tiap run.
+      Model membutuhkan minimal 21 baris latih dengan fitur lengkap dan fitur
+      yang tersedia untuk target. Dengan histori harian lengkap dan konfigurasi
+      default, 28 observasi cukup karena tujuh observasi awal belum memiliki
+      lag hari sejenis. Histori yang berlubang bisa membutuhkan rentang lebih
+      panjang.
+   2. Fitur Ridge terdiri dari median penjualan pada hari sejenis, median dan
+      rata-rata jendela terbaru, penjualan terakhir, indikator untuk tujuh hari
+      dalam minggu, dan jumlah hari sejak penjualan terakhir tercatat. Fitur
+      tiap baris latih hanya memakai observasi sebelum tanggal baris itu.
+      Prediksi negatif yang finite dibatasi ke nol.
+   3. Jika histori atau fitur kurang, pelatihan gagal, atau prediksi Ridge tidak
+      valid, pipeline mencoba `same_weekday_median` dengan minimal tiga
+      observasi hari sejenis dalam delapan minggu terakhir. Jika belum cukup,
+      `recent_median` memakai minimal lima observasi dalam 14 hari terakhir.
+      Jika kedua median belum bisa dihitung, menu masuk `skipped` dengan kode
+      `INSUFFICIENT_DATA`.
+4. **Rekomendasi produksi** (terpisah dari prediksi).
+   Untuk prediksi positif, tambahkan cadangan sebesar nilai terbesar antara
+   10% prediksi dan satu porsi. Tambahkan 10 poin persentase pada rasio cadangan
+   jika ada observasi stok habis. Ridge memeriksa seluruh observasi penjualan
+   yang tersedia sebelum target. Median memeriksa sampel yang dipakai untuk
+   prediksi. Hasil dibulatkan ke atas secara default, lalu dibatasi dua kali
+   produksi tertinggi dalam jendela pembatas. Jendela tersebut memakai nilai
+   terbesar antara `same_weekday_lookback_weeks × 7` dan `recent_window_days`
+   (56 hari kalender dengan konfigurasi default). Batas produksi juga
+   dibulatkan ke atas jika pengalinya menghasilkan pecahan.
+   Prediksi nol menghasilkan rekomendasi nol.
+5. **Insight** bahasa Indonesia merangkum metode aktual, jumlah observasi,
+   cadangan, batas produksi, dan peringatan stok habis.
 
 Tidak ada data lintas menu/restoran yang digabung. Hasil deterministik: input + `generatedAt` + config
 yang sama → JSON identik byte per byte.
@@ -97,16 +123,24 @@ yang sama → JSON identik byte per byte.
 |---|---:|---|
 | `same_weekday_lookback_weeks` | 8 | Jendela hari yang sama |
 | `same_weekday_min_obs` | 3 | Minimal observasi hari yang sama |
-| `recent_window_days` | 14 | Jendela fallback |
+| `recent_window_days` | 14 | Jendela fitur histori terbaru Ridge dan fallback median terbaru |
 | `recent_min_obs` | 5 | Minimal observasi fallback |
 | `buffer_ratio` | 0.10 | Buffer produksi |
 | `buffer_min_units` | 1 | Buffer minimal (porsi) bila prediksi > 0 |
 | `sold_out_buffer_ratio` | 0.10 | Tambahan buffer bila ada hari sold-out di observasi |
 | `max_recommended_multiplier` | 2.0 | Cap terhadap produksi tertinggi |
 | `rounding` | `ceil` | `ceil` atau `round` |
-| `model_version_prefix` | `baseline-median` | `modelVersion` = `baseline-median-v0.1.0` |
+| `predictor` | `ridge` | `ridge` dengan fallback median atau `median` untuk langsung memakai median |
+| `model_version_prefix` | `baseline-median` | Awalan `modelVersion` untuk hasil median. Awalan `ridge` dan `mixed` dicadangkan |
 
 Nilai buffer adalah **asumsi awal** dan perlu dikonfirmasi sebagai kebijakan bisnis oleh tim/Restaurant Owner.
+
+Untuk `run-api` dan `run-batch`, atur `AI_PREDICTOR=median` untuk memakai
+median saja. Jika `--config` diberikan, konfigurasi JSON mengambil prioritas
+atas `AI_PREDICTOR`. Gunakan `{"predictor":"median"}` dengan `--config` untuk
+mengaktifkan median secara eksplisit, termasuk pada perintah `recommend` yang
+membaca file lokal. Hapus pengaturan atau gunakan `ridge` untuk kembali ke
+default.
 
 ## Evaluasi (DATA SINTETIS)
 
@@ -295,6 +329,11 @@ stockout tidak tersedia, sehingga pasangan bebas sensor dan permintaan
 yang tidak terpenuhi belum dapat dinilai. Perbandingan dengan Stuttgart
 menggunakan pola peringkat model karena satuan dan karakteristiknya berbeda.
 
+Angka dan keputusan di atas adalah hasil benchmark historis. Default Ridge
+pada implementasi saat ini adalah keputusan penggunaan model. Benchmark
+tersebut belum menunjukkan kenaikan akurasi dibanding median atau dampak
+terhadap penjualan dan surplus di restoran pengguna.
+
 ## Menjalankan pipeline melalui API
 
 Dari folder `ai-service/`, gunakan environment Python yang sudah disiapkan.
@@ -342,7 +381,8 @@ node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --run-p
 Runner membuat histori uji sintetis terisolasi dan membandingkan hasil CLI
 dengan baris SQL Server. Bukti tersimpan di
 `ai-service/output/pipeline-api.local.synthetic.json`.
-Verifikasi lokal menyimpan satu rekomendasi 24 porsi. Pengiriman identik dan
+Verifikasi end-to-end Ridge pada fixture untuk 27 Oktober 2026 menghasilkan
+prediksi 23,8 porsi dan saran produksi 27 porsi. Pengiriman identik dan
 pengiriman ulang dari run lama tetap menyisakan satu baris dengan timestamp
 terbaru. Restoran dengan histori tidak cukup menghasilkan satu item
 `skipped` dan nol baris rekomendasi.
@@ -461,16 +501,24 @@ setara, sehingga baris yang lebih dulu tersimpan dipertahankan.
 
 ```json
 {
-  "schemaVersion": "1", "synthetic": false, "modelVersion": "baseline-median-v0.1.0",
+  "schemaVersion": "1", "synthetic": false, "modelVersion": "ridge-v0.1.0",
   "generatedAt": "2026-11-22T19:00:00+00:00", "targetDate": "2026-11-23",
   "recommendations": [{ "menuId": 1, "restaurantId": 1, "targetDate": "2026-11-23",
     "predictedDemand": 22.0, "recommendedQuantity": 27, "insight": "Perkiraan permintaan 22 porsi …",
-    "modelVersion": "baseline-median-v0.1.0", "generatedAt": "2026-11-22T19:00:00+00:00" }],
+    "modelVersion": "ridge-v0.1.0", "generatedAt": "2026-11-22T19:00:00+00:00" }],
   "skipped": [{ "menuId": 6, "restaurantId": 2, "code": "INSUFFICIENT_DATA", "reason": "…" }],
   "validationIssues": [{ "productionRecordId": 7, "menuId": 1, "productionDate": "…", "code": "INCONSISTENT_TOTAL", "message": "…" }],
-  "config": { "buffer_ratio": 0.1, "…": "…" }
+  "config": { "predictor": "ridge", "buffer_ratio": 0.1 }
 }
 ```
+
+Setiap rekomendasi membawa versi model yang benar-benar menghasilkan prediksi.
+Ridge memakai `ridge-v0.1.0`. Median memakai `baseline-median-v0.1.0` dengan
+awalan default. Run dengan satu versi menyalin versi itu ke metadata tingkat
+atas. Run Ridge yang menghasilkan rekomendasi Ridge dan median memakai
+`mixed-v0.1.0` di tingkat atas, sementara database menyimpan versi masing-masing
+menu. Jika seluruh menu dilewati, versi tingkat atas mengikuti konfigurasi
+prediktor.
 
 Pemetaan ke Prisma `ProductionRecommendation` (tanpa perubahan schema):
 
@@ -515,7 +563,7 @@ sintetis, mengirimnya melalui HTTP, dan memeriksa baris SQL Server lewat
 Prisma. Bukti JSON tersimpan di `ai-service/output/` dengan nama berakhiran
 `.local.synthetic.json`.
 
-Pada verifikasi lokal, dua pengiriman serentak masing-masing menerima HTTP
+Pada verifikasi lokal sebelumnya, dua pengiriman serentak masing-masing menerima HTTP
 `200` dan menghasilkan satu baris untuk menu dan tanggal yang sama. Pengiriman
 berikutnya mengubah jumlah dari 27 menjadi 28 dengan ID baris yang sama. Menu
 tanpa histori tidak memiliki baris rekomendasi, dan request dengan pasangan
@@ -534,7 +582,7 @@ jumlah produksi, penjelasan, versi model, dan waktu pembuatan. Nilainya
 `null` jika tidak ada baris untuk tanggal itu. Key internal AI hanya dipakai
 oleh pipeline.
 
-Dashboard `/owner/` menampilkan hasil untuk restoran dan tanggal yang dipilih,
+Halaman Insight AI (`/owner/insight/`) menampilkan hasil untuk restoran dan tanggal yang dipilih,
 dengan default besok WIB. Tanggal yang sudah berlalu ditandai sebagai arsip.
 Jika menu tidak punya hasil, UI menyatakan rekomendasi belum tersedia dan
 menyebut histori kurang sebagai kemungkinan. Database hanya menyimpan
@@ -554,16 +602,17 @@ owner. Bukti tanpa kredensial ada di `ai-service/output/owner-dashboard.local.sy
 Untuk cek browser, masuk dengan akun fixture di
 `ai-service/output/owner-dashboard.session.local.json` atau akun owner dengan
 rekomendasi sendiri. Email fixture baru memakai nomor yang masih tersedia,
-mulai dari `demo1@replate.test`. Pada `/owner/`, pilih **Dapur Demo 1** dan tanggal target
+mulai dari `demo1@replate.test`. Di Insight AI, pilih **Dapur Demo 1** dan tanggal target
 `2026-10-27` untuk fixture baru. Periksa jumlah porsi dan label arsip, lalu ganti
 ke tanggal yang belum memiliki rekomendasi. Pilih **Dapur Demo 2** untuk melihat
 status histori belum cukup. File sesi
 lokal berisi kredensial dan diabaikan Git.
 
-Verifikasi lokal pada build produksi di Edge (390 px) menampilkan rekomendasi
-24 porsi dari SQL Server dan label arsip. Pengujian juga mencakup loading,
-tanggal kosong, perpindahan restoran, serta error dan coba lagi. API
-mengembalikan `401` tanpa JWT dan `404` untuk owner lain.
+Verifikasi Edge untuk fixture Ridge menampilkan estimasi 24 porsi setelah
+pembulatan tampilan, saran produksi 27 porsi, dan tooltip Ridge dengan prediksi
+23,8 porsi. Pengujian dashboard sebelumnya juga mencakup loading, tanggal
+kosong, perpindahan restoran, serta error dan coba lagi. API mengembalikan
+`401` tanpa JWT dan `404` untuk owner lain.
 
 ### Batch harian
 
@@ -612,34 +661,45 @@ node --env-file=.env --import tsx scripts/test-ai-training-data-local.ts --verif
 Runner membuat data sintetis tersendiri, menjalankan beberapa batch termasuk
 dua proses serentak, dan membandingkan endpoint owner dengan baris SQL Server.
 Bukti: `ai-service/output/batch-api.local.synthetic.json`.
-Verifikasi lokal untuk target 2 Desember 2026 menyimpan 25 porsi untuk
-**Dapur Demo 1** dan melewati satu menu di **Dapur Demo 2**. Edge menampilkan
-keduanya pada tanggal target otomatis. Dua proses serentak mempertahankan
-satu baris dengan timestamp terbaru.
+Pada verifikasi sebelum Ridge menjadi default, batch untuk target 2 Desember
+2026 menyimpan 25 porsi untuk **Dapur Demo 1** dan melewati satu menu di
+**Dapur Demo 2**. Edge menampilkan keduanya pada tanggal target otomatis.
+Verifikasi Ridge berikutnya memeriksa batch campuran. Versi Ridge dan median
+tersimpan per menu, dan dua proses serentak mempertahankan satu baris per
+menu dan tanggal target dengan timestamp terbaru.
 
 ### Deployment AI di Azure VM
 
 Service `ai` di [Docker Compose](../deploy/compose.yml) berjalan sekali per
 batch. Container berbagi jaringan dengan backend sehingga dapat memakai
 `AI_API_BASE_URL=http://localhost:5000`. Compose memasok `AI_TRAINING_API_KEY`
-yang sama ke kedua service dari `deploy/.env`. Batch deployment memakai
-default 112 hari histori. Jika diperlukan, teruskan `AI_BATCH_HISTORY_DAYS`
-secara eksplisit ke container dengan nilai 1–112.
+yang sama ke kedua service dari `deploy/.env`, serta meneruskan
+`AI_PREDICTOR` ke container AI dengan default `ridge`. Batch deployment memakai
+112 hari histori secara default. Jika diperlukan, teruskan
+`AI_BATCH_HISTORY_DAYS` secara eksplisit ke container dengan nilai 1–112.
+
+[Workflow deployment](../.github/workflows/main.yml) menjalankan tes Python,
+backend, dan frontend. Job deployment untuk `main` membangun image backend,
+web, dan AI, memperbarui layanan yang berjalan, dan menunggu health check
+backend sambil memegang lock yang sama dengan cron. Service AI dijalankan
+sekali per batch melalui profil `ai`.
 
 Setelah backend siap, jalankan dari direktori `deploy/` pada VM. Ganti
 `ID_RESTORAN` dengan ID numerik restoran uji, tanpa opsi `--synthetic`.
 
 ```sh
-sudo docker compose run --rm -T --build ai python -m replate_ai run-batch --restaurant-id ID_RESTORAN
+flock -w 300 "$HOME/replate-ai/batch.lock" sudo -n docker compose --profile ai run --rm -T ai python -m replate_ai run-batch --restaurant-id ID_RESTORAN
 ```
 
 Untuk menjalankan semua restoran yang memenuhi syarat, gunakan
-`sudo docker compose run --rm -T ai` setelah image AI dibangun. Image perlu
-dibangun ulang saat kode atau dependency AI berubah.
+runner cron setelah image AI dibangun. Image perlu dibangun ulang saat kode
+atau dependency AI berubah.
 
 Tim menyepakati cron VM untuk [issue #71](https://github.com/violinmulyaputra/Replate-Senpro/issues/71).
-Timer Azure Functions masih tersedia di [function_app.py](function_app.py).
-Deployment VM menjalankan CLI langsung dan tidak memakai Functions host.
+Deployment VM menjalankan CLI langsung. Timer Azure Functions tersedia
+sebagai alternatif di [function_app.py](function_app.py) dengan
+`AI_BATCH_SCHEDULE_UTC=0 0 19 * * *` untuk jadwal yang sama. Gunakan satu
+scheduler aktif per lingkungan.
 
 Cron aktif pada VM dengan zona waktu `Etc/UTC`. Entri harian berikut
 terpasang pada crontab `azureuser`.
@@ -669,7 +729,25 @@ mengembalikan kode 75 tanpa baris `END`.
   di batch. Penyimpanan hanya mencatat rekomendasi yang berhasil dibuat, sehingga
   dashboard belum bisa membedakan histori kurang dari batch yang belum berjalan.
 
-#### Status pengujian issue #71
+#### Rollback prediktor
+
+1. Atur `AI_PREDICTOR=median` di `deploy/.env`. Container batch berikutnya akan
+   menerima pengaturan itu. Untuk Azure Functions, gunakan pengaturan yang
+   sama pada Function App.
+2. Jika hasil tanggal target batch saat ini perlu diganti, jalankan batch
+   manual dengan lock. Pastikan hasil yang baru memakai versi
+   `baseline-median-v0.1.0` saat awalan default digunakan. Baris lama hanya
+   ditimpa oleh run dengan `generatedAt` lebih baru.
+3. Hapus pengaturan atau ubah kembali ke `AI_PREDICTOR=ridge` untuk memakai
+   Ridge pada batch berikutnya.
+
+#### Status pengujian
+
+Build image AI dan smoke test lokal terbaru berhasil dengan pandas 3.1.2 dan
+scikit-learn 1.9.1. Deployment Ridge ke Azure belum dilakukan.
+
+Tabel berikut merekam pengujian issue #71 sebelum Ridge menjadi prediktor
+default.
 
 | Pemeriksaan | Status |
 |---|---|
@@ -701,6 +779,6 @@ Hasil ini menguji alur aplikasi. Akurasi pada data penjualan nyata belum diukur.
   hanya buffer tambahan dan peringatan di insight).
 - Tidak memakai faktor eksternal (cuaca, libur, event) sesuai scope.
 - Menu dengan riwayat kurang tidak mendapat rekomendasi (kolom Prisma tidak nullable).
-- `sklearn_ridge` hanya untuk perbandingan; `sold_out_obs` versi Ridge menghitung seluruh riwayat, sehingga simulasi
-  rekomendasinya sedikit lebih konservatif.
+- Ridge dilatih per menu pada setiap run. Waktu fitting pada skala production
+  belum diukur.
 - Rekomendasi bersifat saran dan tidak mengunci jumlah produksi owner.

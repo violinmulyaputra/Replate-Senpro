@@ -36,7 +36,6 @@ class AiApiClient:
         if not api_key or not all(33 <= ord(char) <= 126 for char in api_key):
             raise ApiError("AI_TRAINING_API_KEY belum diisi atau formatnya tidak valid.")
         self._base_url = base_url.rstrip("/")
-        self.is_loopback = loopback
         self._api_key = api_key
         self._timeout = timeout
         self._opener = build_opener(_NoRedirect())

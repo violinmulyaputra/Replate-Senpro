@@ -140,7 +140,13 @@ mengakses SQL Server dengan volume `db-data`. `PUBLIC_URL` menjadi origin web
 untuk konfigurasi frontend dan backend.
 
 Service AI berjalan sebagai batch sekali jalan dengan jadwal cron harian pukul
-02.00 WIB. Perintah manual dan hasil pengujian issue #71 tersedia di
+02.00 WIB. Implementasi saat ini melatih Ridge Regression per menu aktif dan
+memakai median historis sebagai fallback. Backend menyimpan rekomendasi untuk
+dashboard Insight AI. Untuk kembali ke median, atur `AI_PREDICTOR=median`
+di `deploy/.env` sebelum batch berikutnya.
+
+Build image AI dan smoke test lokal sudah berhasil. Deployment Ridge ke Azure
+belum dilakukan. Perintah manual, konfigurasi, dan rollback tersedia di
 [dokumentasi deployment AI](ai-service/README.md#deployment-ai-di-azure-vm).
 
 ## Diagram
