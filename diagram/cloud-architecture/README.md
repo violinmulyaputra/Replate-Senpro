@@ -5,48 +5,56 @@
 
 | No | Alur |
 |---|---|
-| 1 | Pengguna memuat frontend dari Static Web Apps (HTTPS). |
-| 2 | Browser memanggil Backend API di App Service (HTTPS + JWT). |
-| 3 | App Service membaca dan menulis Azure SQL melalui Prisma (TLS 1.2). Firewall hanya mengizinkan IP outbound App Service. |
-| 4a | App Service mengunggah gambar menu ke Storage dengan Managed Identity, lalu membuat SAS URL read-only berumur pendek. |
-| 4b | Browser mengambil gambar langsung dari Storage memakai SAS URL tersebut. |
-| 5 | Timer Trigger menjalankan Azure Functions sesuai jadwal. |
-| 6 | Functions memanggil endpoint bulk-read internal di App Service (HTTPS + token internal). |
-| 7 | Functions mengirim hasil rekomendasi ke endpoint internal, lalu App Service menulis ke `PRODUCTION_RECOMMENDATION`. |
-| 8 | App Service dan Functions mengambil secret dari Key Vault dengan Managed Identity (Microsoft Entra ID). |
-| 9 | Push ke `main` memicu GitHub Actions (lint, test, build), lalu deploy ke Static Web Apps, App Service, dan Functions. |
+| 1 | Pengguna (pembeli dan pemilik restoran) mengakses aplikasi lewat browser melalui HTTPS (port 443) ke Public IP VM. |
+| 2 | Network Security Group, Virtual Network, dan Network Interface meneruskan lalu lintas port 80 dan 443 ke container `web` (Caddy) di dalam VM. |
+| 3 | Caddy menyajikan frontend statis Next.js dan meneruskan permintaan `/api/*`, `/uploads/*`, dan `/menu-uploads/*` ke container `backend` (Express) pada port 5000 internal. |
+| 4 | Backend membaca dan menulis SQL Server 2022 Express di container `db` melalui Prisma (TCP 1433, `encrypt=true`). |
+| 5 | Backend menyimpan foto menu ke volume `uploads`. Basis data hanya menyimpan URL dan urutan fotonya. |
+| 6 | Container `ai` memanggil endpoint internal backend di `localhost:5000` (berbagi jaringan dengan backend) memakai header `x-api-key`, lalu mengirim hasil rekomendasi ke endpoint internal yang sama. Backend yang menulis ke `PRODUCTION_RECOMMENDATION`. |
+| 7 | Cron pada VM berjalan setiap pukul 19.00 UTC (02.00 WIB) dan menjalankan `run-batch.sh`. |
+| 8 | `run-batch.sh` mengambil kunci `flock`, lalu menjalankan container `ai` dengan `docker compose --profile ai run --rm ai`. |
+| 9 | Push ke `main` memicu GitHub Actions (lint, tes JavaScript dan Python, build). Jika lulus, workflow masuk ke VM lewat SSH, menjalankan `git pull`, `docker compose up -d --build`, membangun image AI, lalu memeriksa `/api/health`. |
 
 ## Kontrol Keamanan
 
 | Komponen | Firewall / akses | Autentikasi | Enkripsi |
 |---|---|---|---|
-| Static Web Apps | Publik | - | HTTPS otomatis |
-| App Service | Publik; CORS hanya `FRONTEND_URL`; FTP dimatikan | JWT (pengguna), token internal (AI) | HTTPS Only, TLS min 1.2 |
-| Azure SQL | Firewall rule: hanya IP outbound App Service; opsi Allow Azure services dimatikan | Login SQL kuat, disimpan di Key Vault | TLS min 1.2, `encrypt=true` |
-| Storage | Akses anonim dimatikan | Managed Identity (backend), SAS read-only (browser) | Secure transfer (HTTPS), TLS min 1.2 |
-| Key Vault | Hanya identitas dengan peran RBAC | Managed Identity + Azure RBAC | HTTPS |
-| Functions | Tidak ada endpoint HTTP publik (timer) | Managed Identity | HTTPS |
-| GitHub Actions | - | Kredensial deploy di GitHub Secrets | HTTPS |
+| Caddy (`web`) | Publik, port 80 dan 443 | - | HTTPS otomatis, sertifikat disimpan di volume `caddy-data` |
+| Backend (`backend`) | Hanya jaringan Docker, port 5000 tidak dipublikasikan. CORS hanya `FRONTEND_URL` | JWT (pengguna), `x-api-key` (AI), batas laju per endpoint | HTTPS dari Caddy |
+| SQL Server (`db`) | Hanya jaringan Docker, port 1433 tidak dipublikasikan | Login `sa`, password dari `deploy/.env` | `encrypt=true` pada koneksi backend |
+| Container AI (`ai`) | Tanpa port publik, berbagi jaringan dengan backend | `x-api-key` | Lalu lintas lokal (`localhost:5000`) |
+| Foto menu | Disajikan backend lewat Caddy. Hanya PNG, JPEG, dan WebP maksimal 5 MB dengan pemeriksaan magic byte | JWT pemilik restoran untuk unggah | HTTPS dari Caddy |
+| VM (SSH) | NSG membuka port 22, 80, dan 443 | Kunci SSH (kunci privat tidak disimpan di repository) | SSH |
+| Secret | `deploy/.env` di VM (tidak masuk repository) dan GitHub Secrets (`VM_SSH_KEY`, `VM_KNOWN_HOSTS`, `VM_HOST`) | - | - |
+| GitHub Actions | - | Kredensial deploy di GitHub Secrets | HTTPS dan SSH |
 
 ## Daftar Resource, Nama, dan Tier
 
-| Lapisan | Layanan | Nama resource (usulan) | Tier |
+| Lapisan | Layanan | Nama resource | Tier |
 |---|---|---|---|
-| - | Resource Group | `rg-replate` | - |
-| Presentasi | Azure Static Web Apps | `swa-replate` | Free |
-| Aplikasi | App Service Plan + Web App | `asp-replate` / `app-replate-api` | Basic B1 (Linux) |
-| AI | Function App | `func-replate-ai` | Flex Consumption |
-| Data | SQL Server + Database | `sql-replate` / `sqldb-replate` | Free offer (serverless) |
-| Data | Storage Account | `streplate<akhiran>` | Standard, LRS, Hot |
-| Keamanan | Key Vault | `kv-replate` | Standard |
-| Aplikasi dan AI | Managed Identity (fitur bawaan) | system-assigned pada `app-replate-api` dan `func-replate-ai` | Gratis |
-| Pemantauan | Application Insights | `appi-replate` | Opsional |
+| - | Resource Group | `Resource_Group_19-21` | - |
+| Komputasi | Azure Virtual Machine | `reguler-kelompok-19` (Central US) | Standard_B2ls_v2 (2 vCPU, 4 GiB), Ubuntu Server 24.04 |
+| Penyimpanan | OS Disk | Dibuat otomatis bersama VM | Standard (LRS), tanpa data disk |
+| Jaringan | Public IP | `172.212.162.13`, DNS label `replate-kelompok19` | Standard SKU |
+| Jaringan | Virtual Network dan Network Interface | Dibuat otomatis bersama VM | - |
+| Keamanan | Network Security Group | Port masuk 22, 80, 443 | Standar |
+| Aplikasi | Container `web` | `caddy:2` | Docker Compose |
+| Aplikasi | Container `backend` | `node:24-bookworm-slim` (Express, Prisma) | Docker Compose |
+| Data | Container `db` | `mssql/server:2022-latest` (edisi Express, memori 2048 MB) | Docker Compose |
+| AI | Container `ai` | `python:3.11-slim` (profile Compose `ai`) | Docker Compose |
+| Data | Volume Docker | `db-data`, `uploads`, `caddy-data`, `caddy-config` | Disk VM |
+| Penjadwal | Cron pada VM | `0 19 * * *` (UTC) | - |
+| CI/CD | GitHub Actions | `Replate CI` (`.github/workflows/main.yml`) | Runner standar GitHub |
 
 ## Catatan Tambahan
 
-- Private endpoint tidak dipakai untuk menghemat kredit Azure for Students. Keamanan dijaga lewat firewall rule, autentikasi, dan enkripsi koneksi.
-- Functions tidak mengakses database secara langsung, sehingga firewall SQL cukup mengizinkan App Service.
-- Functions juga memakai Storage Account sebagai host storage dengan Managed Identity.
-- Migrasi Prisma dijalankan dari App Service (startup) agar firewall SQL tidak perlu dibuka untuk GitHub Actions.
-- IP outbound App Service di firewall SQL perlu diperbarui jika tier App Service diubah.
-- Semua resource berada di satu region yang diizinkan akun Azure for Students.
+- Seluruh komponen berjalan pada satu VM karena ketentuan Departemen membatasi satu VM per kelompok. VM hanya dinyalakan mulai satu hari sebelum jadwal presentasi.
+- Private endpoint tidak dipakai. Keamanan dijaga lewat NSG, isolasi jaringan Docker, autentikasi, dan enkripsi koneksi.
+- Hanya container `web` yang mempublikasikan port. Backend, database, dan AI tidak dapat diakses langsung dari internet.
+- Container `ai` tidak mengakses database secara langsung. Seluruh data dibaca dan ditulis lewat Backend API.
+- Prediktor AI default adalah Ridge Regression per menu dengan fallback median historis. Atur `AI_PREDICTOR=median` di `deploy/.env` untuk kembali ke median.
+- Batch AI menargetkan besok WIB dan memakai histori sampai kemarin WIB. Batch yang terlewat karena VM mati tidak dikejar pada hari berikutnya.
+- Migrasi Prisma dijalankan saat container backend start (`pnpm prisma:migrate`).
+- Compose menolak berjalan jika `DB_PASSWORD`, `JWT_SECRET`, atau `AI_TRAINING_API_KEY` kosong.
+- Belum ada backup database otomatis dan pemantauan terpusat. Pemeriksaan kondisi memakai healthcheck Compose, `docker compose logs`, dan `cron.log`.
+- Variabel SMTP belum diteruskan oleh `deploy/compose.yml`, sehingga email lupa dan reset password tidak berfungsi pada deployment ini.
